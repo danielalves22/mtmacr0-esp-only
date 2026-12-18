@@ -158,12 +158,12 @@ public:
 	float VisDelayMs    = 0.0f;   // atraso medido (só vale quando VisCheck liga)
 
 	// ---------------------------------------------------------------------
-	// VALIDADE DA POSICAO — O ANTIDOTO DO "ESP FANTASMA".
+	// VALIDADE DA POSICAO - O ANTIDOTO DO "ESP FANTASMA".
 	//
 	// `LastGoodPosition` existe para absorver falhas TRANSITORIAS de leitura do
 	// RootComponent (elas acontecem). O problema e' que ele nao tinha TETO:
 	// um ator que saiu da partida (objeto reciclado, leitura sempre falhando)
-	// continuava desenhado na ULTIMA posicao boa, com `isDie` falso — porque
+	// continuava desenhado na ULTIMA posicao boa, com `isDie` falso - porque
 	// `isDie` depende de uma leitura de vida que tambem falha.
 	//
 	// `posFalhas` conta falhas SEGUIDAS e `isStale` liga depois de um teto
@@ -172,6 +172,8 @@ public:
 	// ---------------------------------------------------------------------
 	int  posFalhas = 0;
 	bool isStale = false;
+	// Contador de falhas consecutivas de leitura de vida (para cadáver/stale).
+	int  healthFailCount = 0;
 
 	// ---------------------------------------------------------------------
 	// IDENTIDADE — QUANDO FOI A ULTIMA TENTATIVA DE (RE)LER.

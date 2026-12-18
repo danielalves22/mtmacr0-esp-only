@@ -1302,7 +1302,7 @@ void Engine::Cache()
 	// -----------------------------------------------------------------------
 	bInMatch = true;
 
-	if (std::chrono::duration_cast<std::chrono::milliseconds>(now - LastActorRefreshTimestamp).count() > 1000 || Actors.empty()) {
+	if (std::chrono::duration_cast<std::chrono::milliseconds>(now - LastActorRefreshTimestamp).count() > 350 || Actors.empty()) {
 		std::vector<uint64_t> entitylist;
 		entitylist.resize(MaxPacket);
 		std::unique_ptr<uint64_t[]> object_raw_ptr = std::make_unique<uint64_t[]>(MaxPacket);
@@ -2371,6 +2371,18 @@ std::vector<DriverInterfaceV3::BatchReadEntry> batch2;
 		// `<= 0` sem validade confundiria morte com falha de leitura. O que vale
 		// e' a linha abaixo.
 		a->isDie = (healthRead && a->Health <= 0.0f && !a->bIsDBNO);
+
+		// Se a leitura de vida falha consistentemente (cadaver/objeto reciclado
+		// com decrypt de vida inválido) a posição pode continuar válida e o ator
+		// nunca vira stale. Nesses casos, esconder por stale após margem grande.
+		if (healthRead) {
+			a->healthFailCount = 0;
+		} else if (a->Class != AcknowledgedPawn) {
+			if (a->healthFailCount < 100000) a->healthFailCount++;
+			if (a->healthFailCount > 300) {
+				a->isStale = true;
+			}
+		}
 		
 		// =================================================================
 		// O BUG DO "ESP FANTASMA DO ALIADO" (fotografado pelo testador).
