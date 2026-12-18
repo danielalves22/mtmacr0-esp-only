@@ -386,7 +386,8 @@ uintptr_t Engine::xe_decrypt(const uintptr_t encrypted)
 
 DWORD Engine::DecryptCIndex(DWORD value)
 {
-	// Build TslGame 2610.1.2.7 (AINDA NAO VALIDADA)  (era 2610.1.1.71)
+	// Build TslGame 2612.1.2.7 (offsets do dump Rei UC 214976 / post 4908448)
+	// (anterior: 2610.1.2.7)
 	//
 	// A FORMA E' ESTAVEL ENTRE BUILDS. SO' AS CONSTANTES MUDAM:
 	//
@@ -395,27 +396,15 @@ DWORD Engine::DecryptCIndex(DWORD value)
 	//     right  = (xored >> Sval) & XorKey3
 	//     return (left | right) ^ _rotr(xored, Rval) ^ XorKey2
 	//
-	// As builds caem na MESMA forma:
-	//
 	//   2609:        K1=0xB753B1E8 Dval=19 ShlMask=inofensivo Sval=13 Key3=0x70000 Rval=29 K2=0x0CAFC916
 	//   2610.1.1:    K1=0x3F346DAB Dval=2  ShlMask=0xFFFF0000 Sval=0  Key3=0x0     Rval=14 K2=0x9531CE38
 	//   2610.1.1.71: K1=0x46BAE3B9 Dval=11 ShlMask=0xFFFF0000 Sval=0  Key3=0x0     Rval=5  K2=0x54D51E55
 	//   2610.1.2.7:  K1=0x00000000 Dval=6  ShlMask=0xFFFF0000 Sval=0  Key3=0x0     Rval=10 K2=0x821E5EAD
-	//               (K1=0: a build corrente cifra SEM XOR inicial; rank 32/32,
-	//                bijetiva — verificado offline em _offsets\_check_2610_1_2_7.py)
+	//   2612.1.2.7:  K1=0x00000000 Dval=11 ShlMask=0xFFFF0000 Sval=0  Key3=0x0     Rval=5  K2=0xB147BD90
 	//
-	// TODO valor sai do SDK — nada hardcoded aqui. Ver o bloco no Globals.h,
-	// que traz o mapa lista->campo e o historico dos dois erros de leitura.
-	//
-	// O `& ShlMask` e' o detalhe que quase passou: na 2609 ele era inofensivo
-	// (`<< 19` ja' zera os bits de baixo) e por isso o campo foi removido com a
-	// conclusao "nao existe nesta formula". Na 2610 o shift e' `<< 2` e a
-	// mascara separa o termo CERTO (bits 16..31) de um com 14 bits a mais.
-	// Sem ela, o indice de FName resolve para memoria aleatoria: nomes de
-	// classe saem como bytecode x86, o `IsPlayer` rejeita TODOS os atores, e o
-	// ESP fica vazio (`[STATE] Actors=0`).
+	// TODO valor sai do SDK - nada hardcoded aqui. Ver o bloco no Globals.h.
 	// -----------------------------------------------------------------
-	const DWORD xored   = value ^ (DWORD)SDK.NameIndexXor1;                            // ^ XorKey1
+		const DWORD xored   = value ^ (DWORD)SDK.NameIndexXor1;                            // ^ XorKey1
 	// O `& ShlMask` NAO e' decorativo. Na 2609, com `<< 19`, ele era inofensivo e
 	// por isso foi removido com a conclusao "nao existe nesta formula". Na 2610 o
 	// shift virou `<< 2` e a mascara passou a separar o termo CERTO (bits 16..31)
@@ -582,27 +571,21 @@ bool Engine::SelfTestDecryptCIndex()
 	// mensagem nao distingue "parametrizada errada" de "referencia velha", e
 	// quem le vai procurar o bug na funcao certa.
 	//
-	// Build 2610.1.2.7 (AINDA NAO VALIDADA), como veio na lista
-	// (XeDecryptCIndex):
+	// Build 2612.1.2.7, como veio na lista do Rei (UC 214976 / post 4908448):
 	//
-	//     return ((((v >> 10) | ((v) << 22))) ^ (((v) << 6) & 0xFFFF0000U)) ^ 0x821E5EADU;
+	//     #define XE_INDEX(v) ((uint32_t)(((((v) >> 5) | ((v) << 27)) ^ ((((v) << 11) | ((v) >> 21)) & 0xFFFF0000U) ^ 0xB147BD90U) & 0xFFFFFFFFU))
 	//
-	// A lista tambem traz XeDecryptCIndex2 (xored = v ^ 0x8EF87ACE;
-	// (xored<<6)&0xFFFF0000 ^ rotr(xored,10) ^ 0x8FA3E0B3) — demonstrado ser a
-	// MESMA funcao (mesma parte linear, chaves escritas de outro jeito; ver
-	// _offsets\_check_2610_1_2_7.py). Sem XOR inicial: K1 = 0.
+	// XeDecryptCIndex2 (mesma saida, constantes diferentes): xored = v ^ 0x661B9583U;
+	//   (XeRol32(xored,11) & 0xFFFF0000U) ^ XeRor32(xored,5) ^ 0x76DB613CU  (bit-identico ao XE_INDEX)
 	//
-	// Confere com a parametrizada: K1=0, Dval=6, ShlMask=0xFFFF0000, Sval=0,
-	// XorKey3=0 (o termo da direita some), Rval=10, XorKey2=0x821E5EAD.
-	// Obs.: ((v>>10)|(v<<22)) e' o rotr10 completo (termos de bits disjuntos
-	// — nesse ponto OR == XOR).
+	// Confere com a parametrizada: K1=0, Dval=11, ShlMask=0xFFFF0000, Sval=0,
+	// XorKey3=0, Rval=5, XorKey2=0xB147BD90.
 	//
-	// HISTORICO (2610.1.1.65/.71): K1=0xD81623EB/0x46BAE3B9, Dval=0/11,
-	// Rval=16/5, K2=0x46406FA7/0x54D51E55.
+	// HISTORICO: 2610.1.2.7 usava Dval=6,Rval=10,K2=0x821E5EAD.
 	// ---------------------------------------------------------------
 	auto dumpReference = [](uint32_t valor) -> uint32_t {
 		uint32_t x = valor;   // K1 = 0 nesta build
-		return (uint32_t)(((x >> 10) | (x << 22)) ^ ((x << 6) & 0xFFFF0000u) ^ 0x821E5EADu);
+		return (uint32_t)(((x >> 5) | (x << 27)) ^ ((x << 11) & 0xFFFF0000u) ^ 0xB147BD90u);
 	};
 	int refOk = 0;
 	for (int i = 0; i < nSamples; ++i)
@@ -651,7 +634,7 @@ bool Engine::SelfTestDecryptCIndex()
 	// -----------------------------------------------------------------------
 	const bool ok = refMatch;
 
-	LOG("[%s] DecryptCIndex build 2610.1.2.7 (nao validada): k1=0x%08X shl=%u shr=%u "
+	LOG("[%s] DecryptCIndex build 2612.1.2.7: k1=0x%08X shl=%u shr=%u "
 		"mask=0x%08X rotr=%u k2=0x%08X | Ror=0x%X nao usado | "
 		"rank=%d/32 (informativo) round-trip=%d/%d %s "
 		"ref-dump=%s (forma literal da lista) -> %s\n",
@@ -680,10 +663,10 @@ bool Engine::SelfTestDecryptCIndex()
 	if (!refMatch) {
 		LOG("[!] DecryptCIndex DIVERGE da forma literal da lista (%d/%d iguais). "
 			"Os campos do Globals.h NAO estao aplicados como na formula. Confira, "
-			"na build 2610.1.2.7: NameIndexXor1=0x0 (K1 — sem XOR inicial), "
-			"NameIndexShl=6 (Dval), NameIndexShlMask=0xFFFF0000, NameIndexShr=0x0 "
-			"(Sval), NameIndexMaskRight=0x0 (XorKey3), NameIndexRotr=10 (Rval), "
-			"NameIndexXor2=0x821E5EAD — e que o `NameIndexRor` (0x1) NAO esteja "
+			"na build 2612.1.2.7: NameIndexXor1=0x0 (K1 - sem XOR inicial), "
+			"NameIndexShl=11 (Dval), NameIndexShlMask=0xFFFF0000, NameIndexShr=0x0 "
+			"(Sval), NameIndexMaskRight=0x0 (XorKey3), NameIndexRotr=5 (Rval), "
+			"NameIndexXor2=0xB147BD90 - e que o `NameIndexRor` (0x1) NAO esteja "
 			"sendo usado.\n", refOk, nSamples);
 	}
 	if (collide && bijective) {
