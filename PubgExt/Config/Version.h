@@ -12,7 +12,7 @@
 //   - `MTM_VERSAO_TAG` -> "v2.1"  (com o "v", para o chip do menu)
 //
 // O `tools\build_all.ps1` le' este arquivo por regex e gera
-//   mtmacr0_v2.1.exe  /  mtmacr0_public_v2.1.exe
+//   Hardhackyt_v2.1.exe  /  Hardhackyt_public_v2.1.exe
 // ---------------------------------------------------------------------------
 #define MTM_VERSAO      "2.1"
 #define MTM_VERSAO_TAG  "v" MTM_VERSAO

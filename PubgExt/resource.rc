@@ -29,7 +29,7 @@ BEGIN
             VALUE "CompanyName",      "Microsoft Corporation"
             // NAO usar "Runtime Broker" aqui.
             //
-            // O nome do arquivo e' `mtmacr0.exe`. Uma descricao que declara
+            // O nome do arquivo e' `Hardhackyt.exe`. Uma descricao que declara
             // ser um componente Windows ESPECIFICO (Runtime Broker) cria uma
             // inconsistencia nome<->descricao — e inconsistencia entre o nome
             // do arquivo e os proprios metadados e' uma heuristica PIOR que o
@@ -40,9 +40,9 @@ BEGIN
             // ser um processo especifico.
             VALUE "FileDescription",  "Windows System Component"
             VALUE "FileVersion",      "10.0.22621.3880 (WinBuild.160101.0800)"
-            VALUE "InternalName",     "mtmacr0"
+            VALUE "InternalName",     "Hardhackyt"
             VALUE "LegalCopyright",   "\251 Microsoft Corporation. All rights reserved."
-            VALUE "OriginalFilename", "mtmacr0.exe"
+            VALUE "OriginalFilename", "Hardhackyt.exe"
             VALUE "ProductName",      "Microsoft\256 Windows\256 Operating System"
             VALUE "ProductVersion",   "10.0.22621.3880"
         END

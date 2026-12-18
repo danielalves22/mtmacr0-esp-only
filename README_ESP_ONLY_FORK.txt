@@ -1,6 +1,6 @@
-﻿mtmacr0 -> ESP-ONLY READ-ONLY fork (surface-reduction)
+Hardhackyt -> ESP-ONLY READ-ONLY fork (surface-reduction)
 =====================================================
-Source base: src_mtmacr0_[unknowncheats.me]_.zip (mtmacr0, UC release)
+Source base: src_Hardhackyt_[unknowncheats.me]_.zip (Hardhackyt, UC release)
 Fork created: 2026-03-18 (local, static edits only; NOT built/loaded/executed)
 
 GOAL (as requested)

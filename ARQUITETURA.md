@@ -38,7 +38,7 @@ marcadas `HISTÓRICO` descrevem o que foi tentado e abandonado.
 
 ```
 1. TslGame.exe fechado
-2. .\mtmacr0.exe                        (o cheat — mapeia o driver embutido)
+2. .\Hardhackyt.exe                        (o cheat — mapeia o driver embutido)
 3. abre o PUBG numa partida
 ```
 
@@ -71,7 +71,7 @@ pousada porque página de pool é NX.
 O cheat em execução precisa de **1 arquivo** em `Build\Release\PubgExt\`:
 
 ```
-mtmacr0.exe       1.039.360 bytes   o cheat (overlay + leitura + ESP + RCS)
+Hardhackyt.exe       1.039.360 bytes   o cheat (overlay + leitura + ESP + RCS)
 ```
 
 **Ele carrega o driver embutido.** O `.sys` está dentro do binário
@@ -142,11 +142,11 @@ Existe porque o único teste em runtime que tínhamos exigia carregar o
 
 ```powershell
 cd Build\Release\PubgExt
-.\mtmacr0.exe
+.\Hardhackyt.exe
 type logs.txt
 ```
 
-Ele testa, contra o próprio `mtmacr0.exe`:
+Ele testa, contra o próprio `Hardhackyt.exe`:
 
 | teste | o que prova |
 |---|---|
@@ -212,7 +212,7 @@ Contrato tem que dar `CONSISTENTE` e os selftests `5/5`, `9/9` e `8/8`. Se não
 der, **não rode**: os dois lados compilam felizes com números trocados, e foi
 esse o bug que causou o overflow de pool descrito em §3.
 
-Depois de carregar o driver, o teste em runtime é rodar o `mtmacr0.exe`
+Depois de carregar o driver, o teste em runtime é rodar o `Hardhackyt.exe`
 **sem o jogo aberto** — ele cai no self test automaticamente e escreve o
 resultado no `logs.txt`. Ver §3, "Banco de teste em runtime".
 
@@ -231,7 +231,7 @@ resultado no `logs.txt`. Ver §3, "Banco de teste em runtime".
                        └────────────▲─────────────┘
                                     │ DeviceIoControl
                        ┌────────────┴─────────────┐
-                       │  mtmacr0.exe             │  loop de memória + ImGui
+                       │  Hardhackyt.exe             │  loop de memória + ImGui
                        │  (PubgExt\Main.cpp)      │  overlay D3D11 transparente
                        └──────────────────────────┘
 ```
@@ -242,10 +242,10 @@ Cadeia de artefatos:
 |---|----------|-------|-------|
 | 1 | `PUBG_KM_safe.sys` | `km_safe_source.c` | `tools\build_safe_driver.ps1` (cl+link, WDK 28000) |
 | 2 | `PubgExt\Mapper\driver_bytes.h` (o `.sys` embutido) | `PUBG_KM_safe.sys` (16.896 bytes) | gerado |
-| 3 | `mtmacr0.exe` | `PubgExt.sln` → `PubgExt\*.cpp` | MSBuild (`build_all.ps1 -Target RuntimeBroker`) |
+| 3 | `Hardhackyt.exe` | `PubgExt.sln` → `PubgExt\*.cpp` | MSBuild (`build_all.ps1 -Target RuntimeBroker`) |
 | 4 | `TestHarness.exe` | `tools\TestHarness.cpp` | cl+link (**fora do runtime**) |
 
-O alvo de verdade é o **3**: o `mtmacr0.exe` faz overlay, ESP e RCS **e mapeia o
+O alvo de verdade é o **3**: o `Hardhackyt.exe` faz overlay, ESP e RCS **e mapeia o
 `.sys` embutido** — o item 2 não é um arquivo solto em runtime. O
 `PUBG_KM_safe.sys` faz a leitura de memória. O `TestHarness.exe` não participa
 da operação — ele existe para provar que o driver responde e que os casos
@@ -259,9 +259,9 @@ motivo em §3b e §5.
 
 ---
 
-## 2. mtmacr0.exe
+## 2. Hardhackyt.exe
 
-> O binário sai como `mtmacr0.exe` (`<TargetName>` no `PubgExt.vcxproj`). O
+> O binário sai como `Hardhackyt.exe` (`<TargetName>` no `PubgExt.vcxproj`). O
 > `-Target RuntimeBroker` do `tools\build_all.ps1` é só o **rótulo** do script e
 > continua valendo — ele builda o `PubgExt.sln`, cujo projeto se chama
 > `PubgExt`.
@@ -1289,7 +1289,7 @@ deactivate, tenta-se `CreateFile` de novo, em poll de até 500 ms.
 
 #### O driver embutido podia estar desatualizado
 
-Bug encontrado no caminho, **pré-existente**: o `mtmacr0.exe` não lê o `.sys` do
+Bug encontrado no caminho, **pré-existente**: o `Hardhackyt.exe` não lê o `.sys` do
 disco, ele carrega uma cópia em bytes gerada em `PubgExt\Mapper\driver_bytes.h`.
 E o `tools\gen_driver_bytes.ps1` **não estava no `build_all.ps1`**.
 
@@ -1313,8 +1313,8 @@ com fallback para os valores de build se o padrão não casar. Sem API nova.
 
 Os testes acima são estáticos. Eles provam a aritmética, não provam que o
 driver **carregado** responde. Para isso existe `PubgExt\DriverSelfTest.cpp`,
-que roda dentro do `mtmacr0.exe` e aponta o teste para **o próprio
-`mtmacr0.exe`** — sem precisar abrir o jogo.
+que roda dentro do `Hardhackyt.exe` e aponta o teste para **o próprio
+`Hardhackyt.exe`** — sem precisar abrir o jogo.
 
 O truque que faz valer: ler os próprios bytes do módulo por três caminhos
 independentes e exigir que os três batam.
@@ -1346,8 +1346,8 @@ Como rodar:
 
 ```
 1. opcional: carregue o PUBG_KM_safe.sys (kdmapper) ou tools\RunSafeTest.cmd
-   — o mtmacr0.exe mapeia o driver embutido sozinho, sem precisar disto
-2. rode o Build\Release\PubgExt\mtmacr0.exe SEM o jogo aberto
+   — o Hardhackyt.exe mapeia o driver embutido sozinho, sem precisar disto
+2. rode o Build\Release\PubgExt\Hardhackyt.exe SEM o jogo aberto
 3. olhe o logs.txt
 ```
 
@@ -1489,7 +1489,7 @@ rodadas para achar.
 * `Run()` retorna `bool` e destrói o que criou em qualquer falha, em vez de
   entrar num loop de render sem device.
 
-Verificação no binário (`findstr` em `mtmacr0.exe`):
+Verificação no binário (`findstr` em `Hardhackyt.exe`):
 
 ```
 PUBG_OVERLAY         ausente
@@ -1556,7 +1556,7 @@ Para testar, liga por variável de ambiente:
 
 ```powershell
 set PUBGEXT_CONSOLE=1
-mtmacr0.exe
+Hardhackyt.exe
 ```
 
 Aí a janela de console aparece espelhando o `BaseLog` — o `printf` já existia
@@ -2270,7 +2270,7 @@ Como rodar:
 
 ```
 sc start Asusgio3                                  (precisa de admin)
-Build\Release\PubgExt\mtmacr0.exe            (sem o jogo aberto)
+Build\Release\PubgExt\Hardhackyt.exe            (sem o jogo aberto)
 type Build\Release\PubgExt\logs.txt                (procure "SONDA AsIO3")
 ```
 
@@ -2480,7 +2480,7 @@ automaticamente quando `v143` não está presente:
 | `tools\build_safe_driver.ps1` | **compila o driver atual**: `km_safe_source.c` → `Build\Release\PubgExt\PUBG_KM_safe.sys` |
 | `tools\RunSafeTest.cmd` | um comando: confere que o jogo está fechado → kdmapper → mostra o último bloco do `PkmSafe.txt` → roda o `TestHarness.exe` |
 | `tools\TestHarness.cpp` | o harness do driver: PING + leitura válida + casos perigosos |
-| `tools\build_all.ps1` | build unificado: `PubgExt.sln` → `mtmacr0.exe`. Alvo `-Target RuntimeBroker` (**rótulo do script**, continua valendo) e `Driver` (obsoleto: `driver_stub\` não existe mais). `-Config`, `-Clean` |
+| `tools\build_all.ps1` | build unificado: `PubgExt.sln` → `Hardhackyt.exe`. Alvo `-Target RuntimeBroker` (**rótulo do script**, continua valendo) e `Driver` (obsoleto: `driver_stub\` não existe mais). `-Config`, `-Clean` |
 | `tools\build_kernel_driver.ps1` | compila o driver **antigo** (`km_driver_source.c` → `Ndu.sys`). Só histórico |
 | `tools\bootstrap_toolchain.ps1` | verifica VS / SDK / WDK / git / runtime. `-VerifyOnly` |
 | `tools\install_vs_components.ps1` | adiciona SDK, toolset v143 e extensão WDK na instância do VS |

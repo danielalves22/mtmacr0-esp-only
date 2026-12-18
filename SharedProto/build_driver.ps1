@@ -1,4 +1,4 @@
-﻿<#
+<#
     build_driver.ps1 — compila o driver do PROTÓTIPO (SharedProto)
     -------------------------------------------------------------------------
     Mesma receita de tools\build_safe_driver.ps1: cl + link direto, WDK 28000,
@@ -16,7 +16,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$raiz = Split-Path -Parent $PSScriptRoot          # ...\mtmacr0
+$raiz = Split-Path -Parent $PSScriptRoot          # ...\Hardhackyt
 $proto = $PSScriptRoot
 
 if (-not $OutDir) { $OutDir = Join-Path $proto 'out' }

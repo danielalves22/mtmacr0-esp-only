@@ -61,7 +61,7 @@ param(
     [int]    $Flags  = 0,
     [string] $Seed = '',
 
-    # Roda o mtmacr0.exe em modo map-only ANTES de sondar, para obter um seed
+    # Roda o Hardhackyt.exe em modo map-only ANTES de sondar, para obter um seed
     # de verdade (o cheat loga o seed e o nome do device). Sem isto, o script
     # depende de uma sessao ja' ter rodado.
     [switch] $MapOnly,
@@ -108,7 +108,7 @@ if ($PrintDevice) {
 # ---------------------------------------------------------------------------
 if ($MapOnly) {
     $bin = Join-Path (Split-Path -Parent $PSScriptRoot) 'Build\Release\PubgExt'
-    $exe = Join-Path $bin 'mtmacr0.exe'
+    $exe = Join-Path $bin 'Hardhackyt.exe'
     if (-not (Test-Path $exe)) { throw "map-only: $exe nao existe" }
 
     Write-Host ""
@@ -179,7 +179,7 @@ $h = [KmProbe]::CreateFileA($devicePath, $GENERIC_RW, [uint32]3, [IntPtr]::Zero,
 if ($h -eq [IntPtr]::Zero -or $h -eq [IntPtr]::new(-1)) {
     $e = [Runtime.InteropServices.Marshal]::GetLastWin32Error()
     Write-Host ("  [FALHA] nao abri {0}   err={1}" -f $devicePath, $e) -ForegroundColor Red
-    if ($e -eq 2)  { Write-Host "          nenhum driver carregado - rode o mtmacr0.exe primeiro" -ForegroundColor Yellow }
+    if ($e -eq 2)  { Write-Host "          nenhum driver carregado - rode o Hardhackyt.exe primeiro" -ForegroundColor Yellow }
     if ($e -eq 3)  { Write-Host "          caminho nao encontrado - o seed nao e' o da sessao que mapeou" -ForegroundColor Yellow }
     if ($e -eq 5)  { Write-Host "          acesso negado - precisa rodar como Administrador" -ForegroundColor Yellow }
     if ($e -eq 1167) { Write-Host "          device desconectado - ele ja' passou por DEACTIVATE" -ForegroundColor Yellow }
@@ -298,7 +298,7 @@ if ($Deactivate -or $SelfDestruct) {
 
     Write-Host ""
     Write-Host "  Para carregar de novo (sem reboot):" -ForegroundColor Cyan
-    Write-Host "    mtmacr0.exe            (com PUBGEXT_MAP_ONLY=1)" -ForegroundColor Cyan
+    Write-Host "    Hardhackyt.exe            (com PUBGEXT_MAP_ONLY=1)" -ForegroundColor Cyan
     Write-Host "    ou: tools\probe_driver.ps1 -MapOnly" -ForegroundColor Cyan
     Write-Host ""
     exit 0

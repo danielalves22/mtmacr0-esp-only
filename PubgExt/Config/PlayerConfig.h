@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 #include "pch.h"
 #include "Lang.h"      // L(...) nos rotulos de elemento/ancora logo abaixo
 
@@ -526,7 +526,7 @@ public:
 	// true  = shared memory + KEVENT (sem device, sem IRP; ESCOPO ESP —
 	//         sem KMP_OP_MOUSE, aimbot e RCS ficam inertes).
 	//
-	// A variavel de ambiente MTMACR0_BACKEND_KEVENT=1 continua valendo e tem
+	// A variavel de ambiente HARDHACKYT_BACKEND_KEVENT=1 continua valendo e tem
 	// precedencia, para testar A/B sem mexer no JSON.
 	// -----------------------------------------------------------------------
 	bool BackendKevent = false;

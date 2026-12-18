@@ -1,11 +1,11 @@
-﻿<#
+<#
     build_all.ps1
     -------------------------------------------------------------------------
     Build unificado do PubgExt. Dois alvos:
 
-      1. mtmacr0.exe        -> PubgExt.sln (MSVC, x64, Release)
+      1. Hardhackyt.exe        -> PubgExt.sln (MSVC, x64, Release)
                                o nome do .exe vem do <TargetName> do vcxproj
-                               (PubgExt\PubgExt.vcxproj -> "mtmacr0").
+                               (PubgExt\PubgExt.vcxproj -> "Hardhackyt").
                                "RuntimeBroker" e' so' o ROTULO do alvo aqui
                                (-Target RuntimeBroker), mantido para nao
                                quebrar o comando que ja' e' usado.
@@ -39,8 +39,8 @@ param(
     [switch] $NoRestore,
 
     # Variante do MENU (Config\MenuVariant.h -> MENU_DEBUG_TABS):
-    #   dev    -> mtmacr0.exe         (com as abas DEBUG e LOGS)   [default]
-    #   public -> mtmacr0_public.exe  (menu limpo, sem as duas abas)
+    #   dev    -> Hardhackyt.exe         (com as abas DEBUG e LOGS)   [default]
+    #   public -> Hardhackyt_public.exe  (menu limpo, sem as duas abas)
     #   both   -> os dois
     [ValidateSet('dev','public','both')]
     [string] $Variant = 'dev'
@@ -172,12 +172,12 @@ function Invoke-InVsEnv {
 }
 
 # ---------------------------------------------------------------------------
-# 1. mtmacr0.exe (projeto RuntimeBroker)
+# 1. Hardhackyt.exe (projeto RuntimeBroker)
 # ---------------------------------------------------------------------------
 function Build-RuntimeBroker {
     param([string] $MenuVariant = 'dev')
 
-    Write-Step "mtmacr0.exe  [menu: $MenuVariant]  (PubgExt.sln, projeto RuntimeBroker)"
+    Write-Step "Hardhackyt.exe  [menu: $MenuVariant]  (PubgExt.sln, projeto RuntimeBroker)"
     if (-not (Test-Path $MSBuild)) { Write-Bad "MSBuild ausente: $MSBuild"; return 1 }
 
     # -----------------------------------------------------------------------
@@ -259,7 +259,7 @@ function Build-RuntimeBroker {
     #
     # O sintoma enganava em duas camadas: (a) o build as vezes PASSAVA quando
     # o .pch tinha acabado de ser gerado, entao parecia intermitente; (b) o
-    # "build_all" reportava [FAIL] em mtmacr0 com o exe ja' correto em disco —
+    # "build_all" reportava [FAIL] em Hardhackyt com o exe ja' correto em disco —
     # o que e' pior que falhar, porque ensina a ignorar o resumo.
     #
     # O custo e' tempo: o build serial demora mais. A alternativa seria tirar o
@@ -287,12 +287,12 @@ function Build-RuntimeBroker {
         return $code
     }
 
-    # O .vcxproj sempre linka 'mtmacr0.exe' (TargetName fixo). Para as duas
+    # O .vcxproj sempre linka 'Hardhackyt.exe' (TargetName fixo). Para as duas
     # variantes coexistirem, a publica e' COPIADA com sufixo — assim o
-    # mtmacr0.exe continua sendo o de dev, que e' o que o resto do repo
+    # Hardhackyt.exe continua sendo o de dev, que e' o que o resto do repo
     # (analisador de log, atalhos, guias) assume.
     $dirExe  = Join-Path $Root "Build\$Config\PubgExt"
-    $origem  = Join-Path $dirExe 'mtmacr0.exe'
+    $origem  = Join-Path $dirExe 'Hardhackyt.exe'
     if (-not (Test-Path -LiteralPath $origem)) {
         Write-Bad "build disse ok mas $origem nao existe"
         return 1
@@ -301,7 +301,7 @@ function Build-RuntimeBroker {
     # -----------------------------------------------------------------------
     # NOME COM A VERSAO (21/10/2026)
     #
-    # Antes o build produzia `mtmacr0.exe` e `mtmacr0_public.exe`, sem versao em
+    # Antes o build produzia `Hardhackyt.exe` e `Hardhackyt_public.exe`, sem versao em
     # lugar nenhum do nome. Resultado pratico: tres arquivos de 1,4 MB na pasta,
     # todos chamados igual, e nenhuma forma de saber qual build o usuario esta
     # rodando quando manda um print ou um log.
@@ -318,12 +318,12 @@ function Build-RuntimeBroker {
     }
 
     if ($MenuVariant -eq 'public') {
-        $destino = Join-Path $dirExe "mtmacr0_public_v$ver.exe"
+        $destino = Join-Path $dirExe "Hardhackyt_public_v$ver.exe"
         Copy-Item -LiteralPath $origem -Destination $destino -Force
         # copia sem versao: e' o que o loader/publicacao antiga referencia
-        Copy-Item -LiteralPath $origem -Destination (Join-Path $dirExe 'mtmacr0_public.exe') -Force
+        Copy-Item -LiteralPath $origem -Destination (Join-Path $dirExe 'Hardhackyt_public.exe') -Force
     } else {
-        $destino = Join-Path $dirExe "mtmacr0_v$ver.exe"
+        $destino = Join-Path $dirExe "Hardhackyt_v$ver.exe"
         Copy-Item -LiteralPath $origem -Destination $destino -Force
     }
     Write-Ok "Build ok -> $(Split-Path $destino -Leaf)  (versao $ver)"
@@ -331,7 +331,7 @@ function Build-RuntimeBroker {
     # -----------------------------------------------------------------------
     # COPIA COM NOME SORTEADO — SO' NA VARIANTE PUBLICA.
     #
-    # `mtmacr0.exe` e um nome fixo: todo usuario do build compartilha o mesmo
+    # `Hardhackyt.exe` e um nome fixo: todo usuario do build compartilha o mesmo
     # nome de arquivo e de processo, e isso correlaciona sem heuristica nenhuma.
     # A copia abaixo tem nome novo a cada build.
     #
@@ -439,7 +439,7 @@ $results = [ordered]@{}
 $run = if ($flat -contains 'All') { @('RuntimeBroker','Driver') } else { $flat }
 
 # A ORDEM importa no 'both': o PUBLICO builda primeiro e e' copiado com sufixo;
-# o DEV builda por ultimo, para o mtmacr0.exe terminar sendo o de dev.
+# o DEV builda por ultimo, para o Hardhackyt.exe terminar sendo o de dev.
 $variantes = switch ($Variant) {
     'both'   { @('public','dev') }
     'public' { @('public') }
@@ -478,8 +478,8 @@ try {
 Write-Step 'Resumo'
 $bad = 0
 # o alvo do script continua 'RuntimeBroker' — e' rotulo, nao o nome do projeto
-# no .sln (esse e' PubgExt); o binario que sai do build e' o mtmacr0.exe
-$Labels = @{ RuntimeBroker = 'mtmacr0 (PubgExt.sln)'; Driver = 'HardenStub.sys' }
+# no .sln (esse e' PubgExt); o binario que sai do build e' o Hardhackyt.exe
+$Labels = @{ RuntimeBroker = 'Hardhackyt (PubgExt.sln)'; Driver = 'HardenStub.sys' }
 foreach ($k in $results.Keys) {
     $name = if ($Labels.ContainsKey($k)) { $Labels[$k] } else { $k }
     if ($results[$k] -eq 0) { Write-Host "  [ok]   $name" -ForegroundColor Green }
@@ -492,11 +492,11 @@ Write-Host '  Artefatos de runtime esperados em Build\Release\PubgExt\:' -Foregr
 # PUBG_KM_safe.sys e o cheat o embute/mapeia sozinho
 # (PubgExt\Mapper\AutoLoader.h + Mapper\driver_bytes.h) — o kdmapper.exe
 # standalone nao e' necessario. Cobrar os dois so' imprimia [miss] em todo build.
-$artefatos = @('mtmacr0.exe')
+$artefatos = @('Hardhackyt.exe')
 # so' cobra o _public se ele existir: um build -Variant dev (default) nao
 # produz essa variante, e imprimir [miss] nela seria ruido.
-if (Test-Path (Join-Path $Root "Build\Release\PubgExt\mtmacr0_public.exe")) {
-    $artefatos += 'mtmacr0_public.exe'
+if (Test-Path (Join-Path $Root "Build\Release\PubgExt\Hardhackyt_public.exe")) {
+    $artefatos += 'Hardhackyt_public.exe'
 }
 $artefatos += 'PUBG_KM_safe.sys'
 foreach ($f in $artefatos) {

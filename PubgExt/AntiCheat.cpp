@@ -104,7 +104,7 @@ namespace AntiCheat {
 //
 //     "isto e' um cheat" + "ele procura BattlEye e Zakynthos"
 //
-// Um anti-cheat nao precisa de heuristica nenhuma pra isso: `strings mtmacr0.exe
+// Um anti-cheat nao precisa de heuristica nenhuma pra isso: `strings Hardhackyt.exe
 // | findstr -i bedaisy` e' a assinatura inteira. O LIT() resolve a string em
 // tempo de execucao e a chave vem do __TIME__ do build (ver XorStr.h), entao
 // cada compilacao gera uma chave diferente e nenhum literal sobra no .rdata.

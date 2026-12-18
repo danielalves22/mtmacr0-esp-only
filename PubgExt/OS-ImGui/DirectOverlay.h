@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 #include "../Config/ConfigUtilities.h"   // AutoSaveConfig
 #include "../Perf.h"                     // instrumentacao (Present / frame)
 #include "../Misc/HotkeyHook.h"          // hook de baixo nivel do hotkey do aimbot
@@ -121,7 +121,7 @@ inline bool UsandoFlipModel = false;
 //
 // Depois de ligar, o backend FICA legado ate' fechar o processo
 // (desligar nao volta para o DComp automaticamente — o DComp so'
-// existe quando pedido pela MTMACR0_BACKEND=dcomp mesmo).
+// existe quando pedido pela HARDHACKYT_BACKEND=dcomp mesmo).
 // =================================================================
 inline std::atomic<bool> CapturaLigada{false};
 
@@ -208,7 +208,7 @@ inline bool DestruindoParaRecriar = false;
         // A intencao desta funcao sempre foi boa: montar o nome em runtime pra
         // nao deixar literal no binario. Mas a intencao nao estava sendo
         // cumprida, e eu MEDI: as dez strings de `prefixes[]` apareciam em
-        // TEXTO CLARO no .rdata do mtmacr0.exe.
+        // TEXTO CLARO no .rdata do Hardhackyt.exe.
         //
         // O motivo e' obvio depois de ver: `prefixes[]` e' um array de
         // `const char*` com literais — o compilador poe o array em .rdata e os
@@ -260,7 +260,7 @@ inline bool DestruindoParaRecriar = false;
         //
         // Um anti-cheat com callback no kernel acha a JANELA, nao o nome dela.
         // E ao achar, vai ver uma classe chamada `ApplicationFrameWindow` cujo
-        // processo dono e' `mtmacr0.exe` — a INCONSISTENCIA e' o achado. Nome
+        // processo dono e' `Hardhackyt.exe` — a INCONSISTENCIA e' o achado. Nome
         // de classe melhor nao conserta isso; so' nao ter janela conserta.
         // -----------------------------------------------------------------
         static const std::string prefixes[] = {
@@ -1134,11 +1134,11 @@ const ImVec4 cyan      = ImVec4(0.545f, 0.361f, 0.965f, 1.00f);   // #8B5CF6
         // PresentMon em vez de discutir.
         // ===================================================================
         char cBackend[16] = { 0 };
-        const DWORD nBackend = GetEnvironmentVariableA("MTMACR0_BACKEND", cBackend, sizeof(cBackend));
+        const DWORD nBackend = GetEnvironmentVariableA("HARDHACKYT_BACKEND", cBackend, sizeof(cBackend));
         const bool pediuDcomp = (nBackend > 0 && (cBackend[0] == 'd' || cBackend[0] == 'D'));
 
         if (pediuDcomp) {
-            LOG("[ov] MTMACR0_BACKEND=dcomp -> tentando o caminho de composicao\n");
+            LOG("[ov] HARDHACKYT_BACKEND=dcomp -> tentando o caminho de composicao\n");
             if (CriarDeviceComposicao()) {
                 LOG("[ov] BACKEND: %s\n", BackendAtual);
                 return true;
@@ -1146,7 +1146,7 @@ const ImVec4 cyan      = ImVec4(0.545f, 0.361f, 0.965f, 1.00f);   // #8B5CF6
             LOG("[ov] DComp pedido mas falhou (hr=0x%08lX) -> caindo no legado\n",
                 (unsigned long)BackendHrFalha);
         } else {
-            LOG("[ov] backend padrao = LEGADO. (DComp: defina MTMACR0_BACKEND=dcomp; "
+            LOG("[ov] backend padrao = LEGADO. (DComp: defina HARDHACKYT_BACKEND=dcomp; "
                 "ele NAO tem clique-atraverso)\n");
         }
 

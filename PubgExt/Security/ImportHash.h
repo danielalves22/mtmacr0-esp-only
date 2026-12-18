@@ -5,7 +5,7 @@
 // ---------------------------------------------------------------------------
 // O PROBLEMA
 //
-// `SetWindowDisplayAffinity` estava na IAT do mtmacr0.exe:
+// `SetWindowDisplayAffinity` estava na IAT do Hardhackyt.exe:
 //
 //     USER32.dll
 //       ...

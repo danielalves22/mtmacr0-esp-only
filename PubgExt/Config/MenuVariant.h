@@ -21,8 +21,8 @@
 // ---------------------------------------------------------------------------
 // QUEM TROCA ISTO
 //
-//   tools\build_all.ps1 -Variant dev      (default)  -> mtmacr0.exe
-//   tools\build_all.ps1 -Variant public              -> mtmacr0_public.exe
+//   tools\build_all.ps1 -Variant dev      (default)  -> Hardhackyt.exe
+//   tools\build_all.ps1 -Variant public              -> Hardhackyt_public.exe
 //   tools\build_all.ps1 -Variant both                -> os dois
 //
 // O script reescreve a linha do define, builda e devolve o arquivo ao valor

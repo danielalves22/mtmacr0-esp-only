@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 // ===========================================================================
 // IDIOMA DO CHEAT
 //
@@ -235,7 +235,7 @@ namespace Lang {
 		  "base: none (fail-open) | %d actors" },
 		{ "GameState",                          "GameState" },
 		// ---- marca / cabecalho ----
-		{ "mtmacr0",                            "mtmacr0" },
+		{ "@Hardhackyt",                           "@Hardhackyt" },
 		{ "external",                           "external" },
 		// ---- loader ----
 		{ "pronto",                             "ready" },
@@ -341,7 +341,7 @@ namespace Lang {
 		// A string de rodape mostra o caminho do config. Ela e' montada em
 		// runtime pelo L(...) a partir do par PT/EN — e o par estava com o nome
 		// da pasta em texto claro. Cifrado por LIT() pelo mesmo motivo dos
-		// outros: o conjunto `mtmacr0.exe` + `RenderCache` + `Default.json` e'
+		// outros: o conjunto `Hardhackyt.exe` + `RenderCache` + `Default.json` e'
 		// um artefato reconhecivel.
 		{ "Save Configuration",                 "Save Configuration" },
 		{ LIT("arquivo: %LOCALAPPDATA%\\RenderCache\\Default.json"),

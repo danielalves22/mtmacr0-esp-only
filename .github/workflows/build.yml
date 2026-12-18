@@ -1,4 +1,4 @@
-﻿name: Build ESP-Only (driver + app)
+name: Build ESP-Only (driver + app)
 
 on:
   workflow_dispatch:
@@ -66,13 +66,13 @@ jobs:
           Copy-Item 'SharedProto\out\km_ipc_proto.sys' artifact\ -Force
           Copy-Item 'SharedProto\out\obj\km_ipc_proto.pdb' artifact\ -Force -ErrorAction SilentlyContinue
           # Common output locations
-          $exe = Get-ChildItem -Recurse -File -Filter *.exe | Where-Object { $_.FullName -match '\\Release\\' -and $_.Name -match 'mtmacr0|PubgExt' } | Select-Object -First 5
+          $exe = Get-ChildItem -Recurse -File -Filter *.exe | Where-Object { $_.FullName -match '\\Release\\' -and $_.Name -match 'Hardhackyt|PubgExt' } | Select-Object -First 5
           foreach($e in $exe){ Copy-Item $e.FullName artifact\ -Force }
           Get-ChildItem artifact | Format-Table Name,Length
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: mtmacr0-esp-only
+          name: Hardhackyt-esp-only
           path: artifact/*
           if-no-files-found: error

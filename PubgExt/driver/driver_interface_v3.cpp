@@ -1,4 +1,4 @@
-﻿#include "driver_interface_v3.h"
+#include "driver_interface_v3.h"
 #include "../Perf.h"   // instrumentacao: quantas leituras e quanto tempo no driver
 #include <windows.h>
 #include <iostream>
@@ -255,7 +255,7 @@ bool DriverInterfaceV3::Initialize() {
     // O NOME VEM DO SEED (versao 1.2), NAO MAIS DE UM LITERAL.
     //
     // Era "\\\\.\\PUBG_KM", depois "\\\\.\\Ndu2". Os dois eram strings que
-    // ficavam DENTRO do mtmacr0.exe, entao uma varredura do binario achava o
+    // ficavam DENTRO do Hardhackyt.exe, entao uma varredura do binario achava o
     // nome do driver e o alvo de uma vez.
     //
     // Agora: DeriveDeviceName(seed) monta "\\.\<16 hex>" com o MESMO algoritmo
@@ -866,7 +866,7 @@ bool DriverInterfaceV3::EnviarUmPacote(int x, int y, bool forcarSendInput) {
     // existe para evitar.
     // -----------------------------------------------------------------------
     // -----------------------------------------------------------------------
-    // BISSEÇÃO PARA A VM: `set MTMACR0_NO_KERNEL_MOUSE=1` desliga a
+    // BISSEÇÃO PARA A VM: `set HARDHACKYT_NO_KERNEL_MOUSE=1` desliga a
     // injeção por kernel e força o SendInput. Serve para separar "o
     // transporte está quebrado" de "a resolução do Mouclass está quebrada"
     // sem recompilar nada — e o driver de KEVENT é o único lugar onde um
@@ -874,7 +874,7 @@ bool DriverInterfaceV3::EnviarUmPacote(int x, int y, bool forcarSendInput) {
     // -----------------------------------------------------------------------
     static const bool semMouseKernel = [] {
         char* v = nullptr; size_t n = 0;
-        if (_dupenv_s(&v, &n, "MTMACR0_NO_KERNEL_MOUSE") != 0 || v == nullptr) return false;
+        if (_dupenv_s(&v, &n, "HARDHACKYT_NO_KERNEL_MOUSE") != 0 || v == nullptr) return false;
         const bool ligado = (v[0] == '1');
         free(v);
         return ligado;

@@ -27,7 +27,7 @@ ConfigInstances Configs;
 //
 // ISTO NAO E' UMA MEDIDA DE SEGURANCA. E' reducao de superficie: tira dois
 // marcadores de graca, sem custo nenhum de funcionalidade. Quem procura o
-// processo `mtmacr0.exe` continua achando.
+// processo `Hardhackyt.exe` continua achando.
 // ===========================================================================
 std::filesystem::path PastaDeArtefatos()
 {

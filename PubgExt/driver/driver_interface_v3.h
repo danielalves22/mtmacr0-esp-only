@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 #include <windows.h>
 #include <string>
 #include <vector>
@@ -196,7 +196,7 @@ public:
     // -----------------------------------------------------------------------
     // SEED — o que faz o nome do device ser imprevisivel.    //
     // A 1.1 tinha "\\.\Ndu2" escrito no .cpp. Isso significava que o nome do
-    // ponto de entrada do driver estava DENTRO do mtmacr0.exe, achavel com um
+    // ponto de entrada do driver estava DENTRO do Hardhackyt.exe, achavel com um
     // `strings`. Na 1.2 o user-mode sorteia um seed, passa no param2 do
     // MapDriver, e o nome sai de uma mistura desse seed.
     //

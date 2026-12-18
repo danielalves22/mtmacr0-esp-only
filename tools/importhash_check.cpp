@@ -145,7 +145,7 @@ int main(void)
         //
         // `LoadLibraryA` AQUI E' SO' DO CHECKER, e e' legitimo: o objetivo deste
         // programa e' testar o resolvedor, e para testar user32 ele precisa
-        // existir. O mtmacr0.exe nao faz isso — la' o modulo ja' esta' na
+        // existir. O Hardhackyt.exe nao faz isso — la' o modulo ja' esta' na
         // lista porque a janela do overlay foi criada antes.
         printf("  3b. user32.dll (carregado sob demanda pelo checker):\n");
         HMODULE hU32 = LoadLibraryA("user32.dll");

@@ -39,7 +39,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $raiz = Split-Path -Parent $PSScriptRoot
-if (-not $Exe) { $Exe = Join-Path $raiz 'Build\Release\PubgExt\mtmacr0.exe' }
+if (-not $Exe) { $Exe = Join-Path $raiz 'Build\Release\PubgExt\Hardhackyt.exe' }
 
 if (-not (Test-Path $Exe)) { throw "nao achei o .exe: $Exe" }
 

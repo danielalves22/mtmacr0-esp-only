@@ -12,8 +12,8 @@
 # ninguem tirar conclusao de linha morta.
 #
 # Uso:
-#     $env:MTMACR0_PERF = "1"
-#     .\Build\Release\PubgExt\mtmacr0.exe        (joga uma partida)
+#     $env:HARDHACKYT_PERF = "1"
+#     .\Build\Release\PubgExt\Hardhackyt.exe        (joga uma partida)
 #     .\tools\perf_ler.ps1
 # =============================================================================
 
@@ -32,8 +32,8 @@ if (-not $todas) {
     Write-Host "Nenhuma linha [PERF] no log." -ForegroundColor Yellow
     Write-Host ""
     Write-Host "A variavel precisa estar no MESMO terminal que abre o exe:" -ForegroundColor Cyan
-    Write-Host "    `$env:MTMACR0_PERF = '1'" -ForegroundColor Cyan
-    Write-Host "    .\Build\Release\PubgExt\mtmacr0.exe" -ForegroundColor Cyan
+    Write-Host "    `$env:HARDHACKYT_PERF = '1'" -ForegroundColor Cyan
+    Write-Host "    .\Build\Release\PubgExt\Hardhackyt.exe" -ForegroundColor Cyan
     exit 0
 }
 
@@ -45,7 +45,7 @@ if (-not $boas) {
     Write-Host ("So' existem {0} linhas [PERF], e TODAS tem render=0." -f @($todas).Count) -ForegroundColor Yellow
     Write-Host ""
     Write-Host "Isso e' a build ANTIGA (com o contador de frames quebrado)." -ForegroundColor Yellow
-    Write-Host "Feche o mtmacr0, abra de novo pelo exe recem-compilado, e va' para" -ForegroundColor Cyan
+    Write-Host "Feche o Hardhackyt, abra de novo pelo exe recem-compilado, e va' para" -ForegroundColor Cyan
     Write-Host "uma PARTIDA DE VERDADE -- no lobby, Actors=0 e nao mede nada." -ForegroundColor Cyan
     exit 0
 }

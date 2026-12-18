@@ -16,7 +16,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$raiz = Split-Path -Parent $PSScriptRoot          # ...\mtmacr0
+$raiz = Split-Path -Parent $PSScriptRoot          # ...\Hardhackyt
 $proto = $PSScriptRoot
 
 if (-not $OutDir) { $OutDir = Join-Path $proto 'out' }

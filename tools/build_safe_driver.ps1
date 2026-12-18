@@ -102,7 +102,7 @@ $def = Join-Path $objDir 'pkm_safe.def'
 @'
 LIBRARY KmSafe
 ; Nome INTERNO do modulo. Era "PkmSafe" -- que aparecia como string
-; ASCII dentro do .sys E dentro do mtmacr0.exe (o driver vai embutido em
+; ASCII dentro do .sys E dentro do Hardhackyt.exe (o driver vai embutido em
 ; driver_bytes.h). Um nome que remete ao cheat, visivel numa varredura
 ; de strings do binario.
 EXPORTS
