@@ -77,6 +77,25 @@
 
 #define KMP_TAG 'pmiK'
 
+// --- minimal defs (originally from km_mouse.h; kept for KmpModuloDeAddress/MmIsAddressValid checks) ---
+extern PLIST_ENTRY PsLoadedModuleList;
+
+typedef struct _KM_LDR_ENTRY {
+    LIST_ENTRY     InLoadOrderLinks;        // +0x00
+    LIST_ENTRY     InMemoryOrderLinks;      // +0x10
+    LIST_ENTRY     InInitializationOrderLinks; // +0x20
+    PVOID          DllBase;                 // +0x30
+    PVOID          EntryPoint;              // +0x38
+    ULONG          SizeOfImage;             // +0x40
+    UNICODE_STRING FullDllName;             // +0x48
+    UNICODE_STRING BaseDllName;             // +0x58
+} KM_LDR_ENTRY;
+
+static __inline BOOLEAN KmPtrOk(const void* p)
+{
+    return (p != NULL && MmIsAddressValid((PVOID)p)) ? TRUE : FALSE;
+}
+
 // `NtCurrentProcess` nem sempre vem como macro no ntifs do WDK 28000.
 #ifndef NtCurrentProcess
 #define NtCurrentProcess() ((HANDLE)-1)
