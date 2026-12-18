@@ -489,13 +489,6 @@ static ULONG64 KmpProcessBatch(PKMP_SHARED sh)
         o.Out1    = 0;
 
         switch (op->Kind) {
-
-            for (k = 0; k < op->Size; ++k)
-                s += data[(SIZE_T)op->PayloadOff + (SIZE_T)k];
-            o.Out0 = s;
-            break;
-        }
-
         // LEITURA DE MEMORIA — o que o cheat realmente usa.
         //
         // O alvo e' o processo de `op->Pid`, e a escrita e' no NOSSO buffer, que
@@ -583,17 +576,6 @@ static ULONG64 KmpProcessBatch(PKMP_SHARED sh)
             }
             o.DataOff = cursor;
             cursor = KmpAlign8(cursor + op->Size);
-            break;
-        }
-
-        // -----------------------------------------------------------------
-        // EXPOSE — o que um AC de kernel veria. So' leitura de estruturas do
-        // sistema; nao altera nada. Ver o bloco KmpDiagnosticoExposicao.
-        // -----------------------------------------------------------------
-
-            KmpDiagnosticoExposicao(sh, g_ImageBaseKm, g_ImageSizeKm, (ULONG64)op->Size);
-            o.DataOff = 0;
-            o.Size    = sizeof(kmp_u64) * 16;
             break;
         }
 
