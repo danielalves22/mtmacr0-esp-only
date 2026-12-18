@@ -1,0 +1,42 @@
+// Class WebBrowserWidget.WebBrowser
+// Reflected property span: 0x0340 (Inherited: 0x0128)
+struct UWebBrowser : UWidget
+{
+public:
+	FMulticastScriptDelegate OnUrlChanged; // 0x0128(0x0010)  (CPF_ZeroConstructor, CPF_InstancedReference, CPF_BlueprintAssignable, CPF_NativeAccessSpecifierPublic)
+	FMulticastScriptDelegate OnBeforePopup; // 0x0138(0x0010)  (CPF_ZeroConstructor, CPF_InstancedReference, CPF_BlueprintAssignable, CPF_NativeAccessSpecifierPublic)
+	FMulticastScriptDelegate OnTitleChanged; // 0x0148(0x0010)  (CPF_ZeroConstructor, CPF_InstancedReference, CPF_BlueprintAssignable, CPF_NativeAccessSpecifierPublic)
+	char pad_158[0x78]; // 0x0158(0x0078)
+	FMulticastScriptDelegate OnMessageReceived; // 0x01D0(0x0010)  (CPF_ZeroConstructor, CPF_InstancedReference, CPF_BlueprintAssignable, CPF_NativeAccessSpecifierPublic)
+	FMulticastScriptDelegate OnQRCodeRecognized; // 0x01E0(0x0010)  (CPF_ZeroConstructor, CPF_InstancedReference, CPF_BlueprintAssignable, CPF_NativeAccessSpecifierPublic)
+	FString InitialURL; // 0x01F0(0x0010)  (CPF_Edit, CPF_ZeroConstructor, CPF_Protected, CPF_HasGetValueTypeHash, CPF_NativeAccessSpecifierProtected)
+	char pad_200[0x10]; // 0x0200(0x0010)
+	bool bSupportsTransparency; // 0x0210(0x0001)  (CPF_Edit, CPF_ZeroConstructor, CPF_IsPlainOldData, CPF_NoDestructor, CPF_Protected, CPF_HasGetValueTypeHash, CPF_NativeAccessSpecifierProtected)
+	bool bAudioSpatialization; // 0x0211(0x0001)  (CPF_Edit, CPF_ZeroConstructor, CPF_IsPlainOldData, CPF_NoDestructor, CPF_Protected, CPF_HasGetValueTypeHash, CPF_NativeAccessSpecifierProtected)
+	bool bQRCodeTracking; // 0x0212(0x0001)  (CPF_Edit, CPF_ZeroConstructor, CPF_IsPlainOldData, CPF_NoDestructor, CPF_Protected, CPF_HasGetValueTypeHash, CPF_NativeAccessSpecifierProtected)
+	char pad_213[0x1]; // 0x0213(0x0001)
+	FBox2D QRCodeTrackingArea; // 0x0214(0x0014)  (CPF_Edit, CPF_ZeroConstructor, CPF_NoDestructor, CPF_Protected, CPF_NativeAccessSpecifierProtected)
+	bool bBindThisAsDefaultUObject; // 0x0228(0x0001)  (CPF_Edit, CPF_ZeroConstructor, CPF_IsPlainOldData, CPF_NoDestructor, CPF_Protected, CPF_HasGetValueTypeHash, CPF_NativeAccessSpecifierProtected)
+	char pad_229[0x7]; // 0x0229(0x0007)
+	USoundClass* SoundClass; // 0x0230(0x0008)  (CPF_Edit, CPF_BlueprintVisible, CPF_ZeroConstructor, CPF_IsPlainOldData, CPF_NoDestructor, CPF_AdvancedDisplay, CPF_Protected, CPF_HasGetValueTypeHash, CPF_NativeAccessSpecifierProtected)
+	USoundAttenuation* AttenuationSettings; // 0x0238(0x0008)  (CPF_Edit, CPF_BlueprintVisible, CPF_ZeroConstructor, CPF_IsPlainOldData, CPF_NoDestructor, CPF_Protected, CPF_HasGetValueTypeHash, CPF_NativeAccessSpecifierProtected)
+	char pad_240[0x100]; // 0x0240(0x0100)
+
+	void AudioFadeIn(float FadeInDuration, float FadeVolumeLevel, float StartTime); // Function AudioFadeIn // flags 0x04020401  (FUNC_Final, FUNC_Native, FUNC_Public, FUNC_BlueprintCallable)
+	void AudioFadeOut(float FadeOutDuration, float FadeVolumeLevel); // Function AudioFadeOut // flags 0x04020401  (FUNC_Final, FUNC_Native, FUNC_Public, FUNC_BlueprintCallable)
+	void BindObject(FString Name, UObject* Object); // Function BindObject // flags 0x04020401  (FUNC_Final, FUNC_Native, FUNC_Public, FUNC_BlueprintCallable)
+	void EnableIME(bool bEnable); // Function EnableIME // flags 0x04020401  (FUNC_Final, FUNC_Native, FUNC_Public, FUNC_BlueprintCallable)
+	void ExecuteJavascript(FString ScriptText); // Function ExecuteJavascript // flags 0x04020401  (FUNC_Final, FUNC_Native, FUNC_Public, FUNC_BlueprintCallable)
+	FText GetTitleText() const; // Function GetTitleText // flags 0x54020401  (FUNC_Final, FUNC_Native, FUNC_Public, FUNC_BlueprintCallable, FUNC_BlueprintPure, FUNC_Const)
+	FString GetUrl() const; // Function GetUrl // flags 0x54020401  (FUNC_Final, FUNC_Native, FUNC_Public, FUNC_BlueprintCallable, FUNC_BlueprintPure, FUNC_Const)
+	bool IsAudioMuted(); // Function IsAudioMuted // flags 0x04020401  (FUNC_Final, FUNC_Native, FUNC_Public, FUNC_BlueprintCallable)
+	void LoadString(FString Contents, FString DummyURL); // Function LoadString // flags 0x04020401  (FUNC_Final, FUNC_Native, FUNC_Public, FUNC_BlueprintCallable)
+	void LoadURL(FString NewURL); // Function LoadURL // flags 0x04020401  (FUNC_Final, FUNC_Native, FUNC_Public, FUNC_BlueprintCallable)
+	void SendMessage(FString Msg); // Function SendMessage // flags 0x04020401  (FUNC_Final, FUNC_Native, FUNC_Public, FUNC_BlueprintCallable)
+	void SetAudioMuted(bool bEnable); // Function SetAudioMuted // flags 0x04020401  (FUNC_Final, FUNC_Native, FUNC_Public, FUNC_BlueprintCallable)
+	void SetAudioPitch(float PitchMultiplier); // Function SetAudioPitch // flags 0x04020401  (FUNC_Final, FUNC_Native, FUNC_Public, FUNC_BlueprintCallable)
+	void SetAudioVolume(float VolumeMultiplier); // Function SetAudioVolume // flags 0x04020401  (FUNC_Final, FUNC_Native, FUNC_Public, FUNC_BlueprintCallable)
+	void SetQRCodeTracking(bool bEnable); // Function SetQRCodeTracking // flags 0x04020401  (FUNC_Final, FUNC_Native, FUNC_Public, FUNC_BlueprintCallable)
+	void UnBindObject(FString Name, UObject* Object); // Function UnBindObject // flags 0x04020401  (FUNC_Final, FUNC_Native, FUNC_Public, FUNC_BlueprintCallable)
+};
+

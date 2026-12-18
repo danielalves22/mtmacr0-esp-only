@@ -1,0 +1,36 @@
+// AnimBlueprintGeneratedClass ABP_Weapon_TraumaBag.ABP_Weapon_TraumaBag_C
+// Reflected property span: 0x0C30 (Inherited: 0x03B0)
+struct UABP_Weapon_TraumaBag_C : U_c148782623
+{
+public:
+	F_b787f0d5d7 UberGraphFrame; // 0x03B0(0x0010)  (CPF_ZeroConstructor, CPF_Transient, CPF_DuplicateTransient)
+	FAnimNode_Root _5d843827fd_BD3DA68B4F0D75D0652080A5062ED5A8; // 0x03C0(0x0050)
+	FAnimNode_TransitionResult _6364f074e6_3258DEDF4030C064ADBCD08C49E2E073; // 0x0410(0x0080)
+	FAnimNode_TransitionResult _6364f074e6_5B26361A4A4E94A5D706A0A6E455BF25; // 0x0490(0x0080)
+	FAnimNode_TransitionResult _6364f074e6_FD599DF14C21EC41917FAA91D19FE1AD; // 0x0510(0x0080)
+	FAnimNode_TransitionResult _6364f074e6_030F03E94F9EF89AC08961BC754984B9; // 0x0590(0x0080)
+	FAnimNode_TransitionResult _6364f074e6_BF04191D4BDA91C2B98D3C9E7ABB2733; // 0x0610(0x0080)
+	FAnimNode_TransitionResult _6364f074e6_459A60DA4120C1C459E0AD98D25E5F72; // 0x0690(0x0080)
+	FAnimNode_TransitionResult _6364f074e6_8BAD8B72487CA3A77491F38AC0084BC0; // 0x0710(0x0080)
+	FAnimNode_SequencePlayer _0bf25a87a3_A354873E44D3119D0C517BAED3B130A4; // 0x0790(0x0070)
+	FAnimNode_Root _99f20f2d83_2798B80F4FA7B3BEDA4B589B373F9B7E; // 0x0800(0x0050)
+	FAnimNode_SequencePlayer _0bf25a87a3_0F3EBA5640071BC97A5FE08F78B70C5E; // 0x0850(0x0070)
+	FAnimNode_Root _99f20f2d83_F4A935684451F0CE7D9210A5026486BC; // 0x08C0(0x0050)
+	FAnimNode_SequencePlayer _0bf25a87a3_E8C33013468BE294399364AEA554D9EA; // 0x0910(0x0070)
+	FAnimNode_Root _99f20f2d83_24B84D5D4ACF455F7FE19EA178494337; // 0x0980(0x0050)
+	FAnimNode_SequencePlayer _0bf25a87a3_04021FEE459F1AEC80D25B8DF957F91C; // 0x09D0(0x0070)
+	FAnimNode_Root _99f20f2d83_1110BB3B4F8BE304853091B42B506222; // 0x0A40(0x0050)
+	FAnimNode_SequencePlayer _0bf25a87a3_704B672E48B7BD8AAE395A8C7B957C83; // 0x0A90(0x0070)
+	FAnimNode_Root _99f20f2d83_23C78FB249231DA22E8560AAE0F03354; // 0x0B00(0x0050)
+	FAnimNode_StateMachine _651d74a341_F47DB1314A78315E833FE38540EE1F52; // 0x0B50(0x00E0)
+
+	void EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_Weapon_TraumaBag__6364f074e6_030F03E94F9EF89AC08961BC754984B9(); // Function EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_Weapon_TraumaBag__6364f074e6_030F03E94F9EF89AC08961BC754984B9 // flags 0x08000000  (FUNC_BlueprintEvent)
+	void EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_Weapon_TraumaBag__6364f074e6_3258DEDF4030C064ADBCD08C49E2E073(); // Function EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_Weapon_TraumaBag__6364f074e6_3258DEDF4030C064ADBCD08C49E2E073 // flags 0x08000000  (FUNC_BlueprintEvent)
+	void EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_Weapon_TraumaBag__6364f074e6_459A60DA4120C1C459E0AD98D25E5F72(); // Function EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_Weapon_TraumaBag__6364f074e6_459A60DA4120C1C459E0AD98D25E5F72 // flags 0x08000000  (FUNC_BlueprintEvent)
+	void EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_Weapon_TraumaBag__6364f074e6_5B26361A4A4E94A5D706A0A6E455BF25(); // Function EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_Weapon_TraumaBag__6364f074e6_5B26361A4A4E94A5D706A0A6E455BF25 // flags 0x08000000  (FUNC_BlueprintEvent)
+	void EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_Weapon_TraumaBag__6364f074e6_8BAD8B72487CA3A77491F38AC0084BC0(); // Function EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_Weapon_TraumaBag__6364f074e6_8BAD8B72487CA3A77491F38AC0084BC0 // flags 0x08000000  (FUNC_BlueprintEvent)
+	void EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_Weapon_TraumaBag__6364f074e6_BF04191D4BDA91C2B98D3C9E7ABB2733(); // Function EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_Weapon_TraumaBag__6364f074e6_BF04191D4BDA91C2B98D3C9E7ABB2733 // flags 0x08000000  (FUNC_BlueprintEvent)
+	void EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_Weapon_TraumaBag__6364f074e6_FD599DF14C21EC41917FAA91D19FE1AD(); // Function EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_Weapon_TraumaBag__6364f074e6_FD599DF14C21EC41917FAA91D19FE1AD // flags 0x08000000  (FUNC_BlueprintEvent)
+	void ExecuteUbergraph_ABP_Weapon_TraumaBag(int32_t EntryPoint); // Function ExecuteUbergraph_ABP_Weapon_TraumaBag // flags 0x00000000
+};
+

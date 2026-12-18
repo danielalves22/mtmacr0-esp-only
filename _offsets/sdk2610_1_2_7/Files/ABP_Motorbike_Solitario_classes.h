@@ -1,0 +1,33 @@
+// AnimBlueprintGeneratedClass ABP_Motorbike_Solitario.ABP_Motorbike_Solitario_C
+// Reflected property span: 0x22A8 (Inherited: 0x0D30)
+struct UABP_Motorbike_Solitario_C : U_168ced638e
+{
+public:
+	F_b787f0d5d7 UberGraphFrame; // 0x0D30(0x0010)  (CPF_ZeroConstructor, CPF_Transient, CPF_DuplicateTransient)
+	FAnimNode_Root _5d843827fd_1F31FAE94CAA1A17410D4FAD23AFFA46; // 0x0D40(0x0050)
+	FAnimNode_RefPose _9140b31c5b_4DBB8CB6423B38332CC64EAD48CF68A8; // 0x0D90(0x0038)
+	FAnimNode_ConvertLocalToComponentSpace _a8d0cdf66c_742E4FC64669B4CBA535DA89325AA331; // 0x0DC8(0x0048)
+	FAnimNode_CopyBone _c01885e0d5_6A03AE004EB325006C38958D74E6569C; // 0x0E10(0x0130)
+	FAnimNode_LookAt _daaa27a095_58BDEB3C4494629AF40F06B251C78F70; // 0x0F40(0x0200)
+	FAnimNode_RotationMultiplier _6be6c1ebc4_9C321C9F42E6BC14DDA29DAB804D9BB6; // 0x1140(0x0130)
+	FAnimNode_LookAt _daaa27a095_DD4CB05244A69E6490099DB8B3EE2E16; // 0x1270(0x0200)
+	FAnimNode_LookAt _daaa27a095_30D317DC49661BDB35C55BAB8BD03761; // 0x1470(0x0200)
+	FAnimNode_LookAt _daaa27a095_F77624374F306CED3A5E21AFCD144C23; // 0x1670(0x0200)
+	FAnimNode_ModifyBone _56d3ca7756_71593FA5478D25F9CCE1ED86171A264A; // 0x1870(0x0140)
+	FAnimNode_ModifyBone _56d3ca7756_626547D64E9CA9BB646B40922A8F245E; // 0x19B0(0x0140)
+	FAnimNode_ModifyBone _56d3ca7756_F56EF6BE42CA81208974C394DDBE15AB; // 0x1AF0(0x0140)
+	FAnimNode_ModifyBone _56d3ca7756_B9FBCCB342A1571471E0038BCFD0D598; // 0x1C30(0x0140)
+	FAnimNode_ConvertComponentToLocalSpace _aca9ddcaee_7235DF434C711695FE31DFB2FCC199AE; // 0x1D70(0x0048)
+	FAnimNode_WheelHandler AnimGraphNode_WheelHandler_4BED365C48C9609B8298A7B86D4E777A; // 0x1DB8(0x0110)
+	FAnimNode_CopyBone _c01885e0d5_80A4C38E48BB2F304946D9ABB0DA7079; // 0x1EC8(0x0130)
+	FAnimNode_BoneDrivenController _aa4437f685_0701A3AA405A526A2450548BA5798B59; // 0x1FF8(0x0170)
+	FAnimNode_ModifyBone _56d3ca7756_733B894146424510345511B03B712D30; // 0x2168(0x0140)
+
+	void EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_Motorbike_Solitario__56d3ca7756_626547D64E9CA9BB646B40922A8F245E(); // Function EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_Motorbike_Solitario__56d3ca7756_626547D64E9CA9BB646B40922A8F245E // flags 0x08000000  (FUNC_BlueprintEvent)
+	void EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_Motorbike_Solitario__56d3ca7756_71593FA5478D25F9CCE1ED86171A264A(); // Function EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_Motorbike_Solitario__56d3ca7756_71593FA5478D25F9CCE1ED86171A264A // flags 0x08000000  (FUNC_BlueprintEvent)
+	void EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_Motorbike_Solitario__56d3ca7756_733B894146424510345511B03B712D30(); // Function EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_Motorbike_Solitario__56d3ca7756_733B894146424510345511B03B712D30 // flags 0x08000000  (FUNC_BlueprintEvent)
+	void EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_Motorbike_Solitario__56d3ca7756_B9FBCCB342A1571471E0038BCFD0D598(); // Function EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_Motorbike_Solitario__56d3ca7756_B9FBCCB342A1571471E0038BCFD0D598 // flags 0x08000000  (FUNC_BlueprintEvent)
+	void EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_Motorbike_Solitario__56d3ca7756_F56EF6BE42CA81208974C394DDBE15AB(); // Function EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_Motorbike_Solitario__56d3ca7756_F56EF6BE42CA81208974C394DDBE15AB // flags 0x08000000  (FUNC_BlueprintEvent)
+	void ExecuteUbergraph_ABP_Motorbike_Solitario(int32_t EntryPoint); // Function ExecuteUbergraph_ABP_Motorbike_Solitario // flags 0x00000000
+};
+

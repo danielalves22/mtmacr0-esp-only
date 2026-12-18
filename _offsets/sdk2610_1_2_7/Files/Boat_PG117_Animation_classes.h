@@ -1,0 +1,23 @@
+// AnimBlueprintGeneratedClass Boat_PG117_Animation.Boat_PG117_Animation_C
+// Reflected property span: 0x0B70 (Inherited: 0x0458)
+struct UBoat_PG117_Animation_C : U_44a926407d
+{
+public:
+	F_b787f0d5d7 UberGraphFrame; // 0x0458(0x0010)  (CPF_ZeroConstructor, CPF_Transient, CPF_DuplicateTransient)
+	FAnimNode_Root _5d843827fd_6F449E654EF7DE9DD0A9D7822CA89D21; // 0x0468(0x0050)
+	FAnimNode_MeshSpaceRefPose _446e36f0b0_A3EB3FA84C550B2ED5F9B081D8672BB8; // 0x04B8(0x0030)
+	FAnimNode_ModifyBone _56d3ca7756_8057CE8141CBA4DBCBB2FC8BC84934CE; // 0x04E8(0x0140)
+	FAnimNode_ConvertComponentToLocalSpace _aca9ddcaee_D1558F914C96EE151AF4F890F275573F; // 0x0628(0x0048)
+	FAnimNode_ModifyBone _56d3ca7756_64A4DFC849F2AC37DED7E693D6450034; // 0x0670(0x0140)
+	FAnimNode_ModifyBone _56d3ca7756_23B5532142004C9B1C5E36A8005A6FD9; // 0x07B0(0x0140)
+	FAnimNode_ModifyBone _56d3ca7756_BBF23C294E4811A3A7F569921A8F1C94; // 0x08F0(0x0140)
+	FAnimNode_ModifyBone _56d3ca7756_FABCDE7048B5DD3A11B98FBEEB4A6720; // 0x0A30(0x0140)
+
+	void EvaluateGraphExposedInputs_ExecuteUbergraph_Boat_PG117_Animation__56d3ca7756_23B5532142004C9B1C5E36A8005A6FD9(); // Function EvaluateGraphExposedInputs_ExecuteUbergraph_Boat_PG117_Animation__56d3ca7756_23B5532142004C9B1C5E36A8005A6FD9 // flags 0x08000000  (FUNC_BlueprintEvent)
+	void EvaluateGraphExposedInputs_ExecuteUbergraph_Boat_PG117_Animation__56d3ca7756_64A4DFC849F2AC37DED7E693D6450034(); // Function EvaluateGraphExposedInputs_ExecuteUbergraph_Boat_PG117_Animation__56d3ca7756_64A4DFC849F2AC37DED7E693D6450034 // flags 0x08000000  (FUNC_BlueprintEvent)
+	void EvaluateGraphExposedInputs_ExecuteUbergraph_Boat_PG117_Animation__56d3ca7756_8057CE8141CBA4DBCBB2FC8BC84934CE(); // Function EvaluateGraphExposedInputs_ExecuteUbergraph_Boat_PG117_Animation__56d3ca7756_8057CE8141CBA4DBCBB2FC8BC84934CE // flags 0x08000000  (FUNC_BlueprintEvent)
+	void EvaluateGraphExposedInputs_ExecuteUbergraph_Boat_PG117_Animation__56d3ca7756_BBF23C294E4811A3A7F569921A8F1C94(); // Function EvaluateGraphExposedInputs_ExecuteUbergraph_Boat_PG117_Animation__56d3ca7756_BBF23C294E4811A3A7F569921A8F1C94 // flags 0x08000000  (FUNC_BlueprintEvent)
+	void EvaluateGraphExposedInputs_ExecuteUbergraph_Boat_PG117_Animation__56d3ca7756_FABCDE7048B5DD3A11B98FBEEB4A6720(); // Function EvaluateGraphExposedInputs_ExecuteUbergraph_Boat_PG117_Animation__56d3ca7756_FABCDE7048B5DD3A11B98FBEEB4A6720 // flags 0x08000000  (FUNC_BlueprintEvent)
+	void ExecuteUbergraph_Boat_PG117_Animation(int32_t EntryPoint); // Function ExecuteUbergraph_Boat_PG117_Animation // flags 0x00000000
+};
+

@@ -1,0 +1,2 @@
+
+===== ATslPlayerCameraManager : APlayerCameraManager  (linhas 76454..76469) =====

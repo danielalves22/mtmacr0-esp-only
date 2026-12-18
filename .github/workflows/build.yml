@@ -1,0 +1,78 @@
+﻿name: Build ESP-Only (driver + app)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Install WDK (KM headers/libs)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          # Install WDK matching the installed Windows SDK on the runner.
+          # windows-latest has VS2022 + Windows SDK; WDK is added here.
+          choco install windowsdriverkit11 -y --no-progress
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host "choco windowsdriverkit11 failed, trying windowsdriverkit10..."
+            choco install windowsdriverkit10 -y --no-progress
+          }
+          # Confirm ntifs.h exists
+          $kits = "${env:ProgramFiles(x86)}\Windows Kits\10\Include"
+          $hit = Get-ChildItem $kits -Directory -ErrorAction SilentlyContinue |
+                 Where-Object { Test-Path (Join-Path $_.FullName 'km\ntifs.h') } |
+                 Select-Object -First 1
+          if (-not $hit) { throw "WDK headers (km/ntifs.h) not found under $kits" }
+          Write-Host "WDK headers OK: $($hit.Name)"
+
+      - name: Build KM driver (ESP-only read-only)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          powershell -ExecutionPolicy Bypass -File SharedProto\build_driver.ps1
+          if (-not (Test-Path 'SharedProto\out\km_ipc_proto.sys')) { throw 'driver .sys not produced' }
+
+      - name: Regenerate embedded driver bytes
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          powershell -ExecutionPolicy Bypass -File tools\gen_driver_kevent_bytes.ps1
+          # sanity: header must exist and be non-trivial
+          $h = Get-Item 'PubgExt\Mapper\driver_kevent_bytes.h'
+          if ($h.Length -lt 1024) { throw "driver_kevent_bytes.h too small ($($h.Length) bytes)" }
+
+      - name: Build PubgExt.sln (Release|x64)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          # Ensure NuGet packages if needed
+          $nuget = Get-Command nuget.exe -ErrorAction SilentlyContinue
+          if ($nuget) { nuget restore PubgExt.sln }
+          msbuild PubgExt.sln /m /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143
+
+      - name: Collect artifacts
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path artifact | Out-Null
+          Copy-Item 'SharedProto\out\km_ipc_proto.sys' artifact\ -Force
+          Copy-Item 'SharedProto\out\obj\km_ipc_proto.pdb' artifact\ -Force -ErrorAction SilentlyContinue
+          # Common output locations
+          $exe = Get-ChildItem -Recurse -File -Filter *.exe | Where-Object { $_.FullName -match '\\Release\\' -and $_.Name -match 'mtmacr0|PubgExt' } | Select-Object -First 5
+          foreach($e in $exe){ Copy-Item $e.FullName artifact\ -Force }
+          Get-ChildItem artifact | Format-Table Name,Length
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: mtmacr0-esp-only
+          path: artifact/*
+          if-no-files-found: error

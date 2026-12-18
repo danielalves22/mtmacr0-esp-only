@@ -1,0 +1,22 @@
+// AnimBlueprintGeneratedClass ABP_F_Body_NJMJ_01_Parts.ABP_F_Body_NJMJ_01_Parts_C
+// Reflected property span: 0x12F0 (Inherited: 0x03A8)
+struct UABP_F_Body_NJMJ_01_Parts_C : U_35ec2ee8a7
+{
+public:
+	F_b787f0d5d7 UberGraphFrame; // 0x03A8(0x0010)  (CPF_ZeroConstructor, CPF_Transient, CPF_DuplicateTransient)
+	FAnimNode_Root _5d843827fd_945D6AEE436845F468DEB5B712738D3B; // 0x03B8(0x0050)
+	FAnimNode_RefPose _9140b31c5b_4DC9927444BF4D01FB81A3B6D5F80129; // 0x0408(0x0038)
+	FAnimNode_ConvertLocalToComponentSpace _a8d0cdf66c_0CB134A24AD18CF2FF96439E5C951181; // 0x0440(0x0048)
+	FAnimNode_AnimDynamics _9e966d94b1_E70758EE479C138D95A049911583476F; // 0x0488(0x0388)
+	FAnimNode_AnimDynamics _9e966d94b1_4AA291114301D068218AEA80A9A23E2B; // 0x0810(0x0388)
+	FAnimNode_AnimDynamics _9e966d94b1_A683CA9A4623E2346835E19DF202477A; // 0x0B98(0x0388)
+	FAnimNode_AnimDynamics _9e966d94b1_7EE61F224955A8BC3D7581A4964ABBB5; // 0x0F20(0x0388)
+	FAnimNode_ConvertComponentToLocalSpace _aca9ddcaee_6D2D18BD4BE10AAC16BD0991BAD2C89B; // 0x12A8(0x0048)
+
+	void EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_F_Body_NJMJ_01_Parts__9e966d94b1_4AA291114301D068218AEA80A9A23E2B(); // Function EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_F_Body_NJMJ_01_Parts__9e966d94b1_4AA291114301D068218AEA80A9A23E2B // flags 0x08000000  (FUNC_BlueprintEvent)
+	void EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_F_Body_NJMJ_01_Parts__9e966d94b1_7EE61F224955A8BC3D7581A4964ABBB5(); // Function EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_F_Body_NJMJ_01_Parts__9e966d94b1_7EE61F224955A8BC3D7581A4964ABBB5 // flags 0x08000000  (FUNC_BlueprintEvent)
+	void EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_F_Body_NJMJ_01_Parts__9e966d94b1_A683CA9A4623E2346835E19DF202477A(); // Function EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_F_Body_NJMJ_01_Parts__9e966d94b1_A683CA9A4623E2346835E19DF202477A // flags 0x08000000  (FUNC_BlueprintEvent)
+	void EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_F_Body_NJMJ_01_Parts__9e966d94b1_E70758EE479C138D95A049911583476F(); // Function EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_F_Body_NJMJ_01_Parts__9e966d94b1_E70758EE479C138D95A049911583476F // flags 0x08000000  (FUNC_BlueprintEvent)
+	void ExecuteUbergraph_ABP_F_Body_NJMJ_01_Parts(int32_t EntryPoint); // Function ExecuteUbergraph_ABP_F_Body_NJMJ_01_Parts // flags 0x00000000
+};
+

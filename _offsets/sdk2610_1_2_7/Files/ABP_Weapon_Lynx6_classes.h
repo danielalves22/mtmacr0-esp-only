@@ -1,0 +1,45 @@
+// AnimBlueprintGeneratedClass ABP_Weapon_Lynx6.ABP_Weapon_Lynx6_C
+// Reflected property span: 0x0FA0 (Inherited: 0x04B0)
+struct UABP_Weapon_Lynx6_C : U_5c222fe5ad
+{
+public:
+	F_b787f0d5d7 UberGraphFrame; // 0x04B0(0x0010)  (CPF_ZeroConstructor, CPF_Transient, CPF_DuplicateTransient)
+	FAnimNode_Root _5d843827fd_5E02313C4B7EFBC00C576AA8E3C509D7; // 0x04C0(0x0050)
+	FAnimNode_Slot _f3d889fbd5_03858E354E3A60D965ADBF86BDAFCD7D; // 0x0510(0x0070)
+	FAnimNode_Slot _f3d889fbd5_E917DA30414CB5FDE0D028819B7DC2F0; // 0x0580(0x0070)
+	FAnimNode_RefPose _9140b31c5b_4ACC9DE54056401576C57893A599CABC; // 0x05F0(0x0038)
+	FAnimNode_ModifyBone _56d3ca7756_3F7D3784414340CC93736BA5BB37320A; // 0x0628(0x0140)
+	FAnimNode_ModifyBone _56d3ca7756_9996ADB943C520EFABD664BC42F8A99C; // 0x0768(0x0140)
+	FAnimNode_ConvertLocalToComponentSpace _a8d0cdf66c_00B6B8B14CF9F3BB5F8BE7BC6A68A19E; // 0x08A8(0x0048)
+	FAnimNode_ConvertComponentToLocalSpace _aca9ddcaee_787D2ACB43D62B510C4C9EBE945D935B; // 0x08F0(0x0048)
+	FAnimNode_ModifyBone _56d3ca7756_66475EE94A9F9B633D1F7F960769CD09; // 0x0938(0x0140)
+	FAnimNode_ModifyBone _56d3ca7756_81D8F9D74353A28637C0CFA2D1B7ACEA; // 0x0A78(0x0140)
+	FAnimNode_ModifyBone _56d3ca7756_0508E1614A04480D6158218671FFD6BF; // 0x0BB8(0x0140)
+	FAnimNode_ModifyBone _56d3ca7756_E09D2DC94BCB51220440A98B4420AC0D; // 0x0CF8(0x0140)
+	FAnimNode_ModifyBone _56d3ca7756_7A28C74045FA7B0B7C15A08BE6E01488; // 0x0E38(0x0140)
+	ATslWeapon_Gun* ActorRef; // 0x0F78(0x0008)  (CPF_Edit, CPF_BlueprintVisible, CPF_ZeroConstructor, CPF_DisableEditOnTemplate, CPF_DisableEditOnInstance, CPF_IsPlainOldData, CPF_NoDestructor, CPF_HasGetValueTypeHash)
+	float SightAlpha; // 0x0F80(0x0004)  (CPF_Edit, CPF_BlueprintVisible, CPF_ZeroConstructor, CPF_DisableEditOnInstance, CPF_IsPlainOldData, CPF_NoDestructor, CPF_HasGetValueTypeHash)
+	char pad_F84[0x4]; // 0x0F84(0x0004)
+	ATslCharacter* CharRef; // 0x0F88(0x0008)  (CPF_Edit, CPF_BlueprintVisible, CPF_ZeroConstructor, CPF_DisableEditOnTemplate, CPF_DisableEditOnInstance, CPF_IsPlainOldData, CPF_NoDestructor, CPF_HasGetValueTypeHash)
+	ATslWeapon_Gun* GunRef; // 0x0F90(0x0008)  (CPF_Edit, CPF_BlueprintVisible, CPF_ZeroConstructor, CPF_DisableEditOnTemplate, CPF_DisableEditOnInstance, CPF_IsPlainOldData, CPF_NoDestructor, CPF_HasGetValueTypeHash)
+	float BipodAlpha; // 0x0F98(0x0004)  (CPF_Edit, CPF_BlueprintVisible, CPF_ZeroConstructor, CPF_DisableEditOnInstance, CPF_IsPlainOldData, CPF_NoDestructor, CPF_HasGetValueTypeHash)
+	float PeepholeAlpha; // 0x0F9C(0x0004)  (CPF_Edit, CPF_BlueprintVisible, CPF_ZeroConstructor, CPF_DisableEditOnInstance, CPF_IsPlainOldData, CPF_NoDestructor, CPF_HasGetValueTypeHash)
+
+	void BlueprintInitializeAnimation(); // Function BlueprintInitializeAnimation // flags 0x08020800  (FUNC_Event, FUNC_Public, FUNC_BlueprintEvent)
+	void BlueprintUpdateAnimation(float DeltaTimeX); // Function BlueprintUpdateAnimation // flags 0x08020800  (FUNC_Event, FUNC_Public, FUNC_BlueprintEvent)
+	void CancelReload_Event_0(); // Function CancelReload_Event_0 // flags 0x0C000000  (FUNC_BlueprintCallable, FUNC_BlueprintEvent)
+	void EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_Weapon_Lynx6__56d3ca7756_0508E1614A04480D6158218671FFD6BF(); // Function EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_Weapon_Lynx6__56d3ca7756_0508E1614A04480D6158218671FFD6BF // flags 0x08000000  (FUNC_BlueprintEvent)
+	void EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_Weapon_Lynx6__56d3ca7756_3F7D3784414340CC93736BA5BB37320A(); // Function EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_Weapon_Lynx6__56d3ca7756_3F7D3784414340CC93736BA5BB37320A // flags 0x08000000  (FUNC_BlueprintEvent)
+	void EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_Weapon_Lynx6__56d3ca7756_66475EE94A9F9B633D1F7F960769CD09(); // Function EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_Weapon_Lynx6__56d3ca7756_66475EE94A9F9B633D1F7F960769CD09 // flags 0x08000000  (FUNC_BlueprintEvent)
+	void EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_Weapon_Lynx6__56d3ca7756_7A28C74045FA7B0B7C15A08BE6E01488(); // Function EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_Weapon_Lynx6__56d3ca7756_7A28C74045FA7B0B7C15A08BE6E01488 // flags 0x08000000  (FUNC_BlueprintEvent)
+	void EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_Weapon_Lynx6__56d3ca7756_81D8F9D74353A28637C0CFA2D1B7ACEA(); // Function EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_Weapon_Lynx6__56d3ca7756_81D8F9D74353A28637C0CFA2D1B7ACEA // flags 0x08000000  (FUNC_BlueprintEvent)
+	void EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_Weapon_Lynx6__56d3ca7756_9996ADB943C520EFABD664BC42F8A99C(); // Function EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_Weapon_Lynx6__56d3ca7756_9996ADB943C520EFABD664BC42F8A99C // flags 0x08000000  (FUNC_BlueprintEvent)
+	void EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_Weapon_Lynx6__56d3ca7756_E09D2DC94BCB51220440A98B4420AC0D(); // Function EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_Weapon_Lynx6__56d3ca7756_E09D2DC94BCB51220440A98B4420AC0D // flags 0x08000000  (FUNC_BlueprintEvent)
+	void ExecuteUbergraph_ABP_Weapon_Lynx6(int32_t EntryPoint); // Function ExecuteUbergraph_ABP_Weapon_Lynx6 // flags 0x00000000
+	void FireSelect_Event(); // Function FireSelect_Event // flags 0x0C000000  (FUNC_BlueprintCallable, FUNC_BlueprintEvent)
+	void HandleBipod(); // Function HandleBipod // flags 0x0C020000  (FUNC_Public, FUNC_BlueprintCallable, FUNC_BlueprintEvent)
+	void Reload1_Event(); // Function Reload1_Event // flags 0x0C000000  (FUNC_BlueprintCallable, FUNC_BlueprintEvent)
+	void Reload2_Event(); // Function Reload2_Event // flags 0x0C000000  (FUNC_BlueprintCallable, FUNC_BlueprintEvent)
+	void WeaponFire_Event(); // Function WeaponFire_Event // flags 0x0C000000  (FUNC_BlueprintCallable, FUNC_BlueprintEvent)
+};
+

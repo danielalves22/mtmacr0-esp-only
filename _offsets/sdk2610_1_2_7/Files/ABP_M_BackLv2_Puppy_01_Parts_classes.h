@@ -1,0 +1,24 @@
+// AnimBlueprintGeneratedClass ABP_M_BackLv2_Puppy_01_Parts.ABP_M_BackLv2_Puppy_01_Parts_C
+// Reflected property span: 0x1678 (Inherited: 0x03A8)
+struct UABP_M_BackLv2_Puppy_01_Parts_C : U_35ec2ee8a7
+{
+public:
+	F_b787f0d5d7 UberGraphFrame; // 0x03A8(0x0010)  (CPF_ZeroConstructor, CPF_Transient, CPF_DuplicateTransient)
+	FAnimNode_Root _5d843827fd_C43CAB964DE59B1EB61A7F8B9C73070C; // 0x03B8(0x0050)
+	FAnimNode_RefPose _9140b31c5b_19DCB93A438F4C65E9CC28BF3CAA3867; // 0x0408(0x0038)
+	FAnimNode_ConvertLocalToComponentSpace _a8d0cdf66c_56002ABE452D7601A0E41CA7DDFB7321; // 0x0440(0x0048)
+	FAnimNode_ConvertComponentToLocalSpace _aca9ddcaee_1E7C27124691C1049E96F894EAC8C9E0; // 0x0488(0x0048)
+	FAnimNode_AnimDynamics _9e966d94b1_C6B0CED3428A8DFF68960485A716860D; // 0x04D0(0x0388)
+	FAnimNode_AnimDynamics _9e966d94b1_559D8EE44FA94675A93B24A415D18D2E; // 0x0858(0x0388)
+	FAnimNode_AnimDynamics _9e966d94b1_F7F0E9004A3079CF1CF626977F663D54; // 0x0BE0(0x0388)
+	FAnimNode_AnimDynamics _9e966d94b1_A41100DC4FF0C10519D8F282075618EA; // 0x0F68(0x0388)
+	FAnimNode_AnimDynamics _9e966d94b1_FB5209C94FE4509F1CBFB0B1DD2025E7; // 0x12F0(0x0388)
+
+	void EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_M_BackLv2_Puppy_01_Parts__9e966d94b1_559D8EE44FA94675A93B24A415D18D2E(); // Function EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_M_BackLv2_Puppy_01_Parts__9e966d94b1_559D8EE44FA94675A93B24A415D18D2E // flags 0x08000000  (FUNC_BlueprintEvent)
+	void EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_M_BackLv2_Puppy_01_Parts__9e966d94b1_A41100DC4FF0C10519D8F282075618EA(); // Function EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_M_BackLv2_Puppy_01_Parts__9e966d94b1_A41100DC4FF0C10519D8F282075618EA // flags 0x08000000  (FUNC_BlueprintEvent)
+	void EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_M_BackLv2_Puppy_01_Parts__9e966d94b1_C6B0CED3428A8DFF68960485A716860D(); // Function EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_M_BackLv2_Puppy_01_Parts__9e966d94b1_C6B0CED3428A8DFF68960485A716860D // flags 0x08000000  (FUNC_BlueprintEvent)
+	void EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_M_BackLv2_Puppy_01_Parts__9e966d94b1_F7F0E9004A3079CF1CF626977F663D54(); // Function EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_M_BackLv2_Puppy_01_Parts__9e966d94b1_F7F0E9004A3079CF1CF626977F663D54 // flags 0x08000000  (FUNC_BlueprintEvent)
+	void EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_M_BackLv2_Puppy_01_Parts__9e966d94b1_FB5209C94FE4509F1CBFB0B1DD2025E7(); // Function EvaluateGraphExposedInputs_ExecuteUbergraph_ABP_M_BackLv2_Puppy_01_Parts__9e966d94b1_FB5209C94FE4509F1CBFB0B1DD2025E7 // flags 0x08000000  (FUNC_BlueprintEvent)
+	void ExecuteUbergraph_ABP_M_BackLv2_Puppy_01_Parts(int32_t EntryPoint); // Function ExecuteUbergraph_ABP_M_BackLv2_Puppy_01_Parts // flags 0x00000000
+};
+
