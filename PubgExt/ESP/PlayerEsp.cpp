@@ -479,7 +479,11 @@ void DrawPlayerEsp(const SharedData& data)
 		// nos primeiros ticks TODO MUNDO seria tratado como aliado e o ESP
 		// ficaria vazio por um instante.
 		// -----------------------------------------------------------------
-		if (Local.Teamid != 0 && entity->LastTeamNum == Local.Teamid) continue;
+		{
+			const bool sameTeamByLast = (Local.Teamid != 0 && entity->LastTeamNum != 0 && entity->LastTeamNum == Local.Teamid);
+			const bool sameTeamByRoster = (Local.TeamNumber != 0 && entity->TeamNumber != 0 && entity->TeamNumber == Local.TeamNumber);
+			if (sameTeamByLast || sameTeamByRoster) continue;
+		}
 
 		Vector3 actorPos = entity->GetPosition();
 		if (actorPos.IsZero()) continue;

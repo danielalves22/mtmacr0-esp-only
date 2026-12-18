@@ -47,6 +47,7 @@ extern std::string ProcessName;
 struct _Local
 {
 	int Teamid;
+	int TeamNumber;      // roster/PlayerState team number (fallback for ally filter)
 	int SpectatedCount;
 	bool reset;
 	Vector3 Recoil;

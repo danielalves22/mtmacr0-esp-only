@@ -827,6 +827,12 @@ void Engine::InvalidateSnapshot(const char* motivo)
 	// fantasma demorar a aparecer.
 	if (bInMatch) {
 		LOG("[STATE] fim de partida / snapshot invalidado (%s) - ESP limpo\n", motivo);
+		// Limpa cache na transicao real de partida->invalido para evitar
+		// reaproveitar entidade stale na proxima partida/sessao.
+		ActorCache.clear();
+		Local.KV.clear();
+		PlayerStatsMap.clear();
+		bIsMapInitialized = false;
 	}
 
 	bInMatch = false;
@@ -843,6 +849,10 @@ void Engine::InvalidateSnapshot(const char* motivo)
 	// `Local` direto (DrawPlayerEsp -> "Spectators: N"). Sem zerar aqui, esse
 	// contador ficava congelado no lobby mesmo com o ESP ja' limpo.
 	Local.SpectatedCount = 0;
+	// Reset team identity on invalid snapshot so ally filtering doesn't stick
+	// across matches/modes with stale IDs.
+	Local.Teamid = 0;
+	Local.TeamNumber = 0;
 
 	// Sem partida nao ha' camera. Zerar tambem fecha o gate do MemoryLoop
 	// (`PlayerCameraManager != 0`), que parava de varrer ator no lobby.
@@ -2272,7 +2282,13 @@ std::vector<DriverInterfaceV3::BatchReadEntry> batch2;
 		// bot nenhum, e o rotulo correto era `[P]`.
 		// -----------------------------------------------------------------
 		a->bIsBot = (a->PlayerType == 1);
-		if (a->Class == AcknowledgedPawn) Local.Teamid = a->LastTeamNum;
+		if (a->Class == AcknowledgedPawn) {
+			if (a->LastTeamNum != 0) Local.Teamid = a->LastTeamNum;
+			if (a->TeamNumber != 0)  Local.TeamNumber = a->TeamNumber;
+			// Fallback: some builds/modes only expose one of these reliably.
+			if (Local.Teamid == 0 && Local.TeamNumber != 0) Local.Teamid = Local.TeamNumber;
+			if (Local.TeamNumber == 0 && Local.Teamid != 0) Local.TeamNumber = Local.Teamid;
+		}
 		// `healthRead` diz se a LEITURA foi valida (nao se o valor e' zero).
 		// Ver Engine::DecryptHealth: 0.0f sozinho nao separa "morto" de "nao li".
 		bool healthRead = false;
@@ -2471,7 +2487,11 @@ std::vector<DriverInterfaceV3::BatchReadEntry> batch2;
 		// senao o ESP desenharia o aliado numa posicao congelada, que era
 		// exatamente o fantasma relatado.
 		// -----------------------------------------------------------------
-		if (a->LastTeamNum == Local.Teamid && a->Class != AcknowledgedPawn) continue;
+		{
+			const bool sameTeamByLast = (Local.Teamid != 0 && a->LastTeamNum != 0 && a->LastTeamNum == Local.Teamid);
+			const bool sameTeamByRoster = (Local.TeamNumber != 0 && a->TeamNumber != 0 && a->TeamNumber == Local.TeamNumber);
+			if ((sameTeamByLast || sameTeamByRoster) && a->Class != AcknowledgedPawn) continue;
+		}
 		// DIAGNOSTICO: loga a posicao do primeiro ator valido (uma vez)
 		static bool loggedFirstPos = false;
 		if (!loggedFirstPos) {
@@ -2678,7 +2698,7 @@ std::vector<DriverInterfaceV3::BatchReadEntry> batch2;
 	});
 
 	int skeletonsProcessed = 0;
-	int maxSkeletons = 15;
+	int maxSkeletons = 30;
 
 	// =====================================================================
 	// QUEM PRECISA DOS OSSOS: O ESP (esqueleto) *E* O AIMBOT.
@@ -2721,8 +2741,9 @@ std::vector<DriverInterfaceV3::BatchReadEntry> batch2;
 				size_t boneCount = isFemale ? 190 : 183;
 				batch3.push_back({ a->BoneArray + (1 * sizeof(FTransform)), boneCount * sizeof(FTransform), &info.fullBoneBuffer });
 				info.successMesh = true;
+				skeletonsProcessed++;
 			}
-			skeletonsProcessed++;
+			// Não queima slot quando BoneArray é inválido (evita perder esqueleto de players válidos).
 		}
 	}
 
@@ -3339,7 +3360,11 @@ std::vector<DriverInterfaceV3::BatchReadEntry> batch2;
 				// objetivo aqui e' comparar INIMIGO visivel x INIMIGO atras de
 				// parede. O `!= 0` evita perder TODO MUNDO nos primeiros
 				// segundos, quando o Teamid do local ainda nao foi lido.
-				if (Local.Teamid != 0 && a->LastTeamNum == Local.Teamid) continue;
+				{
+				const bool sameTeamByLast = (Local.Teamid != 0 && a->LastTeamNum != 0 && a->LastTeamNum == Local.Teamid);
+				const bool sameTeamByRoster = (Local.TeamNumber != 0 && a->TeamNumber != 0 && a->TeamNumber == Local.TeamNumber);
+				if (sameTeamByLast || sameTeamByRoster) continue;
+			}
 				if (!a->Mesh) continue;
 				float d = Vector3::Distance(localPos, a->GetPosition()) / 100.0f;
 				if (d > 300.0f) continue;
@@ -3577,7 +3602,11 @@ std::vector<DriverInterfaceV3::BatchReadEntry> batch2;
 					if (!a || !a->Class || !a->isCheck) continue;
 					if (a->Class == AcknowledgedPawn) continue;
 					if (a->PlayerType != 1 && a->PlayerType != 2) continue;
-					if (Local.Teamid != 0 && a->LastTeamNum == Local.Teamid) continue;
+					{
+				const bool sameTeamByLast = (Local.Teamid != 0 && a->LastTeamNum != 0 && a->LastTeamNum == Local.Teamid);
+				const bool sameTeamByRoster = (Local.TeamNumber != 0 && a->TeamNumber != 0 && a->TeamNumber == Local.TeamNumber);
+				if (sameTeamByLast || sameTeamByRoster) continue;
+			}
 					float d = Vector3::Distance(localPos, a->GetPosition()) / 100.0f;
 					if (d > 300.0f) continue;
 					DeathRow r;
