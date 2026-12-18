@@ -370,6 +370,11 @@ public:
 	// pro jogo em vez de pro ImGui (DirectOverlay::ToggleMenu).
 	bool  HudDraggable = true;
 
+	// ---- FPS counter (overlay) ------------------------------------------
+	bool  ShowFPS = true;
+	float FpsX = 12.0f;
+	float FpsY = 12.0f;
+
 	// ---- fundo atras do texto do ESP -------------------------------------
 	// Retangulo escuro semi-transparente desenhado ATRAS de todo texto do
 	// ESP (nome/distancia/arma, loot, veiculo, granada, HUD). Existia um
@@ -656,6 +661,9 @@ public:
         j[ConfigName][LIT("HudX")] = HudX;
         j[ConfigName][LIT("HudY")] = HudY;
         j[ConfigName][LIT("HudDraggable")] = HudDraggable;
+        j[ConfigName][LIT("ShowFPS")] = ShowFPS;
+        j[ConfigName][LIT("FpsX")] = FpsX;
+        j[ConfigName][LIT("FpsY")] = FpsY;
         // ---- fundo do texto do ESP ----
         TextBackground = EspTextStyle == 2;
         j[ConfigName][LIT("EspTextStyle")] = EspTextStyle;
@@ -867,6 +875,12 @@ public:
             HudY = j[ConfigName][LIT("HudY")];
         if (j[ConfigName].contains(LIT("HudDraggable")))
             HudDraggable = j[ConfigName][LIT("HudDraggable")];
+        if (j[ConfigName].contains(LIT("ShowFPS")))
+            ShowFPS = j[ConfigName][LIT("ShowFPS")];
+        if (j[ConfigName].contains(LIT("FpsX")))
+            FpsX = j[ConfigName][LIT("FpsX")];
+        if (j[ConfigName].contains(LIT("FpsY")))
+            FpsY = j[ConfigName][LIT("FpsY")];
         // ---- fundo do texto do ESP ----
         // Explicit modern settings take precedence; legacy background-only files migrate once.
         auto read_text_int = [&](const char* key, int fallback, int low, int high) {

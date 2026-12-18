@@ -2793,6 +2793,19 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 				ImGui::SliderFloat(L("HUD Y"), &Configs.Survivor.HudY, 0.0f, 1440.0f, "%.0f");
 				ImGui::TextDisabled(L("tambem da' pra arrastar direto na tela (menu aberto)"));
 
+				// ---------------- FPS ----------------
+				Seccao(L("FPS counter"));
+				ImGui::Checkbox(L("Mostrar FPS"), &Configs.Survivor.ShowFPS);
+				if (Configs.Survivor.ShowFPS) {
+					ImGui::Indent(20.0f);
+					ImGui::SetNextItemWidth(200.0f);
+					ImGui::SliderFloat(L("FPS X"), &Configs.Survivor.FpsX, 0.0f, 2560.0f, "%.0f");
+					ImGui::SetNextItemWidth(200.0f);
+					ImGui::SliderFloat(L("FPS Y"), &Configs.Survivor.FpsY, 0.0f, 1440.0f, "%.0f");
+					ImGui::TextDisabled(L("posicao do contador na tela"));
+					ImGui::Unindent(20.0f);
+				}
+
 				// ---------------- Radar ----------------
 				Seccao(L("Radar"));
 				ImGui::Checkbox(L("Enable radar"), &Configs.Survivor.Radar);

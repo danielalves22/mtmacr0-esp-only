@@ -1167,6 +1167,23 @@ void DrawPlayerEsp(const SharedData& data)
 		}
 	}
 
+	// --- FPS counter (configurable position) ---
+	if (Configs.Survivor.ShowFPS) {
+		const float fps = ImGui::GetIO().Framerate;
+		char fpsBuf[32] = { 0 };
+		sprintf_s(fpsBuf, sizeof(fpsBuf), "FPS: %.0f", fps);
+		const float fpsFont = 15.0f;
+		const ImVec2 m = EspTextSize(fpsBuf, fpsFont);
+		float fx = Configs.Survivor.FpsX;
+		float fy = Configs.Survivor.FpsY;
+		if (!DrawSanity::TelaOk(fx, fy, "fps")) { fx = 12.0f; fy = 12.0f; }
+		EspPanelBg(Vec2(fx, fy), m.x + 12.0f, m.y + 8.0f);
+		ImU32 fpsCol = IM_COL32(120, 255, 140, 255);
+		if (fps < 60.0f) fpsCol = IM_COL32(255, 220, 90, 255);
+		if (fps < 30.0f) fpsCol = IM_COL32(255, 110, 110, 255);
+		EspBlockText(fpsBuf, Vec2(fx + 6.0f, fy + 4.0f), fpsCol, fpsFont);
+	}
+
 	// --- Grenade / Molotov ESP ---
 	DrawGrenadeEsp(data);
 	// --- Vehicle / Loot ESP ---
