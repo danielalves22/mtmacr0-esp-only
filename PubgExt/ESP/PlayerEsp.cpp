@@ -586,13 +586,15 @@ void DrawPlayerEsp(const SharedData& data)
 		// (projecao extrema), faz clamp para margem da tela em vez de perder o ator.
 		auto fixTela = [&](Vector2& p) -> bool {
 			if (!std::isfinite(p.x) || !std::isfinite(p.y)) return false;
-			const float maxAbs = 30000.0f;
-			if (std::fabs(p.x) <= maxAbs && std::fabs(p.y) <= maxAbs) return true;
+			const float maxAbs = 100000.0f;
+			if (std::fabs(p.x) > maxAbs || std::fabs(p.y) > maxAbs) return false;
+			const float ox = (std::isfinite(Gui.Window.Pos.x)) ? Gui.Window.Pos.x : 0.0f;
+			const float oy = (std::isfinite(Gui.Window.Pos.y)) ? Gui.Window.Pos.y : 0.0f;
 			const float w = (Gui.Window.Size.x > 10.0f) ? Gui.Window.Size.x : 1920.0f;
 			const float h = (Gui.Window.Size.y > 10.0f) ? Gui.Window.Size.y : 1080.0f;
 			const float margin = 250.0f;
-			p.x = std::clamp(p.x, -margin, w + margin);
-			p.y = std::clamp(p.y, -margin, h + margin);
+			p.x = std::clamp(p.x, ox - margin, ox + w + margin);
+			p.y = std::clamp(p.y, oy - margin, oy + h + margin);
 			return (std::isfinite(p.x) && std::isfinite(p.y));
 		};
 		if (!fixTela(HeadScreen) || !fixTela(FootScreen))
@@ -781,9 +783,11 @@ void DrawPlayerEsp(const SharedData& data)
 			if (config.ShowSnaplines) {
 				const float telaL = Gui.Window.Size.x;
 				const float telaA = Gui.Window.Size.y;
+				const float ox = Gui.Window.Pos.x;
+				const float oy = Gui.Window.Pos.y;
 				Vec2 origem = config.SnaplineFromCenter
-				            ? Vec2(telaL * 0.5f, telaA * 0.5f)
-				            : Vec2(telaL * 0.5f, 0.0f);
+				            ? Vec2(ox + telaL * 0.5f, oy + telaA * 0.5f)
+				            : Vec2(ox + telaL * 0.5f, oy);
 				Gui.Line(origem, Vec2(centerX, FootScreen.y), boxColor, 1.0f);
 			}
 
@@ -1163,8 +1167,9 @@ void DrawPlayerEsp(const SharedData& data)
 					// Size e' 0 e o clamp esmagaria a posicao salva. O `max`
 					// evita a faixa invertida quando o HUD for mais largo que a
 					// tela (o ImClamp com max < min devolve o max).
-					const float telaL = Gui.Window.Size.x;
-					const float telaA = Gui.Window.Size.y;
+					// HUD e' elemento do overlay (desktop inteiro), nao do jogo.
+					const float telaL = (DirectOverlay::ScreenWidth > 10) ? (float)DirectOverlay::ScreenWidth : Gui.Window.Size.x;
+					const float telaA = (DirectOverlay::ScreenHeight > 10) ? (float)DirectOverlay::ScreenHeight : Gui.Window.Size.y;
 					if (telaL > 1.0f) {
 						const float xMax = (telaL - hudLargura > 0.0f) ? (telaL - hudLargura) : 0.0f;
 						hudX = ImClamp(hudX + delta.x, 0.0f, xMax);
@@ -1610,8 +1615,8 @@ void DrawCrosshair()
 {
     if (Configs.Survivor.CrosshairStyle <= 0) return;
 
-    const float cx = Gui.Window.Size.x * 0.5f;
-    const float cy = Gui.Window.Size.y * 0.5f;
+    const float cx = Gui.Window.Pos.x + Gui.Window.Size.x * 0.5f;
+    const float cy = Gui.Window.Pos.y + Gui.Window.Size.y * 0.5f;
     const float t  = 1.5f;
     const float s  = Configs.Survivor.CrosshairSize;
     const float g  = Configs.Survivor.CrosshairGap;

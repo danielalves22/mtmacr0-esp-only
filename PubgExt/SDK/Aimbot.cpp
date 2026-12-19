@@ -1010,14 +1010,18 @@ void Aimbot::Tick() {
     // Agora os dois lados usam a MESMA resolucao: o cone de FOV nao pode
     // discordar da projecao que o alimenta.
     // -----------------------------------------------------------------------
+    float vpX = Gui.Window.Pos.x;
+    float vpY = Gui.Window.Pos.y;
     float vpW = Gui.Window.Size.x;
     float vpH = Gui.Window.Size.y;
     if (vpW < 10.0f || vpH < 10.0f) {
         vpW = (float)GetSystemMetrics(SM_CXSCREEN);
         vpH = (float)GetSystemMetrics(SM_CYSCREEN);
+        vpX = 0.0f;
+        vpY = 0.0f;
     }
 
-    Vector2 viewCenter(vpW / 2.0f, vpH / 2.0f);
+    Vector2 viewCenter(vpX + vpW / 2.0f, vpY + vpH / 2.0f);
     Vector3 localPos = Vector3(data.CameraCache.POV.Location.X, data.CameraCache.POV.Location.Y, data.CameraCache.POV.Location.Z);
     
     float fovRad = Configs.Aimbot.FOV * (float)M_PI / 180.0f;

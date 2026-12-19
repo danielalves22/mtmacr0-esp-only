@@ -1409,6 +1409,60 @@ static bool SubirDriverKevent(const char* origem)
 	return true;
 }
 
+static void AtualizarAlinhamentoJanelaJogo() {
+	static ULONGLONG ultimo = 0;
+	const ULONGLONG agora = GetTickCount64();
+	if (agora - ultimo < 250) return;
+	ultimo = agora;
+
+	const int sw = GetSystemMetrics(SM_CXSCREEN);
+	const int sh = GetSystemMetrics(SM_CYSCREEN);
+	int x = 0, y = 0, w = sw, h = sh;
+
+	const DWORD pid = (DWORD)Memory::current_process.PID;
+	if (pid && GInitOk.load(std::memory_order_relaxed)) {
+		struct Ctx { DWORD pid; HWND best; int bestArea; } ctx{ pid, nullptr, 0 };
+		EnumWindows([](HWND hwnd, LPARAM lp) -> BOOL {
+			auto* c = reinterpret_cast<Ctx*>(lp);
+			DWORD wpid = 0;
+			GetWindowThreadProcessId(hwnd, &wpid);
+			if (wpid != c->pid) return TRUE;
+			if (!IsWindowVisible(hwnd)) return TRUE;
+			if (GetWindow(hwnd, GW_OWNER) != NULL) return TRUE;
+			RECT rc{};
+			if (!GetClientRect(hwnd, &rc)) return TRUE;
+			const int cw = rc.right - rc.left;
+			const int ch = rc.bottom - rc.top;
+			const int area = cw * ch;
+			if (cw < 200 || ch < 200) return TRUE;
+			// Escolhe a maior janela cliente visivel do processo (janela principal do jogo).
+			if (area > c->bestArea) {
+				c->bestArea = area;
+				c->best = hwnd;
+			}
+			return TRUE;
+		}, reinterpret_cast<LPARAM>(&ctx));
+
+		if (ctx.best) {
+			RECT client{};
+			if (GetClientRect(ctx.best, &client)) {
+				POINT tl{ 0, 0 };
+				ClientToScreen(ctx.best, &tl);
+				const int cw = client.right - client.left;
+				const int ch = client.bottom - client.top;
+				if (cw >= 200 && ch >= 200) {
+					x = tl.x; y = tl.y; w = cw; h = ch;
+				}
+			}
+		}
+	}
+
+	DirectOverlay::ScreenX = x;
+	DirectOverlay::ScreenY = y;
+	Gui.Window.Pos = Vec2((float)x, (float)y);
+	Gui.Window.Size = Vec2((float)w, (float)h);
+}
+
 void RenderFrame() {
 	// =====================================================================
 	// APRESENTACAO FIXA DO ESP (transplante do modulo ESP da build 28/10).
@@ -1450,6 +1504,9 @@ void RenderFrame() {
 		DesenharLoader();
 		return;
 	}
+
+	// Sincroniza tamanho/posicao com a janela do jogo (suporte a modo janela/resolucoes menores).
+	AtualizarAlinhamentoJanelaJogo();
 
 	// =====================================================================
 	// MODO DE MEDICAO POR VARIAVEL DE AMBIENTE ï¿½ para nao precisar clicar.
@@ -3614,14 +3671,14 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 	// =======================================================================
 	if (frameData.DataValid) {
 		if (RunDrawingTest) {
-			float cx = Gui.Window.Size.x / 2.0f;
-			float cy = Gui.Window.Size.y / 2.0f;
+			float cx = Gui.Window.Pos.x + Gui.Window.Size.x / 2.0f;
+			float cy = Gui.Window.Pos.y + Gui.Window.Size.y / 2.0f;
 			Gui.Rectangle(Vec2(cx - 50, cy - 50), Vec2(100, 100), IM_COL32(255, 255, 255, 255), 2.0f);
 		}
 #if !MENU_SO_ESP
 		if (Configs.Aimbot.Enabled && GDrawFovCircle) {
-			float cx = Gui.Window.Size.x / 2.0f;
-			float cy = Gui.Window.Size.y / 2.0f;
+			float cx = Gui.Window.Pos.x + Gui.Window.Size.x / 2.0f;
+			float cy = Gui.Window.Pos.y + Gui.Window.Size.y / 2.0f;
 			float fovRad = Configs.Aimbot.FOV * 3.14159265f / 180.0f;
 			float radius = std::tan(fovRad * 0.5f) * Gui.Window.Size.y;
 			if (radius < 10.0f) radius = 10.0f;
@@ -4837,6 +4894,7 @@ int Run() {
 	}
 
 	bool overlayOk = DirectOverlay::Run([&]() {
+		Gui.Window.Pos = Vec2((float)DirectOverlay::ScreenX, (float)DirectOverlay::ScreenY);
 		Gui.Window.Size = ImVec2((float)DirectOverlay::ScreenWidth, (float)DirectOverlay::ScreenHeight);
 		Gui.Window.hWnd = DirectOverlay::Overlay;
 

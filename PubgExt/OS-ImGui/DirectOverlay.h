@@ -83,6 +83,9 @@ inline const char* BackendAtual  = "nenhum";
 inline long        BackendHrFalha = 0;
     inline int ScreenWidth = 0;
     inline int ScreenHeight = 0;
+    // Origem da area do jogo na tela (0,0 em fullscreen). Usado para modo janela.
+    inline int ScreenX = 0;
+    inline int ScreenY = 0;
     inline bool ShowMenu = false;
 
 // ---------------------------------------------------------------------------

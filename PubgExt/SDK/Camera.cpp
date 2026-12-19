@@ -97,19 +97,23 @@ Vector2 Camera::WorldToScreen(const MinimalViewInfo& viewinfo, Vector3 world)
 
 	const float FOV_DEG_TO_RAD = static_cast<float>(3.14159265358979323846) / 360.f;
 	
+	float originX = Gui.Window.Pos.x;
+	float originY = Gui.Window.Pos.y;
 	float screenWidth = Gui.Window.Size.x;
 	float screenHeight = Gui.Window.Size.y;
 	
 	if (screenWidth < 10.0f || screenHeight < 10.0f) {
 		screenWidth = (float)GetSystemMetrics(SM_CXSCREEN);
 		screenHeight = (float)GetSystemMetrics(SM_CYSCREEN);
+		originX = 0.0f;
+		originY = 0.0f;
 	}
 
 	float centrex = screenWidth / 2.0f;
 	float centrey = screenHeight / 2.0f;
 
-	Screenlocation.x = centrex + vTransformed.x * (centrex / tanf(viewinfo.FOV * FOV_DEG_TO_RAD)) / vTransformed.z;
-	Screenlocation.y = centrey - vTransformed.y * (centrex / tanf(viewinfo.FOV * FOV_DEG_TO_RAD)) / vTransformed.z;
+	Screenlocation.x = originX + centrex + vTransformed.x * (centrex / tanf(viewinfo.FOV * FOV_DEG_TO_RAD)) / vTransformed.z;
+	Screenlocation.y = originY + centrey - vTransformed.y * (centrex / tanf(viewinfo.FOV * FOV_DEG_TO_RAD)) / vTransformed.z;
 
 	// [GUARDA] A saida tambem pode virar inf/NaN mesmo com entrada finita:
 	// basta `vTransformed.z` ser um denormal/valor minusculo (o check acima e'
@@ -158,18 +162,22 @@ Vector2 Camera::WorldToScreenCustomRot(Vector3 localPos, Vector3 customRotation,
 
 	const float FOV_DEG_TO_RAD = static_cast<float>(3.14159265358979323846) / 360.f;
 
+	float originX = Gui.Window.Pos.x;
+	float originY = Gui.Window.Pos.y;
 	float screenWidth = Gui.Window.Size.x;
 	float screenHeight = Gui.Window.Size.y;
 	if (screenWidth < 10.0f || screenHeight < 10.0f) {
 		screenWidth = (float)GetSystemMetrics(SM_CXSCREEN);
 		screenHeight = (float)GetSystemMetrics(SM_CYSCREEN);
+		originX = 0.0f;
+		originY = 0.0f;
 	}
 
 	float centrex = screenWidth / 2.0f;
 	float centrey = screenHeight / 2.0f;
 
-	float screenX = centrex + vTransformed.x * (centrex / tanf(fov * FOV_DEG_TO_RAD)) / vTransformed.z;
-	float screenY = centrey - vTransformed.y * (centrex / tanf(fov * FOV_DEG_TO_RAD)) / vTransformed.z;
+	float screenX = originX + centrex + vTransformed.x * (centrex / tanf(fov * FOV_DEG_TO_RAD)) / vTransformed.z;
+	float screenY = originY + centrey - vTransformed.y * (centrex / tanf(fov * FOV_DEG_TO_RAD)) / vTransformed.z;
 
 	// [GUARDA] Saida nao-finita -> mesmo sentinela de "invalido" (ver a nota na
 	// WorldToScreen). Sem isto o valor absurdo iria para o DrawList.
