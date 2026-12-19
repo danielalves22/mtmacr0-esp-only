@@ -766,6 +766,12 @@ void DrawPlayerEsp(const SharedData& data)
 				Gui.Rectangle(Vec2(left, top), Vec2(width, height), boxColor, tracoCaixa);
 			}
 
+			// Marcador de cabeca (apenas desenho/read-only).
+			if (config.HeadMarker) {
+				float hr = std::clamp(width * 0.10f, 2.5f, 10.0f);
+				Gui.Circle(Vec2(HeadScreen.x, HeadScreen.y), hr, skeletonColor, 1.2f, 24);
+			}
+
 			// -----------------------------------------------------------------
 			// SNAPLINES: linha da base (ou do centro) da tela ate' o inimigo.
 			// Ajuda a localizar rapido quem esta' fora do campo de visao direto.

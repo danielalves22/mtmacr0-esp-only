@@ -922,19 +922,19 @@ static bool MenuSidebarItem(const char* rotulo, const char* hint, int indice, in
 
 	// Neverlose-like: flat item, selected = subtle fill + left accent bar
 	if (sel) {
-		dl->AddRectFilled(a, b, IM_COL32(74, 119, 255, 28), 6.0f);
-		dl->AddRectFilled(ImVec2(a.x, a.y + 7.0f), ImVec2(a.x + 3.0f, b.y - 7.0f), IM_COL32(91, 140, 255, 255), 2.0f);
+		dl->AddRectFilled(a, b, IM_COL32(74, 227, 181, 30), 8.0f);
+		dl->AddRectFilled(ImVec2(a.x, a.y + 7.0f), ImVec2(a.x + 3.0f, b.y - 7.0f), IM_COL32(74, 227, 181, 255), 2.0f);
 	} else if (hover) {
-		dl->AddRectFilled(a, b, IM_COL32(255, 255, 255, 8), 6.0f);
+		dl->AddRectFilled(a, b, IM_COL32(255, 255, 255, 8), 8.0f);
 	}
 
-	const ImU32 cor = sel   ? IM_COL32(236, 242, 255, 255)
-	                : hover ? IM_COL32(210, 218, 232, 255)
-	                        : IM_COL32(138, 146, 164, 255);
+	const ImU32 cor = sel   ? IM_COL32(236, 248, 244, 255)
+	                : hover ? IM_COL32(214, 224, 222, 255)
+	                        : IM_COL32(138, 148, 146, 255);
 	dl->AddText(ImVec2(a.x + 16.0f, a.y + 6.0f), cor, rotulo);
 
 	if (hint && hint[0]) {
-		const ImU32 hintCor = sel ? IM_COL32(120, 150, 210, 180) : IM_COL32(95, 104, 122, 170);
+		const ImU32 hintCor = sel ? IM_COL32(118, 196, 170, 190) : IM_COL32(95, 108, 106, 170);
 		dl->AddText(ImVec2(a.x + 16.0f, a.y + 21.0f), hintCor, hint);
 	}
 
@@ -1914,8 +1914,8 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 		// -------------------------------------------------------------------
 		const float kSidebarLargura = 200.0f;
 
-		const ImVec4 acento     = ImVec4(0.36f, 0.55f, 1.00f, 1.00f);  // azul (inspirado Neverlose)
-		const ImVec4 acentoClr  = ImVec4(0.62f, 0.66f, 0.74f, 1.00f);
+		const ImVec4 acento     = ImVec4(0.29f, 0.89f, 0.71f, 1.00f);  // ciano (inspirado Neverlose)
+		const ImVec4 acentoClr  = ImVec4(0.62f, 0.74f, 0.70f, 1.00f);
 
 		const bool menuAberto = ImGui::Begin("PubgExt", nullptr,
 			ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
@@ -1942,67 +1942,67 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 			             ImVec2(wp.x + ws.x - 0.5f, wp.y + ws.y - 0.5f),
 			             IM_COL32(255, 255, 255, 16), 12.0f, 0, 1.0f);
 			fdl->AddRectFilledMultiColor(ImVec2(wp.x + 12.0f, wp.y), ImVec2(wp.x + ws.x - 12.0f, wp.y + 1.5f),
-			                             IM_COL32(91, 140, 255, 0), IM_COL32(91, 140, 255, 180),
-			                             IM_COL32(91, 140, 255, 180), IM_COL32(91, 140, 255, 0));
+			                             IM_COL32(74, 227, 181, 0), IM_COL32(74, 227, 181, 180),
+			                             IM_COL32(74, 227, 181, 180), IM_COL32(74, 227, 181, 0));
 		}
 
 			// ================= SIDEBAR =================
-			ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.067f, 0.071f, 0.090f, 1.00f));
-			ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(10.0f, 12.0f));
+			ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.055f, 0.059f, 0.074f, 1.00f));
+			ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(12.0f, 14.0f));
 			ImGui::BeginChild(false, "##sidebar", nullptr, ImVec2(kSidebarLargura, 0.0f), false);
 
-			// Brand (Neverlose-inspired, clean).
+			// Brand (estilo Neverlose, identidade do projeto).
 			{
 				const ImVec2 p = ImGui::GetCursorScreenPos();
 				const float  w = ImGui::GetContentRegionAvail().x;
 				ImDrawList* dl = ImGui::GetWindowDrawList();
-				dl->AddRectFilled(ImVec2(p.x, p.y), ImVec2(p.x + w, p.y + 54.0f), IM_COL32(20, 24, 36, 255), 10.0f);
-				dl->AddRect(ImVec2(p.x, p.y), ImVec2(p.x + w, p.y + 54.0f), IM_COL32(255,255,255,14), 10.0f);
-				dl->AddRectFilledMultiColor(ImVec2(p.x + 8.0f, p.y + 53.0f), ImVec2(p.x + w - 8.0f, p.y + 55.0f),
-					IM_COL32(91, 140, 255, 0), IM_COL32(91, 140, 255, 180),
-					IM_COL32(91, 140, 255, 180), IM_COL32(91, 140, 255, 0));
-				ImGui::SetCursorScreenPos(ImVec2(p.x + 12.0f, p.y + 10.0f));
+				dl->AddRectFilled(ImVec2(p.x, p.y), ImVec2(p.x + w, p.y + 58.0f), IM_COL32(18, 21, 28, 255), 10.0f);
+				dl->AddRect(ImVec2(p.x, p.y), ImVec2(p.x + w, p.y + 58.0f), IM_COL32(255,255,255,10), 10.0f);
+				dl->AddRectFilledMultiColor(ImVec2(p.x + 8.0f, p.y + 57.0f), ImVec2(p.x + w - 8.0f, p.y + 59.0f),
+					IM_COL32(74, 227, 181, 0), IM_COL32(74, 227, 181, 180),
+					IM_COL32(74, 227, 181, 180), IM_COL32(74, 227, 181, 0));
+				ImGui::SetCursorScreenPos(ImVec2(p.x + 12.0f, p.y + 12.0f));
 				ImGui::PushFont(DirectOverlay::UiTitleFont);
-				ImGui::TextColored(ImVec4(0.55f, 0.72f, 1.00f, 1.00f), "@Hardhackyt");
+				ImGui::TextColored(ImVec4(0.83f, 0.92f, 0.90f, 1.00f), "@HARDHACKYT");
 				ImGui::PopFont();
-				ImGui::SetCursorScreenPos(ImVec2(p.x + 12.0f, p.y + 32.0f));
-				ImGui::TextDisabled("read-only esp");
-				ImGui::SetCursorScreenPos(ImVec2(p.x, p.y + 62.0f));
+				ImGui::SetCursorScreenPos(ImVec2(p.x + 12.0f, p.y + 36.0f));
+				ImGui::TextDisabled("ESP somente leitura");
+				ImGui::SetCursorScreenPos(ImVec2(p.x, p.y + 68.0f));
 			}
 
 			// Abas (indices preservados para nao quebrar a logica existente).
-			ImGui::Dummy(ImVec2(0.0f, 2.0f));
-			ImGui::TextDisabled("ESP");
 			ImGui::Dummy(ImVec2(0.0f, 4.0f));
-			MenuSidebarItem("Player ESP", "boxes, bones, info", 0, &ActiveTab);
-			ImGui::Dummy(ImVec2(0.0f, 2.0f));
-			MenuSidebarItem("World",      "loot, vehicles, drops", 3, &ActiveTab);
-			ImGui::Dummy(ImVec2(0.0f, 2.0f));
-			MenuSidebarItem("Radar / HUD", "radar, overlay, crosshair", 2, &ActiveTab);
-			ImGui::Dummy(ImVec2(0.0f, 10.0f));
-			ImGui::TextDisabled("SYSTEM");
+			ImGui::TextDisabled("VISUAIS");
+			ImGui::Dummy(ImVec2(0.0f, 6.0f));
+			MenuSidebarItem(L("Jogadores"), L("caixas, ossos, info"), 0, &ActiveTab);
 			ImGui::Dummy(ImVec2(0.0f, 4.0f));
-			MenuSidebarItem("Settings",   "config, keys, perf", 5, &ActiveTab);
+			MenuSidebarItem(L("Mundo"), L("itens, veiculos, drops"), 3, &ActiveTab);
+			ImGui::Dummy(ImVec2(0.0f, 4.0f));
+			MenuSidebarItem(L("Radar / HUD"), L("radar, mira, fps"), 2, &ActiveTab);
+			ImGui::Dummy(ImVec2(0.0f, 14.0f));
+			ImGui::TextDisabled("SISTEMA");
+			ImGui::Dummy(ImVec2(0.0f, 6.0f));
+			MenuSidebarItem(L("Configuracoes"), L("salvar, teclas, desempenho"), 5, &ActiveTab);
 #if !MENU_SO_ESP
-			MenuSidebarItem("Aimbot",     "internal only", 1, &ActiveTab);
-			MenuSidebarItem("Players Raw","internal only", 4, &ActiveTab);
+			MenuSidebarItem(L("Aimbot"), L("somente interno"), 1, &ActiveTab);
+			MenuSidebarItem(L("Jogadores (bruto)"), L("somente interno"), 4, &ActiveTab);
 #endif
 #if MENU_DEBUG_TABS
-			MenuSidebarItem("Debug",      "internal only", 6, &ActiveTab);
-			MenuSidebarItem("Logs",       "internal only", 7, &ActiveTab);
+			MenuSidebarItem(L("Debug"), L("somente interno"), 6, &ActiveTab);
+			MenuSidebarItem(L("Logs"), L("somente interno"), 7, &ActiveTab);
 #endif
 
-			// rodape: os atalhos que antes ficavam embaixo do conteudo.
+			// rodape: atalhos.
 			{
-				const float yRodape = ImGui::GetWindowHeight() - 52.0f;
+				const float yRodape = ImGui::GetWindowHeight() - 56.0f;
 				if (yRodape > ImGui::GetCursorPosY()) ImGui::SetCursorPosY(yRodape);
 				ImGui::GetWindowDrawList()->AddRectFilled(
 					ImVec2(ImGui::GetCursorScreenPos().x, ImGui::GetCursorScreenPos().y - 8.0f),
 					ImVec2(ImGui::GetCursorScreenPos().x + ImGui::GetContentRegionAvail().x,
 					ImGui::GetCursorScreenPos().y - 7.0f),
-					IM_COL32(255, 255, 255, 26));
+					IM_COL32(255, 255, 255, 20));
 				ImGui::TextDisabled(L("HOME  abrir / fechar"));
-				ImGui::TextDisabled(L("END   panic / unload"));
+				ImGui::TextDisabled(L("END   panico / descarregar"));
 			}
 
 			ImGui::EndChild(false);
@@ -2035,19 +2035,21 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 				}
 				const ImVec2 cursorDepois = ImGui::GetCursorScreenPos();
 
-				const char* tabName = "Player ESP";
-				if (ActiveTab == 3) tabName = "World";
+				const char* tabName = "Jogadores";
+				if (ActiveTab == 3) tabName = "Mundo";
 				else if (ActiveTab == 2) tabName = "Radar / HUD";
-				else if (ActiveTab == 5) tabName = "Settings";
+				else if (ActiveTab == 5) tabName = "Configuracoes";
+				else if (ActiveTab == 6) tabName = "Debug";
+				else if (ActiveTab == 7) tabName = "Logs";
 
 				ImGui::PushFont(DirectOverlay::UiTitleFont);
 				const float tituloY = hdrMin.y + 10.0f;
 				ImGui::SetCursorScreenPos(ImVec2(hdrMin.x + 16.0f, tituloY));
-				ImGui::TextColored(ImVec4(0.93f, 0.95f, 0.99f, 1.00f), "%s", tabName);
+				ImGui::TextColored(ImVec4(0.93f, 0.96f, 0.95f, 1.00f), "%s", tabName);
 				ImGui::PopFont();
 
 				ImGui::SetCursorScreenPos(ImVec2(hdrMin.x + 17.0f, hdrMin.y + 34.0f));
-				ImGui::TextDisabled("@Hardhackyt  /  read-only ESP");
+				ImGui::TextDisabled("@Hardhackyt  /  ESP somente leitura (read-only)");
 
 				// status pill
 				std::string textoStatus;
@@ -2105,29 +2107,31 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 				ImGui::SetColumnWidth(0, 360.0f);
 
 				ImGui::BeginChild(false, "##nl_left", nullptr, ImVec2(0.0f, 0.0f), true);
-				// ---------------- Jogador ----------------
-				Seccao(L("Jogador"));
-				CheckboxPair(L("ESP Box"),  &Configs.Survivor.Box,
-				             L("Skeleton"), &Configs.Survivor.Skeleton);
+				// ---------------- JOGADORES ----------------
+				Seccao(L("JOGADORES"));
+				CheckboxPair(L("Caixa (Box)"),  &Configs.Survivor.Box,
+				             L("Esqueleto"), &Configs.Survivor.Skeleton);
 
-				CheckboxPair(L("Health Bar"), &Configs.Survivor.Health,
-				             L("Nome"),       &Configs.Survivor.Name);
+				CheckboxPair(L("Marcador de cabeca"), &Configs.Survivor.HeadMarker,
+				             L("Barra de vida"), &Configs.Survivor.Health);
 
-				CheckboxPair(L("Distancia [m]"),  &Configs.Survivor.Distance,
-				             L("Nome da arma"),   &Configs.Survivor.Weapon);
+				CheckboxPair(L("Nome"), &Configs.Survivor.Name,
+				             L("Distancia (m)"), &Configs.Survivor.Distance);
 
-				CheckboxPair(L("Time [S<n>]"),           &Configs.Survivor.ShowTeamInfo,
-				             L("BOT/Player [BOT]/[P]"),  &Configs.Survivor.ShowBotFlag);
+				CheckboxPair(L("Nome da arma"), &Configs.Survivor.Weapon,
+				             L("Time [S<n>]"), &Configs.Survivor.ShowTeamInfo);
 
-				ImGui::Checkbox(L("Snaplines (linha ate' o inimigo)"), &Configs.Survivor.ShowSnaplines);
+				ImGui::Checkbox(L("BOT/Player [BOT]/[P]"), &Configs.Survivor.ShowBotFlag);
+
+				ImGui::Checkbox(L("Linhas (snaplines) ate o inimigo"), &Configs.Survivor.ShowSnaplines);
 				if (Configs.Survivor.ShowSnaplines) {
 					ImGui::Indent(20.0f);
-					ImGui::Checkbox(L("a partir do centro"), &Configs.Survivor.SnaplineFromCenter);
+					ImGui::Checkbox(L("A partir do centro"), &Configs.Survivor.SnaplineFromCenter);
 					ImGui::Unindent(20.0f);
 				}
 
 				ImGui::SetNextItemWidth(220.0f);
-				ImGui::SliderInt(L("Max distance"), &Configs.Survivor.MaxDistance, 100, 3000, "%d m");
+				ImGui::SliderInt(L("Distancia maxima (jogadores)"), &Configs.Survivor.MaxDistance, 100, 3000, "%d m");
 				if (ImGui::IsItemHovered())
 					ImGui::SetTooltip(L("jogador. veiculo e item tem teto proprio na aba WORLD"));
 
@@ -2136,7 +2140,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 				// (nome/distancia/arma, loot, veiculo, granada e o HUD). O
 				// desenho e' feito por OSImGui::TextWithBg/StrokeTextWithBg,
 				// chamados pelo PlayerEsp â€” o menu aqui so' liga/desliga.
-				Seccao(L("Texto do ESP"));
+				Seccao(L("TEXTO DO ESP"));
 				ImGui::Checkbox(L("Fundo atras do texto"), &Configs.Survivor.TextBackground);
 				if (Configs.Survivor.TextBackground) {
 					ImGui::SetNextItemWidth(220.0f);
@@ -2294,7 +2298,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 				// BoxColour e TextColour). Desligado, o ESP continua fail-open
 				// e ela nao aparece ï¿½ o campo e' o MESMO, so' muda se o sinal
 				// de visibilidade esta' sendo medido.
-				Seccao(L("Cores"));
+				Seccao(L("CORES"));
 				ColourEdit4(L("Caixa do inimigo"), Configs.Survivor.BoxColour);
 						ColourEdit4(L("Esqueleto"), Configs.Survivor.SkeletonColour);
 						ColourEdit4(L("DBNO (deitado)"), Configs.Survivor.DbnoColour);
@@ -2835,7 +2839,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 			if (ActiveTab == 2) {
 
 				// ---------------- Espectadores ----------------
-				Seccao(L("Espectadores"));
+				Seccao(L("ESPECTADORES"));
 				ImGui::Checkbox(L("Show spectators counter"), &Configs.Survivor.ShowSpectators);
 
 				// ---------------- HUD de tela ----------------
@@ -2843,7 +2847,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 				// vem do config (HudX/HudY) e o HUD e' ARRASTAVEL com o botao
 				// esquerdo â€” mas so' com o MENU ABERTO: fechado, a janela do
 				// overlay tem WS_EX_TRANSPARENT e o clique vai pro jogo.
-				Seccao(L("HUD (espectadores / mais perto)"));
+				Seccao(L("HUD (ESPECTADORES / MAIS PERTO)"));
 				ImGui::Checkbox(L("HUD arrastavel com o mouse"), &Configs.Survivor.HudDraggable);
 				if (ImGui::IsItemHovered())
 					ImGui::SetTooltip(L("arraste com o botao esquerdo com o MENU ABERTO\n(o clique nao chega no overlay com o menu fechado)"));
@@ -2854,7 +2858,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 				ImGui::TextDisabled(L("tambem da' pra arrastar direto na tela (menu aberto)"));
 
 				// ---------------- FPS ----------------
-				Seccao(L("FPS counter"));
+				Seccao(L("CONTADOR DE FPS"));
 				ImGui::Checkbox(L("Mostrar FPS"), &Configs.Survivor.ShowFPS);
 				if (Configs.Survivor.ShowFPS) {
 					ImGui::Indent(20.0f);
@@ -2867,7 +2871,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 				}
 
 				// ---------------- Radar ----------------
-				Seccao(L("Radar"));
+				Seccao(L("RADAR"));
 				ImGui::Checkbox(L("Enable radar"), &Configs.Survivor.Radar);
 				if (Configs.Survivor.Radar) {
 					ImGui::Indent(20.0f);
@@ -2933,7 +2937,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 				// catalogo e o filtro por item. Assim a aba le de cima para
 				// baixo, do simples para o detalhado.
 				// -----------------------------------------------------------------
-				Seccao(L("Objetos do mundo"));
+				Seccao(L("OBJETOS DO MUNDO"));
 				ImGui::Checkbox(L("Veiculos"), &Configs.Survivor.Vehicle);
 				// Teto PROPRIO do veiculo (ver PlayerConfig::MaxDistVehicle).
 				ImGui::SetNextItemWidth(220.0f);
@@ -2945,7 +2949,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 
 				ImGui::Separator();
 
-				Seccao(L("Loot ESP"));
+				Seccao(L("LOOT ESP"));
 				ImGui::Checkbox(L("Loot ESP (master)"), &Configs.Survivor.Loot);
 				// Teto PROPRIO do item (ver PlayerConfig::MaxDistItem). E' o
 				// slider que mais alivia o frame: loot e' a maioria dos atores.

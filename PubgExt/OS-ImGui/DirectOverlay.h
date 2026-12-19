@@ -651,10 +651,10 @@ inline void ToggleMenu() {
         const ImVec4 hairline   = ImVec4(1.000f, 1.000f, 1.000f, 0.10f);
         const ImVec4 bordaFina  = ImVec4(0.140f, 0.150f, 0.190f, 1.00f);
 
-        // Acento azul (inspirado Neverlose CS2)
-        const ImVec4 cyan      = ImVec4(0.290f, 0.467f, 1.000f, 1.00f);   // #4A77FF
-        const ImVec4 cyanHover = ImVec4(0.380f, 0.560f, 1.000f, 1.00f);
-        const ImVec4 cyanDim   = ImVec4(0.220f, 0.360f, 0.820f, 1.00f);
+        // Acento ciano/teal (inspirado Neverlose CS2)
+        const ImVec4 cyan      = ImVec4(0.290f, 0.890f, 0.710f, 1.00f);   // #4AE3B5
+        const ImVec4 cyanHover = ImVec4(0.380f, 0.940f, 0.780f, 1.00f);
+        const ImVec4 cyanDim   = ImVec4(0.180f, 0.620f, 0.500f, 1.00f);
 
         ImVec4* c = style.Colors;
         c[ImGuiCol_Text]            = ImVec4(0.922f, 0.922f, 0.941f, 1.00f);
@@ -679,20 +679,20 @@ inline void ToggleMenu() {
         c[ImGuiCol_SliderGrab]      = cyan;
         c[ImGuiCol_SliderGrabActive]= cyanHover;
         c[ImGuiCol_Button]          = ImVec4(0.110f, 0.118f, 0.150f, 1.00f);
-        c[ImGuiCol_ButtonHovered]   = ImVec4(0.290f, 0.467f, 1.000f, 0.28f);
-        c[ImGuiCol_ButtonActive]    = ImVec4(0.290f, 0.467f, 1.000f, 0.45f);
-        c[ImGuiCol_Header]          = ImVec4(0.153f, 0.169f, 0.212f, 1.00f);
-        c[ImGuiCol_HeaderHovered]   = ImVec4(0.290f, 0.467f, 1.000f, 0.20f);
-        c[ImGuiCol_HeaderActive]    = ImVec4(0.290f, 0.467f, 1.000f, 0.35f);
+        c[ImGuiCol_ButtonHovered]   = ImVec4(0.290f, 0.890f, 0.710f, 0.22f);
+        c[ImGuiCol_ButtonActive]    = ImVec4(0.290f, 0.890f, 0.710f, 0.38f);
+        c[ImGuiCol_Header]          = ImVec4(0.120f, 0.160f, 0.150f, 1.00f);
+        c[ImGuiCol_HeaderHovered]   = ImVec4(0.290f, 0.890f, 0.710f, 0.18f);
+        c[ImGuiCol_HeaderActive]    = ImVec4(0.290f, 0.890f, 0.710f, 0.30f);
         c[ImGuiCol_Separator]       = hairline;
         c[ImGuiCol_SeparatorHovered]= cyan;
         c[ImGuiCol_SeparatorActive] = cyanHover;
-        c[ImGuiCol_ResizeGrip]      = ImVec4(0.290f, 0.467f, 1.000f, 0.20f);
+        c[ImGuiCol_ResizeGrip]      = ImVec4(0.290f, 0.890f, 0.710f, 0.20f);
         c[ImGuiCol_ResizeGripHovered]= cyan;
         c[ImGuiCol_ResizeGripActive]= cyanHover;
-        c[ImGuiCol_Tab]             = ImVec4(0.110f, 0.118f, 0.150f, 1.00f);
-        c[ImGuiCol_TabHovered]      = ImVec4(0.290f, 0.467f, 1.000f, 0.30f);
-        c[ImGuiCol_TabActive]       = ImVec4(0.290f, 0.467f, 1.000f, 0.22f);
+        c[ImGuiCol_Tab]             = ImVec4(0.110f, 0.125f, 0.120f, 1.00f);
+        c[ImGuiCol_TabHovered]      = ImVec4(0.290f, 0.890f, 0.710f, 0.30f);
+        c[ImGuiCol_TabActive]       = ImVec4(0.290f, 0.890f, 0.710f, 0.22f);
         c[ImGuiCol_TabUnfocused]    = ImVec4(0.110f, 0.118f, 0.150f, 1.00f);
         c[ImGuiCol_TabUnfocusedActive]= ImVec4(0.145f, 0.157f, 0.200f, 1.00f);
         c[ImGuiCol_PlotLinesHovered]= cyanHover;

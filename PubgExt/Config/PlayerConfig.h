@@ -180,6 +180,7 @@ public:
     bool Name = true;
     bool Distance = true;
 	bool Box = true;
+	bool HeadMarker = true;
 	bool Health = true;
 
 	// -----------------------------------------------------------------------
@@ -573,6 +574,7 @@ public:
         j[ConfigName][LIT("Name")] = Name;
         j[ConfigName][LIT("Distance")] = Distance;
         j[ConfigName][LIT("Box")] = Box;
+        j[ConfigName][LIT("HeadMarker")] = HeadMarker;
         j[ConfigName][LIT("Skeleton")] = Skeleton;
         j[ConfigName][LIT("Health")] = Health;
         j[ConfigName][LIT("Vehicle")] = Vehicle;
@@ -718,6 +720,8 @@ public:
             Distance = j[ConfigName][LIT("Distance")];
         if (j[ConfigName].contains(LIT("Box")))
             Box = j[ConfigName][LIT("Box")];
+        if (j[ConfigName].contains(LIT("HeadMarker")))
+            HeadMarker = j[ConfigName][LIT("HeadMarker")];
         if (j[ConfigName].contains(LIT("Skeleton")))
             Skeleton = j[ConfigName][LIT("Skeleton")];
         if (j[ConfigName].contains(LIT("Health")))
