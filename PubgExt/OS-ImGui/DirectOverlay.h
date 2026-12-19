@@ -644,78 +644,58 @@ inline void ToggleMenu() {
         // ou seja, ele tambem some pelo color key, sem precisar desligar o AA.
         // ===================================================================
         const ImVec4 panelSide  = ImVec4(0.057f, 0.062f, 0.091f, 1.00f);  // side (0.071,0.078,0.114) * 0.80
-        const ImVec4 panelTop   = ImVec4(0.039f, 0.053f, 0.081f, 1.00f);  // top  (0.043,0.059,0.090) * 0.90
-        const ImVec4 panelBody  = ImVec4(0.039f, 0.050f, 0.077f, 1.00f);  // body (0.043,0.055,0.086) * 0.90
-        const ImVec4 hairline   = ImVec4(1.000f, 1.000f, 1.000f, 0.12f);  // divider do Neverlose: branco 30/255
-        const ImVec4 bordaFina  = ImVec4(0.118f, 0.129f, 0.173f, 1.00f);  // border do Neverlose
+        const ImVec4 panelSide  = ImVec4(0.071f, 0.075f, 0.094f, 1.00f);
+        const ImVec4 panelTop   = ImVec4(0.063f, 0.067f, 0.086f, 1.00f);
+        const ImVec4 panelBody  = ImVec4(0.055f, 0.059f, 0.078f, 1.00f);
+        const ImVec4 hairline   = ImVec4(1.000f, 1.000f, 1.000f, 0.10f);
+        const ImVec4 bordaFina  = ImVec4(0.140f, 0.150f, 0.190f, 1.00f);
 
-        // Acento: o CIANO do projeto, de proposito. O Neverlose usa um azul
-        // (0.318, 0.486, 0.992 — gui.hpp:61); trocar o acento deixaria o menu
-        // ciano->azul enquanto o ESP/aimbot (que nao e' menu e nao foi mexido)
-        // continua ciano. Alem disso o ciano tem contraste bem maior com o
-        // painel azul-marinho do que o azul da referencia. Adotamos o CHROME
-        // dela (paineis, hairlines, tipografia de grupo) e mantemos o acento.
-        // ACENTO ROXO (pedido do He, 19/10/2026). Antes era ciano.
-const ImVec4 cyan      = ImVec4(0.545f, 0.361f, 0.965f, 1.00f);   // #8B5CF6
-        const ImVec4 cyanHover = ImVec4(0.655f, 0.545f, 0.980f, 1.00f);   // #A78BFA
-        const ImVec4 cyanDim   = ImVec4(0.42f, 0.28f, 0.80f, 1.00f);      // #6B47CC
-        const ImVec4 cyanFaint = ImVec4(0.545f, 0.361f, 0.965f, 0.30f);   // roxo 30%
+        // Acento azul (inspirado Neverlose CS2)
+        const ImVec4 cyan      = ImVec4(0.290f, 0.467f, 1.000f, 1.00f);   // #4A77FF
+        const ImVec4 cyanHover = ImVec4(0.380f, 0.560f, 1.000f, 1.00f);
+        const ImVec4 cyanDim   = ImVec4(0.220f, 0.360f, 0.820f, 1.00f);
+        const ImVec4 cyanFaint = ImVec4(0.290f, 0.467f, 1.000f, 0.28f);
 
         ImVec4* c = style.Colors;
-        c[ImGuiCol_Text]            = ImVec4(0.922f, 0.922f, 0.941f, 1.00f);   // text do Neverlose
-        c[ImGuiCol_TextDisabled]    = ImVec4(0.510f, 0.520f, 0.560f, 1.00f);   // text_disabled
+        c[ImGuiCol_Text]            = ImVec4(0.922f, 0.922f, 0.941f, 1.00f);
+        c[ImGuiCol_TextDisabled]    = ImVec4(0.510f, 0.520f, 0.560f, 1.00f);
         c[ImGuiCol_WindowBg]        = panelBody;
         c[ImGuiCol_ChildBg]         = panelBody;
-        c[ImGuiCol_PopupBg]         = ImVec4(0.055f, 0.062f, 0.086f, 1.00f);
-        // Bordas: todas as espessuras sao 0, entao isto so' serve para widgets
-        // que puxam ImGuiCol_Border na mao (OSImGui::SwitchButton).
+        c[ImGuiCol_PopupBg]         = ImVec4(0.067f, 0.071f, 0.094f, 1.00f);
         c[ImGuiCol_Border]          = bordaFina;
         c[ImGuiCol_BorderShadow]    = ImVec4(0.000f, 0.000f, 0.000f, 0.00f);
-        c[ImGuiCol_FrameBg]         = ImVec4(0.098f, 0.110f, 0.149f, 1.00f);   // frame_inactive
-        c[ImGuiCol_FrameBgHovered]  = ImVec4(0.129f, 0.145f, 0.196f, 1.00f);
-        c[ImGuiCol_FrameBgActive]   = ImVec4(0.157f, 0.176f, 0.235f, 1.00f);
-        // Barra de titulo na cor do painel de topo (a janela do menu nem usa
-        // mais barra de titulo: NoTitleBar + cabecalho desenhado a' mao).
+        c[ImGuiCol_FrameBg]         = ImVec4(0.110f, 0.118f, 0.150f, 1.00f);
+        c[ImGuiCol_FrameBgHovered]  = ImVec4(0.145f, 0.157f, 0.200f, 1.00f);
+        c[ImGuiCol_FrameBgActive]   = ImVec4(0.165f, 0.180f, 0.235f, 1.00f);
         c[ImGuiCol_TitleBg]         = panelTop;
         c[ImGuiCol_TitleBgActive]   = panelTop;
         c[ImGuiCol_TitleBgCollapsed]= panelBody;
         c[ImGuiCol_MenuBarBg]       = panelTop;
-        c[ImGuiCol_ScrollbarBg]     = ImVec4(0.031f, 0.039f, 0.059f, 1.00f);
+        c[ImGuiCol_ScrollbarBg]     = ImVec4(0.040f, 0.043f, 0.060f, 1.00f);
         c[ImGuiCol_ScrollbarGrab]   = ImVec4(1.000f, 1.000f, 1.000f, 0.10f);
         c[ImGuiCol_ScrollbarGrabHovered] = ImVec4(1.000f, 1.000f, 1.000f, 0.18f);
         c[ImGuiCol_ScrollbarGrabActive]  = cyan;
         c[ImGuiCol_CheckMark]       = cyan;
         c[ImGuiCol_SliderGrab]      = cyan;
         c[ImGuiCol_SliderGrabActive]= cyanHover;
-        c[ImGuiCol_Button]          = ImVec4(0.102f, 0.102f, 0.133f, 1.00f);   // button do Neverlose
-        // Hover/active com o acento ROXO (e nao o "escurece no hover" da
-        // referencia: aquele recesso so' le' certo com translucidez/blur
-        // atras, que o color key nao tem — aqui ele so' ficaria menos
-        // legivel). 28/10: estes tres eram TEAL (0.10, 0.80, 0.70) — resto
-        // da era ciana que nunca acompanhou a troca de acento para o roxo
-        // de 19/10. Era o botao que brilhava esmeralda num menu roxo: o
-        // "feio" mais visivel do chrome inteiro.
-        c[ImGuiCol_ButtonHovered]   = ImVec4(0.545f, 0.361f, 0.965f, 0.25f);
-        c[ImGuiCol_ButtonActive]    = ImVec4(0.545f, 0.361f, 0.965f, 0.45f);
-        c[ImGuiCol_Header]          = ImVec4(0.153f, 0.169f, 0.212f, 1.00f);   // tab_active
-        c[ImGuiCol_HeaderHovered]   = cyanFaint;
-        c[ImGuiCol_HeaderActive]    = ImVec4(0.545f, 0.361f, 0.965f, 0.40f);
+        c[ImGuiCol_Button]          = ImVec4(0.110f, 0.118f, 0.150f, 1.00f);
+        c[ImGuiCol_ButtonHovered]   = ImVec4(0.290f, 0.467f, 1.000f, 0.28f);
+        c[ImGuiCol_ButtonActive]    = ImVec4(0.290f, 0.467f, 1.000f, 0.45f);
+        c[ImGuiCol_Header]          = ImVec4(0.153f, 0.169f, 0.212f, 1.00f);
+        c[ImGuiCol_HeaderHovered]   = ImVec4(0.290f, 0.467f, 1.000f, 0.20f);
+        c[ImGuiCol_HeaderActive]    = ImVec4(0.290f, 0.467f, 1.000f, 0.35f);
         c[ImGuiCol_Separator]       = hairline;
-        c[ImGuiCol_SeparatorHovered]= cyanDim;
-        c[ImGuiCol_SeparatorActive] = cyan;
-        c[ImGuiCol_ResizeGrip]      = ImVec4(1.000f, 1.000f, 1.000f, 0.08f);
-        c[ImGuiCol_ResizeGripHovered] = cyanDim;
-        c[ImGuiCol_ResizeGripActive]  = cyan;
-        // Abas: o menu nao usa mais TabBar (a sidebar trocou), mas as cores
-        // ficam coerentes para qualquer popup/tab futura. Nesta versao do ImGui
-        // (1.89.6) os nomes sao TabActive / TabUnfocused*; ImGuiCol_TabSelected
-        // so' aparece a partir de 1.90.9.
-        c[ImGuiCol_Tab]             = ImVec4(0.098f, 0.110f, 0.145f, 1.00f);
-        c[ImGuiCol_TabHovered]      = cyanFaint;
-        c[ImGuiCol_TabActive]       = ImVec4(0.153f, 0.169f, 0.212f, 1.00f);
-        c[ImGuiCol_TabUnfocused]    = ImVec4(0.086f, 0.095f, 0.125f, 1.00f);
-        c[ImGuiCol_TabUnfocusedActive] = ImVec4(0.130f, 0.145f, 0.184f, 1.00f);
-        c[ImGuiCol_PlotLines]       = cyanDim;
+        c[ImGuiCol_SeparatorHovered]= cyan;
+        c[ImGuiCol_SeparatorActive] = cyanHover;
+        c[ImGuiCol_ResizeGrip]      = ImVec4(0.290f, 0.467f, 1.000f, 0.20f);
+        c[ImGuiCol_ResizeGripHovered]= cyan;
+        c[ImGuiCol_ResizeGripActive]= cyanHover;
+        c[ImGuiCol_Tab]             = ImVec4(0.110f, 0.118f, 0.150f, 1.00f);
+        c[ImGuiCol_TabHovered]      = ImVec4(0.290f, 0.467f, 1.000f, 0.30f);
+        c[ImGuiCol_TabActive]       = ImVec4(0.290f, 0.467f, 1.000f, 0.22f);
+        c[ImGuiCol_TabUnfocused]    = ImVec4(0.110f, 0.118f, 0.150f, 1.00f);
+        c[ImGuiCol_TabUnfocusedActive]= ImVec4(0.145f, 0.157f, 0.200f, 1.00f);
+        c[ImGuiCol_HeaderHovered]   = cyanFaint;
         c[ImGuiCol_PlotLinesHovered]= cyanHover;
         c[ImGuiCol_PlotHistogram]   = cyanDim;
         c[ImGuiCol_PlotHistogramHovered] = cyanHover;

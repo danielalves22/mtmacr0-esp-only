@@ -1251,43 +1251,16 @@ static void CartaoFechar(float yAtual)
 
 static void Seccao(const char* titulo)
 {
-	const ImVec2 p   = ImGui::GetCursorScreenPos();
-	const float  w   = ImGui::GetContentRegionAvail().x;
-	ImDrawList*  dl  = ImGui::GetWindowDrawList();
-
-	CartaoFechar(p.y);
-
-	g_cartaoId = CartaoId(titulo);   // id pelo texto do titulo (estavel entre frames)
-	g_cartaoY0 = p.y;
-
-	// fundo do cartao com a altura do frame anterior (0 na primeira renderizacao)
-	const auto it = g_cartaoAltura.find(g_cartaoId);
-	const float h = (it != g_cartaoAltura.end()) ? it->second : 0.0f;
-	if (h > 12.0f) {
-		const ImVec2 a(p.x - 10.0f, p.y);
-		const ImVec2 b(p.x + w + 10.0f, p.y + h);
-		dl->AddRectFilled(a, b, IM_COL32(24, 28, 40, 255), 10.0f);
-		dl->AddRect(a, b, IM_COL32(255, 255, 255, 16), 10.0f);
-		// topo sutil (Neverlose-inspired)
-		dl->AddRectFilledMultiColor(ImVec2(a.x + 10.0f, a.y), ImVec2(b.x - 10.0f, a.y + 1.0f),
-		                            IM_COL32(91, 140, 255, 0), IM_COL32(91, 140, 255, 160),
-		                            IM_COL32(91, 140, 255, 160), IM_COL32(91, 140, 255, 0));
-	}
-
-	// titulo (left-aligned, moderno)
+	ImGui::Spacing();
 	ImGui::PushFont(DirectOverlay::UiTitleFont);
-	const ImVec2 medida = ImGui::CalcTextSize(titulo);
-	dl->AddRectFilled(ImVec2(p.x + 4.0f, p.y + 10.0f), ImVec2(p.x + 7.0f, p.y + 26.0f), IM_COL32(91, 140, 255, 220), 2.0f);
-	ImGui::SetCursorScreenPos(ImVec2(p.x + 16.0f, p.y + 8.0f));
-	ImGui::TextColored(ImVec4(0.93f, 0.95f, 0.99f, 1.00f), "%s", titulo);
+	ImGui::TextColored(ImVec4(0.92f, 0.94f, 0.98f, 1.00f), "%s", titulo);
 	ImGui::PopFont();
-	ImGui::SetCursorScreenPos(ImVec2(p.x + 16.0f + medida.x + 10.0f, p.y + 17.0f));
-	ImGui::TextDisabled("");
-
-	// conteudo com respiro lateral e abaixo do titulo
-	ImGui::SetCursorScreenPos(ImVec2(p.x + 6.0f, p.y + 36.0f));
+	ImGui::Spacing();
+	const ImVec2 p = ImGui::GetCursorScreenPos();
+	const float w = ImGui::GetContentRegionAvail().x;
+	ImGui::GetWindowDrawList()->AddRectFilled(ImVec2(p.x, p.y), ImVec2(p.x + w, p.y + 1.0f), IM_COL32(70, 100, 180, 90), 0.0f);
+	ImGui::Dummy(ImVec2(0, 8));
 }
-
 static void CheckboxPair(const char* rotulo1, bool* v1, const char* rotulo2, bool* v2)
 {
 	const float total  = ImGui::GetContentRegionMax().x - ImGui::GetStyle().WindowPadding.x * 2.0f;
@@ -1896,7 +1869,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 		}
 
 			// ================= SIDEBAR =================
-			ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.050f, 0.055f, 0.082f, 1.00f));
+			ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.067f, 0.071f, 0.090f, 1.00f));
 			ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(10.0f, 12.0f));
 			ImGui::BeginChild(false, "##sidebar", nullptr, ImVec2(kSidebarLargura, 0.0f), false);
 
@@ -1961,7 +1934,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 			ImGui::SameLine();
 
 			// ================= COLUNA DA DIREITA =================
-			ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.043f, 0.049f, 0.074f, 1.00f));
+			ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.055f, 0.059f, 0.078f, 1.00f));
 			ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(12.0f, 10.0f));
 			ImGui::BeginChild(false, "##conteudo", nullptr, ImVec2(0.0f, 0.0f), false);
 
@@ -2050,6 +2023,8 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 			// contador de cartoes reinicia a cada aba (o id e' aba*1000+seq)
 			g_cartaoSeq = 0;
 			if (ActiveTab == 0) {
+				ImGui::Columns(2, "##espcols", false);
+				ImGui::SetColumnWidth(0, 360.0f);
 
 				// ---------------- Jogador ----------------
 				Seccao(L("Jogador"));
@@ -2229,6 +2204,8 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 				//
 				// Fica so' o ponteiro, no mesmo estilo do que ja' existia para
 				// o loot ï¿½ senao quem procurar aqui acha que a opcao sumiu.
+				ImGui::NextColumn();
+
 				// ---------------- Cores ----------------
 				// Quatro cores do ESP saem daqui. A quarta ("Oculto") passou a
 				// ser ALCANCAVEL na 2610.1.1.65: com `VisCheck` ligado, quem
@@ -2554,6 +2531,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 						Configs.Survivor.EspLayout[e] = padrao.EspLayout[e];
 				}
 
+				ImGui::Columns(1);
 			}
 
 #if !MENU_SO_ESP
