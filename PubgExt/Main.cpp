@@ -1410,17 +1410,29 @@ static bool SubirDriverKevent(const char* origem)
 }
 
 static void AtualizarAlinhamentoJanelaJogo() {
-	static ULONGLONG ultimo = 0;
-	const ULONGLONG agora = GetTickCount64();
-	if (agora - ultimo < 250) return;
-	ultimo = agora;
+	static ULONGLONG ultimoScan = 0;
+	static bool temJanela = false;
+	static int lastX = 0, lastY = 0, lastW = 0, lastH = 0;
+	static int misses = 0;
 
+	const ULONGLONG agora = GetTickCount64();
 	const int sw = GetSystemMetrics(SM_CXSCREEN);
 	const int sh = GetSystemMetrics(SM_CYSCREEN);
-	int x = 0, y = 0, w = sw, h = sh;
-
 	const DWORD pid = (DWORD)Memory::current_process.PID;
-	if (pid && GInitOk.load(std::memory_order_relaxed)) {
+	const bool sessaoOk = (pid != 0 && GInitOk.load(std::memory_order_relaxed));
+
+	if (!sessaoOk) {
+		temJanela = false;
+		misses = 0;
+		DirectOverlay::ScreenX = 0;
+		DirectOverlay::ScreenY = 0;
+		Gui.Window.Pos = Vec2(0.0f, 0.0f);
+		Gui.Window.Size = Vec2((float)sw, (float)sh);
+		return;
+	}
+
+	if (ultimoScan == 0 || (agora - ultimoScan) >= 250) {
+		ultimoScan = agora;
 		struct Ctx { DWORD pid; HWND best; int bestArea; } ctx{ pid, nullptr, 0 };
 		EnumWindows([](HWND hwnd, LPARAM lp) -> BOOL {
 			auto* c = reinterpret_cast<Ctx*>(lp);
@@ -1428,13 +1440,12 @@ static void AtualizarAlinhamentoJanelaJogo() {
 			GetWindowThreadProcessId(hwnd, &wpid);
 			if (wpid != c->pid) return TRUE;
 			if (!IsWindowVisible(hwnd)) return TRUE;
-			if (GetWindow(hwnd, GW_OWNER) != NULL) return TRUE;
 			RECT rc{};
 			if (!GetClientRect(hwnd, &rc)) return TRUE;
 			const int cw = rc.right - rc.left;
 			const int ch = rc.bottom - rc.top;
-			const int area = cw * ch;
 			if (cw < 200 || ch < 200) return TRUE;
+			const int area = cw * ch;
 			// Escolhe a maior janela cliente visivel do processo (janela principal do jogo).
 			if (area > c->bestArea) {
 				c->bestArea = area;
@@ -1451,16 +1462,37 @@ static void AtualizarAlinhamentoJanelaJogo() {
 				const int cw = client.right - client.left;
 				const int ch = client.bottom - client.top;
 				if (cw >= 200 && ch >= 200) {
-					x = tl.x; y = tl.y; w = cw; h = ch;
+					lastX = tl.x; lastY = tl.y; lastW = cw; lastH = ch;
+					temJanela = true;
+					misses = 0;
+				} else {
+					misses++;
 				}
+			} else {
+				misses++;
 			}
+		} else {
+				misses++;
+		}
+
+		// Se perdeu a janela por varios scans seguidos, volta para desktop (evita ficar preso em rect stale).
+		if (misses >= 8) {
+			temJanela = false;
 		}
 	}
 
-	DirectOverlay::ScreenX = x;
-	DirectOverlay::ScreenY = y;
-	Gui.Window.Pos = Vec2((float)x, (float)y);
-	Gui.Window.Size = Vec2((float)w, (float)h);
+	// Aplica SEMPRE (todo frame), evitando flicker entre frames de scan.
+	if (temJanela) {
+		DirectOverlay::ScreenX = lastX;
+		DirectOverlay::ScreenY = lastY;
+		Gui.Window.Pos = Vec2((float)lastX, (float)lastY);
+		Gui.Window.Size = Vec2((float)lastW, (float)lastH);
+	} else {
+		DirectOverlay::ScreenX = 0;
+		DirectOverlay::ScreenY = 0;
+		Gui.Window.Pos = Vec2(0.0f, 0.0f);
+		Gui.Window.Size = Vec2((float)sw, (float)sh);
+	}
 }
 
 void RenderFrame() {
@@ -4894,8 +4926,13 @@ int Run() {
 	}
 
 	bool overlayOk = DirectOverlay::Run([&]() {
-		Gui.Window.Pos = Vec2((float)DirectOverlay::ScreenX, (float)DirectOverlay::ScreenY);
-		Gui.Window.Size = ImVec2((float)DirectOverlay::ScreenWidth, (float)DirectOverlay::ScreenHeight);
+		// Inicializa uma vez; o alinhamento real (modo janela/resolucao) e atualizado em RenderFrame.
+		static bool alinhamentoInit = false;
+		if (!alinhamentoInit) {
+			Gui.Window.Pos = Vec2((float)DirectOverlay::ScreenX, (float)DirectOverlay::ScreenY);
+			Gui.Window.Size = ImVec2((float)DirectOverlay::ScreenWidth, (float)DirectOverlay::ScreenHeight);
+			alinhamentoInit = true;
+		}
 		Gui.Window.hWnd = DirectOverlay::Overlay;
 
 		// A INICIALIZACAO NAO E' MAIS AUTOMATICA.
