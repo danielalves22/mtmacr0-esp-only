@@ -643,8 +643,6 @@ inline void ToggleMenu() {
         // arredondada (rgb*cobertura) arredonda para 0 em quase toda a borda —
         // ou seja, ele tambem some pelo color key, sem precisar desligar o AA.
         // ===================================================================
-        const ImVec4 panelSide  = ImVec4(0.057f, 0.062f, 0.091f, 1.00f);  // side (0.071,0.078,0.114) * 0.80
-        const ImVec4 panelSide  = ImVec4(0.071f, 0.075f, 0.094f, 1.00f);
         const ImVec4 panelTop   = ImVec4(0.063f, 0.067f, 0.086f, 1.00f);
         const ImVec4 panelBody  = ImVec4(0.055f, 0.059f, 0.078f, 1.00f);
         const ImVec4 hairline   = ImVec4(1.000f, 1.000f, 1.000f, 0.10f);
@@ -654,7 +652,6 @@ inline void ToggleMenu() {
         const ImVec4 cyan      = ImVec4(0.290f, 0.467f, 1.000f, 1.00f);   // #4A77FF
         const ImVec4 cyanHover = ImVec4(0.380f, 0.560f, 1.000f, 1.00f);
         const ImVec4 cyanDim   = ImVec4(0.220f, 0.360f, 0.820f, 1.00f);
-        const ImVec4 cyanFaint = ImVec4(0.290f, 0.467f, 1.000f, 0.28f);
 
         ImVec4* c = style.Colors;
         c[ImGuiCol_Text]            = ImVec4(0.922f, 0.922f, 0.941f, 1.00f);
@@ -695,7 +692,6 @@ inline void ToggleMenu() {
         c[ImGuiCol_TabActive]       = ImVec4(0.290f, 0.467f, 1.000f, 0.22f);
         c[ImGuiCol_TabUnfocused]    = ImVec4(0.110f, 0.118f, 0.150f, 1.00f);
         c[ImGuiCol_TabUnfocusedActive]= ImVec4(0.145f, 0.157f, 0.200f, 1.00f);
-        c[ImGuiCol_HeaderHovered]   = cyanFaint;
         c[ImGuiCol_PlotLinesHovered]= cyanHover;
         c[ImGuiCol_PlotHistogram]   = cyanDim;
         c[ImGuiCol_PlotHistogramHovered] = cyanHover;

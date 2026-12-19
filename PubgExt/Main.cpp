@@ -906,7 +906,7 @@ static void LootSetVisibleMatching(bool visivel)
 // ===========================================================================
 static bool MenuSidebarItem(const char* rotulo, const char* hint, int indice, int* ativo)
 {
-	const float  altura  = 38.0f;
+	const float  altura  = 40.0f;
 	const float  largura = ImGui::GetContentRegionAvail().x;
 	const ImVec2 pos     = ImGui::GetCursorScreenPos();
 
@@ -920,33 +920,22 @@ static bool MenuSidebarItem(const char* rotulo, const char* hint, int indice, in
 	const ImVec2 a = pos;
 	const ImVec2 b = ImVec2(pos.x + largura, pos.y + altura);
 
+	// Neverlose-like: flat item, selected = subtle fill + left accent bar
 	if (sel) {
-		dl->AddRectFilled(a, b, IM_COL32(88, 115, 255, 34), 8.0f);
-		dl->AddRect(a, b, IM_COL32(120, 150, 255, 55), 8.0f);
+		dl->AddRectFilled(a, b, IM_COL32(74, 119, 255, 28), 6.0f);
+		dl->AddRectFilled(ImVec2(a.x, a.y + 7.0f), ImVec2(a.x + 3.0f, b.y - 7.0f), IM_COL32(91, 140, 255, 255), 2.0f);
 	} else if (hover) {
-		dl->AddRectFilled(a, b, IM_COL32(255, 255, 255, 10), 8.0f);
-		dl->AddRect(a, b, IM_COL32(255, 255, 255, 18), 8.0f);
+		dl->AddRectFilled(a, b, IM_COL32(255, 255, 255, 8), 6.0f);
 	}
-
-	if (sel) {
-		dl->AddRectFilled(ImVec2(a.x + 2.0f, a.y + 8.0f), ImVec2(a.x + 5.0f, b.y - 8.0f),
-		                  IM_COL32(120, 160, 255, 255), 2.0f);
-		dl->AddRectFilled(ImVec2(a.x + 5.0f, a.y + 10.0f), ImVec2(a.x + 18.0f, b.y - 10.0f),
-		                  IM_COL32(120, 160, 255, 18), 4.0f);
-	}
-
-	const char* icon = sel ? ">" : "-";
-	const ImU32 iconCor = sel ? IM_COL32(140, 175, 255, 255) : (hover ? IM_COL32(190, 200, 220, 220) : IM_COL32(120, 130, 150, 200));
-	dl->AddText(ImVec2(a.x + 14.0f, a.y + 10.0f), iconCor, icon);
 
 	const ImU32 cor = sel   ? IM_COL32(236, 242, 255, 255)
-	                : hover ? IM_COL32(225, 232, 245, 255)
-	                        : IM_COL32(150, 160, 178, 255);
-	dl->AddText(ImVec2(a.x + 30.0f, a.y + 6.0f), cor, rotulo);
+	                : hover ? IM_COL32(210, 218, 232, 255)
+	                        : IM_COL32(138, 146, 164, 255);
+	dl->AddText(ImVec2(a.x + 16.0f, a.y + 6.0f), cor, rotulo);
 
 	if (hint && hint[0]) {
-		const ImU32 hintCor = sel ? IM_COL32(140, 165, 220, 180) : IM_COL32(110, 120, 140, 170);
-		dl->AddText(ImVec2(a.x + 30.0f, a.y + 21.0f), hintCor, hint);
+		const ImU32 hintCor = sel ? IM_COL32(120, 150, 210, 180) : IM_COL32(95, 104, 122, 170);
+		dl->AddText(ImVec2(a.x + 16.0f, a.y + 21.0f), hintCor, hint);
 	}
 
 	return clicado;
@@ -2026,6 +2015,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 				ImGui::Columns(2, "##espcols", false);
 				ImGui::SetColumnWidth(0, 360.0f);
 
+				ImGui::BeginChild(false, "##nl_left", nullptr, ImVec2(0.0f, 0.0f), true);
 				// ---------------- Jogador ----------------
 				Seccao(L("Jogador"));
 				CheckboxPair(L("ESP Box"),  &Configs.Survivor.Box,
@@ -2204,8 +2194,10 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 				//
 				// Fica so' o ponteiro, no mesmo estilo do que ja' existia para
 				// o loot ï¿½ senao quem procurar aqui acha que a opcao sumiu.
+				ImGui::EndChild();
 				ImGui::NextColumn();
 
+				ImGui::BeginChild(false, "##nl_right", nullptr, ImVec2(0.0f, 0.0f), true);
 				// ---------------- Cores ----------------
 				// Quatro cores do ESP saem daqui. A quarta ("Oculto") passou a
 				// ser ALCANCAVEL na 2610.1.1.65: com `VisCheck` ligado, quem
@@ -2531,6 +2523,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 						Configs.Survivor.EspLayout[e] = padrao.EspLayout[e];
 				}
 
+				ImGui::EndChild();
 				ImGui::Columns(1);
 			}
 
