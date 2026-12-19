@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "../Perf.h"
+#include <algorithm> // std::clamp/std::max
 #include <cstring>   // std::strlen (prefixos de arma viraram const char*)
 #include <unordered_map>   // memo de CleanEntityName
 #include "PlayerEsp.h"
@@ -480,9 +481,18 @@ void DrawPlayerEsp(const SharedData& data)
 		// ficaria vazio por um instante.
 		// -----------------------------------------------------------------
 		{
-			const bool sameTeamByLast = (Local.Teamid != 0 && entity->LastTeamNum != 0 && entity->LastTeamNum == Local.Teamid);
-			const bool sameTeamByRoster = (Local.TeamNumber != 0 && entity->TeamNumber != 0 && entity->TeamNumber == Local.TeamNumber);
-			if (sameTeamByLast || sameTeamByRoster) continue;
+			// Prefere LastTeamNum (sinal direto). Roster (TeamNumber) só como fallback
+			// quando LastTeamNum não está disponível; isso evita falso-positivo que
+			// escondia inimigo quando o roster vinha inconsistente.
+			const bool hasLastTeam = (Local.Teamid != 0 && entity->LastTeamNum != 0);
+			const bool hasRosterTeam = (Local.TeamNumber != 0 && entity->TeamNumber != 0);
+			bool sameTeam = false;
+			if (hasLastTeam) {
+				sameTeam = (entity->LastTeamNum == Local.Teamid);
+			} else if (hasRosterTeam) {
+				sameTeam = (entity->TeamNumber == Local.TeamNumber);
+			}
+			if (sameTeam) continue;
 		}
 
 		Vector3 actorPos = entity->GetPosition();
@@ -543,20 +553,6 @@ void DrawPlayerEsp(const SharedData& data)
 		if (!DrawSanity::MundoOk(headPos, "player") || !DrawSanity::MundoOk(footPos, "player"))
 			continue;
 
-		Vector2 HeadScreen = Camera::WorldToScreen(data.CameraCache.POV, headPos);
-		Vector2 FootScreen = Camera::WorldToScreen(data.CameraCache.POV, footPos);
-
-		if (HeadScreen.IsZero() || FootScreen.IsZero()) continue;
-
-		// [DRAW SANITY] O crash do dump RuntimeBroker.exe.15084 nasceu de uma
-		// projecao NAO-FINITA que passou por este ponto: `IsZero()` so' olha
-		// zero exato. `height = abs(HeadScreen.y - FootScreen.y)` com as duas
-		// pontas em +inf da' NaN, `width = height/2` tambem, e a caixa ia para
-		// o ImGui com tamanho NaN (PlayerEsp.cpp:504).
-		if (!DrawSanity::TelaOk(HeadScreen.x, HeadScreen.y, "player", actorPos) ||
-		    !DrawSanity::TelaOk(FootScreen.x, FootScreen.y, "player", actorPos))
-			continue;
-
 		Vector3 campos = Vector3(data.CameraCache.POV.Location.X, data.CameraCache.POV.Location.Y, data.CameraCache.POV.Location.Z);
 		float distance = (Vector3::Distance(campos, actorPos) / 100.0f);
 
@@ -566,6 +562,41 @@ void DrawPlayerEsp(const SharedData& data)
 
 		// Skip rendering for players outside the configured ESP Render Distance
 		if (distance > config.MaxDistance) continue;
+
+		Vector2 HeadScreen = Camera::WorldToScreen(data.CameraCache.POV, headPos);
+		Vector2 FootScreen = Camera::WorldToScreen(data.CameraCache.POV, footPos);
+
+		// Se a projecao de cabeca/pe falhar (atras da camera / zero), tenta fallback
+		// pela posicao raiz para nao perder o inimigo inteiro.
+		if (HeadScreen.IsZero() || FootScreen.IsZero()) {
+			if (rootScreen.IsZero() || !std::isfinite(rootScreen.x) || !std::isfinite(rootScreen.y))
+				continue;
+			const float estH = std::clamp(9000.0f / std::max(distance, 1.0f), 20.0f, 900.0f);
+			HeadScreen = Vector2(rootScreen.x, rootScreen.y - estH * 0.55f);
+			FootScreen = Vector2(rootScreen.x, rootScreen.y + estH * 0.45f);
+		}
+
+		// [DRAW SANITY] O crash do dump RuntimeBroker.exe.15084 nasceu de uma
+		// projecao NAO-FINITA que passou por este ponto: `IsZero()` so' olha
+		// zero exato. `height = abs(HeadScreen.y - FootScreen.y)` com as duas
+		// pontas em +inf da' NaN, `width = height/2` tambem, e a caixa ia para
+		// o ImGui com tamanho NaN (PlayerEsp.cpp:504).
+		//
+		// Mantem rejeicao para NaN/inf. Para valor finito mas muito fora da tela
+		// (projecao extrema), faz clamp para margem da tela em vez de perder o ator.
+		auto fixTela = [&](Vector2& p) -> bool {
+			if (!std::isfinite(p.x) || !std::isfinite(p.y)) return false;
+			const float maxAbs = 30000.0f;
+			if (std::fabs(p.x) <= maxAbs && std::fabs(p.y) <= maxAbs) return true;
+			const float w = (Gui.Window.Size.x > 10.0f) ? Gui.Window.Size.x : 1920.0f;
+			const float h = (Gui.Window.Size.y > 10.0f) ? Gui.Window.Size.y : 1080.0f;
+			const float margin = 250.0f;
+			p.x = std::clamp(p.x, -margin, w + margin);
+			p.y = std::clamp(p.y, -margin, h + margin);
+			return (std::isfinite(p.x) && std::isfinite(p.y));
+		};
+		if (!fixTela(HeadScreen) || !fixTela(FootScreen))
+			continue;
 
 		// -----------------------------------------------------------------
 		// TEXTO (nome / distancia / arma).
@@ -752,7 +783,7 @@ void DrawPlayerEsp(const SharedData& data)
 				const float telaA = Gui.Window.Size.y;
 				Vec2 origem = config.SnaplineFromCenter
 				            ? Vec2(telaL * 0.5f, telaA * 0.5f)
-				            : Vec2(telaL * 0.5f, telaA);
+				            : Vec2(telaL * 0.5f, 0.0f);
 				Gui.Line(origem, Vec2(centerX, FootScreen.y), boxColor, 1.0f);
 			}
 

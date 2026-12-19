@@ -194,7 +194,7 @@ public:
 	// descendo abaixo. Tudo arrastavel no painel da aba VISUALS.
 	// -----------------------------------------------------------------------
 	EspElementLayout EspLayout[ESP_EL_COUNT] = {
-		/* ESP_EL_HEALTH */ { ESP_ANC_TOP,    0.0f, 0.0f },
+		/* ESP_EL_HEALTH */ { ESP_ANC_LEFT,   0.0f, 0.0f },
 		/* ESP_EL_NAME   */ { ESP_ANC_TOP,    0.0f, 0.0f },
 		/* ESP_EL_WEAPON */ { ESP_ANC_TOP,    0.0f, 0.0f },
 		/* ESP_EL_KILLS  */ { ESP_ANC_TOP,    0.0f, 0.0f },
@@ -960,6 +960,13 @@ public:
                 }
                 if (one.contains(LIT("x"))) EspLayout[e].dx = one[LIT("x")];
                 if (one.contains(LIT("y"))) EspLayout[e].dy = one[LIT("y")];
+            }
+
+            // Migracao suave: versoes antigas salvavam a barra de vida no topo (default antigo).
+            // Se ainda estiver exatamente nesse default, move para a esquerda (ao lado do inimigo).
+            if (EspLayout[ESP_EL_HEALTH].anchor == ESP_ANC_TOP &&
+                EspLayout[ESP_EL_HEALTH].dx == 0.0f && EspLayout[ESP_EL_HEALTH].dy == 0.0f) {
+                EspLayout[ESP_EL_HEALTH].anchor = ESP_ANC_LEFT;
             }
         }
     }
