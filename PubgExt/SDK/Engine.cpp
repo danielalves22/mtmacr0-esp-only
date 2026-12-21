@@ -1359,9 +1359,15 @@ void Engine::Cache()
 				auto itc = ActorCache.find(addr);
 				if (itc == ActorCache.end() || !itc->second) return false;
 				auto cached = itc->second;
+				// Preserva so por poucos refreshes seguidos para evitar fantasma eterno.
+				if (cached->refreshMissCount >= 2) return false;
+				if (cached->isStale) return false;
+				cached->refreshMissCount++;
 				switch (cached->PlayerType) {
 					case 1:
 					case 2:
+						// So preserva players que ja tinham algum estado valido.
+						if (cached->UEPosition.IsZero() && cached->LastGoodPosition.IsZero()) return false;
 						newCache[addr] = cached;
 						actors.push_back(cached);
 						return true;
@@ -1465,6 +1471,7 @@ void Engine::Cache()
 								grenadeEntity->objName = name;
 								grenadeEntity->ExplosionRadius = (float)explosionRadius;
 							}
+							grenadeEntity->refreshMissCount = 0;
 							newCache[actorAddr] = grenadeEntity;
 							grenadeList.push_back(grenadeEntity);
 						}
@@ -1480,6 +1487,7 @@ void Engine::Cache()
 								veh->PlayerType = 4;   // veiculo
 								veh->objName = name;
 							}
+							veh->refreshMissCount = 0;
 							newCache[actorAddr] = veh;
 							vehicleList.push_back(veh);
 						}
@@ -1524,6 +1532,7 @@ void Engine::Cache()
 								loot->PlayerType = 5;   // loot
 								loot->objName = name;
 							}
+							loot->refreshMissCount = 0;
 							newCache[actorAddr] = loot;
 							lootList.push_back(loot);
 						}
@@ -1561,6 +1570,7 @@ void Engine::Cache()
 						GetIndex(entity->index, entity->objName);
 					}
 
+					entity->refreshMissCount = 0;
 					newCache[actorAddr] = entity;
 					actors.push_back(entity);
 				}
@@ -2417,9 +2427,7 @@ std::vector<DriverInterfaceV3::BatchReadEntry> batch2;
 			a->healthFailCount = 0;
 		} else if (a->Class != AcknowledgedPawn) {
 			if (a->healthFailCount < 100000) a->healthFailCount++;
-			// So forca stale por falha de vida quando posicao tambem esta instavel.
-			// Evita esconder player vivo com posicao boa mas decrypt de vida falhando.
-			if (a->healthFailCount > 300 && a->posFalhas > 10) {
+			if (a->healthFailCount > 300) {
 				a->isStale = true;
 			}
 		}

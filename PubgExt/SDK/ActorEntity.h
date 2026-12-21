@@ -172,6 +172,8 @@ public:
 	// ---------------------------------------------------------------------
 	int  posFalhas = 0;
 	bool isStale = false;
+	// Quantos refreshes seguidos sem confirmacao por leitura (preservado por fallback).
+	int  refreshMissCount = 0;
 	// Contador de falhas consecutivas de leitura de vida (para cadáver/stale).
 	int  healthFailCount = 0;
 
