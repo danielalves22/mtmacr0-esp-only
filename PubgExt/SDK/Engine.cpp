@@ -1367,7 +1367,9 @@ void Engine::Cache()
 					case 1:
 					case 2:
 						// So preserva players que ja tinham algum estado valido.
-						if (cached->UEPosition.IsZero() && cached->LastGoodPosition.IsZero()) return false;
+						const bool posZero = (cached->UEPosition.X == 0.0f && cached->UEPosition.Y == 0.0f && cached->UEPosition.Z == 0.0f);
+						const bool lastZero = (cached->LastGoodPosition.X == 0.0f && cached->LastGoodPosition.Y == 0.0f && cached->LastGoodPosition.Z == 0.0f);
+						if (posZero && lastZero) return false;
 						newCache[addr] = cached;
 						actors.push_back(cached);
 						return true;
