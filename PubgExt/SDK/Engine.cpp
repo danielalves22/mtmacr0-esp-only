@@ -1365,7 +1365,7 @@ void Engine::Cache()
 				cached->refreshMissCount++;
 				switch (cached->PlayerType) {
 					case 1:
-					case 2:
+					case 2: {
 						// So preserva players que ja tinham algum estado valido.
 						const bool posZero = (cached->UEPosition.X == 0.0f && cached->UEPosition.Y == 0.0f && cached->UEPosition.Z == 0.0f);
 						const bool lastZero = (cached->LastGoodPosition.X == 0.0f && cached->LastGoodPosition.Y == 0.0f && cached->LastGoodPosition.Z == 0.0f);
@@ -1373,6 +1373,7 @@ void Engine::Cache()
 						newCache[addr] = cached;
 						actors.push_back(cached);
 						return true;
+					}
 					case 3:
 						newCache[addr] = cached;
 						grenadeList.push_back(cached);
