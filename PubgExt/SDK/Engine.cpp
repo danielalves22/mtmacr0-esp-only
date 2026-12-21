@@ -1355,12 +1355,42 @@ void Engine::Cache()
 			if (activeInBatch == 0) continue;
 
 			TargetProcess.BatchRead(batchEntries, chunkSize);
+			auto keepCachedIfKnown = [&](uintptr_t addr) -> bool {
+				auto itc = ActorCache.find(addr);
+				if (itc == ActorCache.end() || !itc->second) return false;
+				auto cached = itc->second;
+				switch (cached->PlayerType) {
+					case 1:
+					case 2:
+						newCache[addr] = cached;
+						actors.push_back(cached);
+						return true;
+					case 3:
+						newCache[addr] = cached;
+						grenadeList.push_back(cached);
+						return true;
+					case 4:
+						newCache[addr] = cached;
+						vehicleList.push_back(cached);
+						return true;
+					case 5:
+						newCache[addr] = cached;
+						lootList.push_back(cached);
+						return true;
+					default:
+						return false;
+				}
+			};
 			for (size_t j = 0; j < chunkSize; j++) {
 					uintptr_t actorAddr = entitylist[i + j];
 					if (actorAddr < 0x1000000) continue;
 
 					uint32_t encryptedID = batchObjectIDs[j];
-					if (encryptedID == 0) continue;
+					if (encryptedID == 0) {
+						// Leitura falhou neste refresh: preserva entidade ja conhecida para evitar "sumir" intermitente.
+						if (keepCachedIfKnown(actorAddr)) continue;
+						continue;
+					}
 
 					int id = DecryptCIndex(encryptedID);
 					std::string name = GetNamesFromList(id);
@@ -1496,6 +1526,14 @@ void Engine::Cache()
 							}
 							newCache[actorAddr] = loot;
 							lootList.push_back(loot);
+						}
+						// Nome/ID falhou neste tick mas a entidade ja era conhecida (player/loot/etc): preserva.
+						if (keepCachedIfKnown(actorAddr)) {
+							if (actorAddr == AcknowledgedPawn) {
+								this->bIsDriving = false;
+								this->LocalCharacterPawn = actorAddr;
+							}
+							continue;
 						}
 						if (actorAddr == AcknowledgedPawn) {
 							this->bIsDriving = true;
@@ -2379,7 +2417,9 @@ std::vector<DriverInterfaceV3::BatchReadEntry> batch2;
 			a->healthFailCount = 0;
 		} else if (a->Class != AcknowledgedPawn) {
 			if (a->healthFailCount < 100000) a->healthFailCount++;
-			if (a->healthFailCount > 300) {
+			// So forca stale por falha de vida quando posicao tambem esta instavel.
+			// Evita esconder player vivo com posicao boa mas decrypt de vida falhando.
+			if (a->healthFailCount > 300 && a->posFalhas > 10) {
 				a->isStale = true;
 			}
 		}
