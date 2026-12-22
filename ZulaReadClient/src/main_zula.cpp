@@ -401,7 +401,7 @@ int main() {
             }
 
             if (hasTarget && (GetAsyncKeyState(VK_LBUTTON) & 0x8000)) {
-                AimAt(bestX, bestY, 4.0f);
+                AimAt(bestX, bestY, 1.0f);
             }
         }
 
