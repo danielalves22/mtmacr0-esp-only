@@ -201,6 +201,34 @@ static void DrawLineD3D(IDirect3DDevice9* dev, float x1, float y1, float x2, flo
     dev->DrawPrimitiveUP(D3DPT_LINELIST, 1, pts, sizeof(Vtx));
 }
 
+static void DrawFilledRect(IDirect3DDevice9* dev, float x, float y, float w, float h, D3DCOLOR color) {
+    Vtx pts[4] = { {x,y,0,1,color},{x+w,y,0,1,color},{x,y+h,0,1,color},{x+w,y+h,0,1,color} };
+    dev->SetFVF(D3DFVF_VTX);
+    dev->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, pts, sizeof(Vtx));
+}
+
+#include "font5x7.h"
+static void DrawTextD3D(IDirect3DDevice9* dev, float x, float y, D3DCOLOR color, const char* text) {
+    if (!text) return;
+    float cx = x;
+    for (const char* p = text; *p; ++p) {
+        unsigned char c = (unsigned char)*p;
+        if (c < 32 || c > 127) { cx += 6; continue; }
+        const unsigned char* glyph = kFont5x7[c - 32];
+        for (int col = 0; col < 5; ++col) {
+            unsigned char bits = glyph[col];
+            for (int row = 0; row < 7; ++row) {
+                if (bits & (1 << row)) {
+                    Vtx px[4] = { {cx+col,y+row,0,1,color},{cx+col+1,y+row,0,1,color},{cx+col,y+row+1,0,1,color},{cx+col+1,y+row+1,0,1,color} };
+                    dev->SetFVF(D3DFVF_VTX);
+                    dev->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, px, sizeof(Vtx));
+                }
+            }
+        }
+        cx += 6;
+    }
+}
+
 static void DrawBox(IDirect3DDevice9* dev, float x, float y, float w, float h, D3DCOLOR color) {
     Vtx pts[5] = { {x,y,0.0f,1.0f,color}, {x+w,y,0.0f,1.0f,color}, {x+w,y+h,0.0f,1.0f,color}, {x,y+h,0.0f,1.0f,color}, {x,y,0.0f,1.0f,color} };
     dev->SetFVF(D3DFVF_VTX);
@@ -334,9 +362,10 @@ int main() {
 
                 float distM = 0.f;
                 if (hasLocal) distM = sqrtf((e.root.x-localPos.x)*(e.root.x-localPos.x)+(e.root.y-localPos.y)*(e.root.y-localPos.y)+(e.root.z-localPos.z)*(e.root.z-localPos.z)) / 100.f;
-                char info[64]; snprintf(info, sizeof(info), "%s [%.0fm]", e.name, distM);
-                // name/dist text: console log when aiming; overlay text needs font (TODO: D3DXFont/ImGui)
-                if (GetAsyncKeyState(VK_F1) & 1) printf("[ESP] %s dist=%.0fm team=%d\n", e.name, distM, (int)e.team);
+                char info[96]; snprintf(info, sizeof(info), "%s  %.0fm", e.name + (strncmp(e.name,"CHAR_",5)==0?5:0), distM);
+                float tw = (float)strlen(info) * 6.0f;
+                DrawFilledRect(dev, hx - tw/2 - 2, hy - 14, tw + 4, 10, D3DCOLOR_ARGB(140, 0, 0, 0));
+                DrawTextD3D(dev, hx - tw/2, hy - 13, D3DCOLOR_ARGB(255,255,255,255), info);
 
                 // aimbot target (closest to crosshair, head/neck) - +15f not +32f (top of box)
                 if (enemy) {
