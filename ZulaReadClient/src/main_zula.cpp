@@ -204,13 +204,15 @@ int main() {
     gDrv.SetCurrentPid(gPid);
 
     // Resolve acknex.dll base (offsets are acknex.dll-relative).
-    // 1) kernel driver (KMP_OP_GET_MODULE_BASE, PEB/Ldr walk in kernel) - preferred
-    gAcknex = gDrv.GetModuleBase(gPid, kEngineDllW);
-    // 2) fallback usermode Toolhelp32 (sem RPM no jogo)
-    if (!gAcknex) gAcknex = GetModuleBase32(gPid, kEngineDllW);
+    auto resolveAcknex = [&]() -> uintptr_t {
+        uintptr_t b = gDrv.GetModuleBase(gPid, kEngineDllW); // kernel PEB walk
+        if (!b) b = GetModuleBase32(gPid, kEngineDllW);     // fallback Toolhelp (may fail under BE)
+        return b;
+    };
+    gAcknex = resolveAcknex();
     printf("[+] acknex.dll base=0x%llx\n", (unsigned long long)gAcknex);
     if (!gAcknex) {
-        printf("[!] nao achei base do acknex.dll. Confirme que o jogo esta carregado e o driver ativo.\n");
+        printf("[!] acknex.dll ainda nao resolvido (jogo carregando?). vou continuar tentando no loop...\n");
     }
 
     // Smoke read
@@ -245,14 +247,24 @@ int main() {
     }
     printf("[+] overlay ativo. END para sair. RMB para aimbot.\n");
     MSG msg{};
+    DWORD lastResolve = 0;
     while (gRun) {
         while (PeekMessage(&msg, NULL, 0, 0, PM_REMOVE)) { TranslateMessage(&msg); DispatchMessage(&msg); if (msg.message == WM_QUIT) gRun = false; }
+
+        if (!gAcknex) {
+            DWORD now = GetTickCount();
+            if (now - lastResolve > 2000) {
+                lastResolve = now;
+                gAcknex = resolveAcknex();
+                if (gAcknex) printf("[+] acknex.dll base=0x%llx (resolved)\n", (unsigned long long)gAcknex);
+            }
+        }
 
         dev->Clear(0, NULL, D3DCLEAR_TARGET, D3DCOLOR_ARGB(0, 0, 0, 0), 1.0f, 0);
         dev->BeginScene();
 
         Mat4 mat{};
-        const bool hasMatrix = ReadViewMatrix(mat);
+        const bool hasMatrix = gAcknex && ReadViewMatrix(mat);
         if (hasMatrix) {
             auto entities = ReadEntities();
 
