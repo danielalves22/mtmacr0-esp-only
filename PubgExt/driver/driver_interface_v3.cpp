@@ -942,7 +942,8 @@ void DriverInterfaceV3::InjectMouseMove(int x, int y, bool forcarSendInput) {
         // (std::cout e nao LOG(): este arquivo nao inclui o Pch.h.)
         if (foiKernel && !logouKernel) {
             logouKernel = true;
-            std::cout << LIT("[mouse] kernel path active (") << (UsandoKevent() ? LIT("KEVENT") : LIT("IOCTL")) << ")" << std::endl;
+            const char* backend = UsandoKevent() ? LIT("KEVENT") : LIT("IOCTL");
+            std::cout << LIT("[mouse] kernel path active (") << backend << ")" << std::endl;
         } else if (!foiKernel && !forcarSendInput) {
             static bool logouFalha = false;
             if (!logouFalha) {
