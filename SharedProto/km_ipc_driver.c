@@ -1,12 +1,12 @@
 // ===========================================================================
-// km_ipc_driver.c — protótipo de transporte: OBJETOS SEM NOME + KEVENT
+// km_ipc_driver.c ï¿½ protï¿½tipo de transporte: OBJETOS SEM NOME + KEVENT
 //
-// Carregado pelo kdmapper com o SEED em param2 (mesma convenção do driver de
-// produção). Não cria device, não cria symbolic link, não registra
-// MajorFunction, não trata IRP. Não existe NADA dele no namespace de objetos
-// do Windows além da chave de registro transitória, que ele apaga.
+// Carregado pelo kdmapper com o SEED em param2 (mesma convenï¿½ï¿½o do driver de
+// produï¿½ï¿½o). Nï¿½o cria device, nï¿½o cria symbolic link, nï¿½o registra
+// MajorFunction, nï¿½o trata IRP. Nï¿½o existe NADA dele no namespace de objetos
+// do Windows alï¿½m da chave de registro transitï¿½ria, que ele apaga.
 //
-// Ver RELATORIO_ARQUITETURA.md, seção "Rendezvous", para a ordem completa.
+// Ver RELATORIO_ARQUITETURA.md, seï¿½ï¿½o "Rendezvous", para a ordem completa.
 //
 // ---------------------------------------------------------------------------
 // ESCOPO, DITO SEM ENFEITE
@@ -17,14 +17,14 @@
 //      (PsGetProcessSectionBaseAddress).
 //
 //      NOTA: este bloco dizia "NAO FAZ: ler ou escrever memoria". Ficou
-//      desatualizado quando READ/GET_BASE entraram — e comentario que mente
+//      desatualizado quando READ/GET_BASE entraram ï¿½ e comentario que mente
 //      e' pior que comentario ausente: quem le conclui que o transporte e'
 //      inerte e nao investiga a falha no lugar certo.
 //
 // ---------------------------------------------------------------------------
-// PRÉ-REQUISITOS DE CARGA (operação, não código)
+// PRï¿½-REQUISITOS DE CARGA (operaï¿½ï¿½o, nï¿½o cï¿½digo)
 //
-//   * VM de teste; NUNCA a máquina principal;
+//   * VM de teste; NUNCA a mï¿½quina principal;
 //   * test signing ligado (bcdedit /set testsigning on) ou o kdmapper existente;
 //   * o processo de teste precisa estar ELEVADO: o boot duplica handles de
 //     outro processo, e isso exige PROCESS_DUP_HANDLE.
@@ -41,7 +41,7 @@
 // O bloco do Mouclass traz imports novos (MmIsAddressValid, IoDriverObjectType,
 // PsLoadedModuleList) e ~600 linhas de resolucao de ponteiro. Depois de um
 // bugcheck 0x1E com salto para endereco NAO-CANONICO, a primeira pergunta e:
-// "o transporte carrega?" — e essa pergunta tem que ser respondida SEM o mouse
+// "o transporte carrega?" ï¿½ e essa pergunta tem que ser respondida SEM o mouse
 // no caminho, senao a resposta vem contaminada.
 //
 // 0 = driver sem mouse (KMP_OP_MOUSE responde NOT_IMPLEMENTED; o cliente cai
@@ -101,23 +101,43 @@ static __inline BOOLEAN KmPtrOk(const void* p)
 #define NtCurrentProcess() ((HANDLE)-1)
 #endif
 
-// Tipos de objeto usados no ObReferenceObjectByHandle. O ntifs não declara
-// todos; são símbolos exportados pelo ntoskrnl.
+// Tipos de objeto usados no ObReferenceObjectByHandle. O ntifs nï¿½o declara
+// todos; sï¿½o sï¿½mbolos exportados pelo ntoskrnl.
 extern POBJECT_TYPE* ExEventObjectType;
 extern POBJECT_TYPE* MmSectionObjectType;
 
-// O ntifs do WDK 28000 nao declara as duas. Declaracao identica a do driver de
-// producao (km_safe_source.c), que ja' usa as mesmas duas.
-NTKERNELAPI NTSTATUS NTAPI MmCopyVirtualMemory(
+// Resolvidos dinamicamente (sem import estatico na IAT do driver).
+typedef NTSTATUS (NTAPI *KMPFN_MmCopyVirtualMemory)(
     PEPROCESS SourceProcess, PVOID SourceAddress,
     PEPROCESS TargetProcess, PVOID TargetAddress,
     SIZE_T BufferSize, KPROCESSOR_MODE PreviousMode,
     PSIZE_T ReturnSize);
+typedef PVOID (NTAPI *KMPFN_PsGetProcessSectionBaseAddress)(PEPROCESS Process);
+typedef PVOID (NTAPI *KMPFN_PsGetProcessPeb)(PEPROCESS Process);
 
-NTKERNELAPI PVOID NTAPI PsGetProcessSectionBaseAddress(PEPROCESS Process);
+static KMPFN_MmCopyVirtualMemory            g_pMmCopyVirtualMemory = NULL;
+static KMPFN_PsGetProcessSectionBaseAddress  g_pPsGetProcessSectionBaseAddress = NULL;
+static KMPFN_PsGetProcessPeb                 g_pPsGetProcessPeb = NULL;
 
-// PEB do processo (fallback de KMP_OP_GET_BASE). Exportada pelo ntoskrnl.
-NTKERNELAPI PVOID NTAPI PsGetProcessPeb(PEPROCESS Process);
+static NTSTATUS KmpResolverAPIsMemoria(void)
+{
+    UNICODE_STRING nome;
+    if (g_pMmCopyVirtualMemory == NULL) {
+        RtlInitUnicodeString(&nome, L"MmCopyVirtualMemory");
+        g_pMmCopyVirtualMemory = (KMPFN_MmCopyVirtualMemory)MmGetSystemRoutineAddress(&nome);
+    }
+    if (g_pPsGetProcessSectionBaseAddress == NULL) {
+        RtlInitUnicodeString(&nome, L"PsGetProcessSectionBaseAddress");
+        g_pPsGetProcessSectionBaseAddress = (KMPFN_PsGetProcessSectionBaseAddress)MmGetSystemRoutineAddress(&nome);
+    }
+    if (g_pPsGetProcessPeb == NULL) {
+        RtlInitUnicodeString(&nome, L"PsGetProcessPeb");
+        g_pPsGetProcessPeb = (KMPFN_PsGetProcessPeb)MmGetSystemRoutineAddress(&nome);
+    }
+    if (!g_pMmCopyVirtualMemory || !g_pPsGetProcessSectionBaseAddress || !g_pPsGetProcessPeb)
+        return STATUS_NOT_FOUND;
+    return STATUS_SUCCESS;
+}
 
 // Enumeracao de threads e start address. O ntifs do WDK 28000 nao declara
 // as duas; sao exportadas pelo ntoskrnl.
@@ -125,13 +145,13 @@ NTKERNELAPI PETHREAD NTAPI PsGetNextProcessThread(PEPROCESS Process, PETHREAD Th
 NTKERNELAPI NTSTATUS NTAPI PsGetThreadStartAddress(PETHREAD Thread, PVOID* StartAddress);
 
 // ---------------------------------------------------------------------------
-// ESTADO — espelha o RegCommState do driver de referência.
+// ESTADO ï¿½ espelha o RegCommState do driver de referï¿½ncia.
 //
-// Os campos são os mesmos de propósito: quando este protótipo for comparado
-// com o do amigo, a diferença tem de ser de LÓGICA, não de nomenclatura.
+// Os campos sï¿½o os mesmos de propï¿½sito: quando este protï¿½tipo for comparado
+// com o do amigo, a diferenï¿½a tem de ser de Lï¿½GICA, nï¿½o de nomenclatura.
 // ---------------------------------------------------------------------------
 typedef struct _KMP_STATE {
-    HANDLE   KeyHandle;        // chave do rendezvous (temporária)
+    HANDLE   KeyHandle;        // chave do rendezvous (temporï¿½ria)
     PKEVENT  ReqEvent;         // evento de pedido  (SEM NOME, referenciado)
     PKEVENT  RspEvent;         // evento de resposta (SEM NOME, referenciado)
     HANDLE   ReqEventHandle;   // handle no kernel (OBJ_KERNEL_HANDLE)
@@ -139,10 +159,10 @@ typedef struct _KMP_STATE {
     HANDLE   ThreadHandle;     // thread do servidor
     KEVENT   ThreadDone;       // sinalizado ANTES de PsTerminateSystemThread
     ULONG    LifecycleState;   // KMP_LC_*
-    ULONG    SequenceNumber;   // último Seq processado
+    ULONG    SequenceNumber;   // ï¿½ltimo Seq processado
 
-    HANDLE   ClientProcess;    // dono dos handles, só durante o boot
-    PVOID    SectionObject;    // objeto seção, referenciado
+    HANDLE   ClientProcess;    // dono dos handles, sï¿½ durante o boot
+    PVOID    SectionObject;    // objeto seï¿½ï¿½o, referenciado
     PVOID    ViewBase;         // view mapeada no kernel
     SIZE_T   ViewSize;
     PKMP_SHARED Shared;
@@ -154,7 +174,7 @@ typedef struct _KMP_STATE {
 static KMP_STATE g_St;
 
 // ---------------------------------------------------------------------------
-// WATCHDOG E TETO DE TAXA (v5) — ver KMP_WDOG_MS / KMP_MAX_OPS_PER_SEC no proto.
+// WATCHDOG E TETO DE TAXA (v5) ï¿½ ver KMP_WDOG_MS / KMP_MAX_OPS_PER_SEC no proto.
 //
 // `g_LoteQpc` e' o KeQueryInterruptTime (100 ns) do ultimo lote processado.
 // Zero = nenhuma atividade ainda, e e' isso que impede o watchdog de atirar
@@ -175,12 +195,12 @@ static void KmpShutdown(void);
 static ULONG g_Step = 0;
 
 // Base e tamanho da imagem mapeada, guardados no boot para o diagnostico
-// de exposicao (KMP_OP_EXPOSE) não depender de re-leitura do cabecalho.
+// de exposicao (KMP_OP_EXPOSE) nï¿½o depender de re-leitura do cabecalho.
 static ULONG64 g_ImageBaseKm = 0;
 static ULONG64 g_ImageSizeKm = 0;
 
 // ---------------------------------------------------------------------------
-// SLOT DE BOOT — o cliente grava os handles AQUI, nos bytes do driver,
+// SLOT DE BOOT ï¿½ o cliente grava os handles AQUI, nos bytes do driver,
 // antes de mapear. Inicializado com o magic para ser localizavel no arquivo.
 // `volatile` porque o compilador nao ve ninguem escrever nele em runtime.
 // ---------------------------------------------------------------------------
@@ -202,7 +222,7 @@ static WCHAR          g_KeyPath[192];
 static UNICODE_STRING g_KeyName;
 
 // ===========================================================================
-// DERIVAÇÃO DE NOMES — nenhum literal de nome de sessão no binário
+// DERIVAï¿½ï¿½O DE NOMES ï¿½ nenhum literal de nome de sessï¿½o no binï¿½rio
 // ===========================================================================
 #define KMP_MIX 0x9E3779B97F4A7C15ULL
 
@@ -222,20 +242,20 @@ static void KmpHex(WCHAR* out, ULONG64 v, int digits)
     for (i = digits - 1; i >= 0; --i) { out[i] = h[v & 0xF]; v >>= 4; }
 }
 
-// A RAIZ é o único literal de caminho, e é um caminho de SISTEMA
-// (`...\Classes\CLSID\`), não um marcador: ali já existem milhares de GUIDs, e
-// o nosso é derivado do seed — indistinguível para quem não tem o seed.
+// A RAIZ ï¿½ o ï¿½nico literal de caminho, e ï¿½ um caminho de SISTEMA
+// (`...\Classes\CLSID\`), nï¿½o um marcador: ali jï¿½ existem milhares de GUIDs, e
+// o nosso ï¿½ derivado do seed ï¿½ indistinguï¿½vel para quem nï¿½o tem o seed.
 
 
 
 
 // ---------------------------------------------------------------------------
-// DUPLICAÇÃO DE HANDLE
+// DUPLICAï¿½ï¿½O DE HANDLE
 //
 // O handle foi criado no processo do cliente. O DriverEntry roda em contexto de
-// SISTEMA (é assim que o kdmapper chama), então o valor numérico não vale aqui:
-// só vale DENTRO do processo que o criou. Duplicar traz o objeto para o nosso
-// lado — e é por isso que a chave carrega o Pid.
+// SISTEMA (ï¿½ assim que o kdmapper chama), entï¿½o o valor numï¿½rico nï¿½o vale aqui:
+// sï¿½ vale DENTRO do processo que o criou. Duplicar traz o objeto para o nosso
+// lado ï¿½ e ï¿½ por isso que a chave carrega o Pid.
 // ---------------------------------------------------------------------------
 static NTSTATUS KmpDupFromClient(HANDLE client, HANDLE src, ACCESS_MASK mask, PHANDLE out)
 {
@@ -244,11 +264,11 @@ static NTSTATUS KmpDupFromClient(HANDLE client, HANDLE src, ACCESS_MASK mask, PH
 }
 
 // ===========================================================================
-// FILTRO DE FAIXA — a linha de frente
+// FILTRO DE FAIXA ï¿½ a linha de frente
 //
 // Nenhum acesso a Data acontece sem `off + size <= limite`, com a soma em
-// ULONGLONG para não estourar. Foi um overflow de pool com tamanho controlado
-// pelo chamador que derrubou a máquina seis vezes no projeto principal.
+// ULONGLONG para nï¿½o estourar. Foi um overflow de pool com tamanho controlado
+// pelo chamador que derrubou a mï¿½quina seis vezes no projeto principal.
 // ===========================================================================
 static BOOLEAN KmpRangeOk(ULONG64 off, ULONG64 size, ULONG64 limit)
 {
@@ -267,7 +287,7 @@ static ULONG64 KmpAlign8(ULONG64 v) { return (v + 7ULL) & ~7ULL; }
 // `MmGetSystemRoutineAddress` na primeira chamada do diagnostico.
 //
 // Efeito colateral bom: o `.sys` nao carrega import apontando para
-// enumeracao de threads — que e' justamente o tipo de import que chama
+// enumeracao de threads ï¿½ que e' justamente o tipo de import que chama
 // atencao numa analise estatica.
 // ---------------------------------------------------------------------------
 typedef PETHREAD (NTAPI *KMPFN_GETNEXT)(PEPROCESS, PETHREAD);
@@ -289,7 +309,7 @@ static void KmpResolverAPIsDeThread(void)
     }
 }
 
-// KMP_OP_EXPOSE — DIAGNOSTICO DE EXPOSICAO
+// KMP_OP_EXPOSE ï¿½ DIAGNOSTICO DE EXPOSICAO
 //
 // A pergunta: "o que um anti-cheat de kernel veria ao olhar para nos?".
 // O que conta nao e' o que nos sabemos do driver, e' o que sobra no sistema
@@ -299,13 +319,13 @@ static void KmpResolverAPIsDeThread(void)
 //
 //   1. IMAGEM FORA DE MODULO
 //      `PsLoadedModuleList` e' a lista oficial de imagens de kernel. Uma imagem
-//      mapeada a mao NAO esta' nela — fato observavel por qualquer driver, e o
+//      mapeada a mao NAO esta' nela ï¿½ fato observavel por qualquer driver, e o
 //      primeiro item que um AC verifica.
 //
 //   2. THREAD DE SISTEMA COM START ADDRESS FORA DE MODULO
 //      `PsCreateSystemThread` grava o entry point em ETHREAD->StartAddress. Uma
 //      thread de sistema cujo start nao pertence a nenhum modulo carregado e'
-//      assinatura de injecao manual — o vetor mais usado contra drivers assim.
+//      assinatura de injecao manual ï¿½ o vetor mais usado contra drivers assim.
 //
 //   3. QUANTAS THREADS JA' ESTAO NESSA CONDICAO
 //      Sem esse numero, "fora de modulo" parece unico. Com ele, da' para
@@ -381,7 +401,7 @@ static void KmpDiagnosticoExposicao(PKMP_SHARED sh, ULONG64 imageBase, ULONG64 i
 
     // O driver tem os headers destruidos pelo mapper (destroyHeader), entao
     // ele NAO consegue ler o proprio SizeOfImage. Quem sabe o tamanho e' o
-    // cliente, que tem os bytes originais — por isso ele vem no `op->Size`.
+    // cliente, que tem os bytes originais ï¿½ por isso ele vem no `op->Size`.
     if (imageSize == 0) imageSize = tamInformadoPeloCliente;
 
     saida[0] = imageBase;
@@ -392,7 +412,7 @@ static void KmpDiagnosticoExposicao(PKMP_SHARED sh, ULONG64 imageBase, ULONG64 i
     // O START ADDRESS, LIDO DO PROPRIO ETHREAD (sem API de enumeracao).
     //
     // `PsGetThreadStartAddress` e `PsGetNextProcessThread` NAO resolveram por
-    // `MmGetSystemRoutineAddress` nesta build — o diagnostico anterior imprimiu
+    // `MmGetSystemRoutineAddress` nesta build ï¿½ o diagnostico anterior imprimiu
     // "threads 0" e "indisponivel", que e' pior que nao medir: parece medido.
     // Agora a leitura e' do nosso proprio ETHREAD, pelo mesmo criterio da
     // funcao que esconde.
@@ -427,7 +447,7 @@ static ULONG64 KmpProcessBatch(PKMP_SHARED sh)
     ULONG     falhas = 0;
 
     /* ---------------------------------------------------------------------
-     * PROCESSO DO LOTE — UMA UNICA RESOLUCAO PARA O LOTE INTEIRO.
+     * PROCESSO DO LOTE ï¿½ UMA UNICA RESOLUCAO PARA O LOTE INTEIRO.
      *
      * Antes cada KMP_OP_READ fazia o proprio PsLookupProcessByProcessId +
      * ObDereferenceObject. Um lote de 64 ops pagava 64 buscas na tabela de
@@ -443,6 +463,7 @@ static ULONG64 KmpProcessBatch(PKMP_SHARED sh)
 
     cursor = KmpAlign8(req->PayloadUsed);
 
+    RtlZeroMemory(rsp, sizeof(*rsp));
     rsp->Magic    = KMP_MAGIC;
     rsp->Version  = KMP_VERSION;
     rsp->Count    = 0;
@@ -462,13 +483,13 @@ static ULONG64 KmpProcessBatch(PKMP_SHARED sh)
     }
 
     // ---------------------------------------------------------------------
-    // ASSINATURA DO LOTE (v5) — confere ANTES de executar qualquer op.
+    // ASSINATURA DO LOTE (v5) ï¿½ confere ANTES de executar qualquer op.
     //
     // O driver recompute o que o user-mode prometeu (KmpReqSig, mesma funcao
     // do header). Nao confere: o lote morre aqui, NENHUMA op roda, e o
     // contador Hdr.BadSigBatches sobe para o cliente ver. O AckSeq continua
     // sendo publicado pelo chamador, entao o cliente nao fica pendurado no
-    // evento — ele recebe um GlobalStatus explicando por que nada aconteceu.
+    // evento ï¿½ ele recebe um GlobalStatus explicando por que nada aconteceu.
     //
     // Custo medido na pratica: ~10 FNV por op a 144 Hz e' inexistente perto
     // do MmCopyVirtualMemory que segue. Nao e' otimizacao, e' prova.
@@ -481,7 +502,7 @@ static ULONG64 KmpProcessBatch(PKMP_SHARED sh)
 
     for (i = 0; i < req->Count; ++i) {
         PKMP_OP op = &req->Ops[i];
-        KMP_OP  o  = req->Ops[i];       // cópia: a saída não corrompe a entrada
+        KMP_OP  o  = req->Ops[i];       // cï¿½pia: a saï¿½da nï¿½o corrompe a entrada
 
         o.Status  = KMP_OK;
         o.DataOff = 0;
@@ -489,7 +510,7 @@ static ULONG64 KmpProcessBatch(PKMP_SHARED sh)
         o.Out1    = 0;
 
         switch (op->Kind) {
-        // LEITURA DE MEMORIA — o que o cheat realmente usa.
+        // LEITURA DE MEMORIA ï¿½ o que o cheat realmente usa.
         //
         // O alvo e' o processo de `op->Pid`, e a escrita e' no NOSSO buffer, que
         // e' a view da secao. MmCopyVirtualMemory resolve o endereco no contexto
@@ -499,12 +520,13 @@ static ULONG64 KmpProcessBatch(PKMP_SHARED sh)
             SIZE_T    copiado = 0;
             NTSTATUS  st2 = STATUS_INVALID_PARAMETER;
 
-            if (op->Size == 0 || !KmpRangeOk(cursor, op->Size, sh->Hdr.DataBytes)) {
+            // Cap por leitura: reduz padrao de copia grande/anomala. Ajustar se legitimo.
+            if (op->Size == 0 || op->Size > 0x10000 || !KmpRangeOk(cursor, op->Size, sh->Hdr.DataBytes)) {
                 o.Status = KMP_ERR_BAD_PARAMETER; ++falhas; break;
             }
 
             // -----------------------------------------------------------------
-            // O ENDERECO DE ORIGEM E' VALIDADO ANTES DE QUALQUER COISA — E ISSO
+            // O ENDERECO DE ORIGEM E' VALIDADO ANTES DE QUALQUER COISA ï¿½ E ISSO
             // CUSTOU UM BUGCHECK 0x50 NO MEIO DE UMA PARTIDA (22/10/2026).
             //
             // O dump mostrou a cadeia exata:
@@ -516,7 +538,7 @@ static ULONG64 KmpProcessBatch(PKMP_SHARED sh)
             //
             // P1 em ASCII = "qlsetrue": o cliente passou como ENDERECO um pedaco
             // de TEXTO que ele leu de um campo do jogo. Sem `__try`, o probe de
-            // um endereco nao-canonico NAO vira excecao tratavel — vira bugcheck.
+            // um endereco nao-canonico NAO vira excecao tratavel ï¿½ vira bugcheck.
             //
             // Duas defesas, nesta ordem:
             //   1. numero: so' aceita VA canonical de MODO USUARIO (a leitura e'
@@ -545,8 +567,13 @@ static ULONG64 KmpProcessBatch(PKMP_SHARED sh)
                 }
             }
 
+            // Nao permitir alvo de sistema/idle.
+            if (op->Pid <= 4) {
+                o.Status = KMP_ERR_BAD_PARAMETER; ++falhas; break;
+            }
+
             /* Processo do lote: reusa a referencia ja' resolvida se o pid e'
-             * o mesmo do op anterior (e' sempre — a sessao le' so' o jogo).
+             * o mesmo do op anterior (e' sempre ï¿½ a sessao le' so' o jogo).
              * Pid diferente solta a antiga e re-resolve (caminho raro). */
             if (!batchProc || batchPid != (ULONG)op->Pid) {
                 if (batchProc) ObDereferenceObject(batchProc);
@@ -560,9 +587,9 @@ static ULONG64 KmpProcessBatch(PKMP_SHARED sh)
             src = batchProc;
 
             __try {
-                st2 = MmCopyVirtualMemory(src, (PVOID)(ULONG_PTR)op->Address,
-                                          PsGetCurrentProcess(), data + cursor,
-                                          (SIZE_T)op->Size, KernelMode, &copiado);
+                st2 = g_pMmCopyVirtualMemory(src, (PVOID)(ULONG_PTR)op->Address,
+                                             PsGetCurrentProcess(), data + cursor,
+                                             (SIZE_T)op->Size, KernelMode, &copiado);
             }
             __except (EXCEPTION_EXECUTE_HANDLER) {
                 st2 = STATUS_INVALID_PARAMETER;
@@ -583,18 +610,23 @@ static ULONG64 KmpProcessBatch(PKMP_SHARED sh)
             PEPROCESS src = NULL;
             ULONG_PTR base = 0;
             ULONG     via = 0;
+            if (op->Pid <= 4) {
+                o.Status = KMP_ERR_BAD_PARAMETER; ++falhas;
+                o.Out1 = 0xFF;
+                break;
+            }
             if (!NT_SUCCESS(PsLookupProcessByProcessId(
                     (HANDLE)(ULONG_PTR)op->Pid, &src))) {
                 o.Status = KMP_ERR_BAD_PARAMETER; ++falhas;
                 o.Out1 = 0xFF;   // processo nao existe mais
                 break;
             }
-            /* Caminho 0: a secao — o metodo classico. Em processos presos em
+            /* Caminho 0: a secao ï¿½ o metodo classico. Em processos presos em
              * estado "estranho" (tela de manutencao do PUBG, zumbis de
              * atualizacao interrompida) ele devolve ZERO mesmo com a imagem
              * carregada. 28/10/2026: o TslGame em manutencao deu exatamente
              * isso, nos DOIS pids da maquina. */
-            base = (ULONG_PTR)PsGetProcessSectionBaseAddress(src);
+            base = (ULONG_PTR)g_pPsGetProcessSectionBaseAddress(src);
             if (!base) {
                 /* Caminho 1: PEB->ImageBaseAddress (offset 0x10 no PEB x64).
                  * E' o MESMO endereco que uma ferramenta user mode leria de
@@ -602,7 +634,7 @@ static ULONG64 KmpProcessBatch(PKMP_SHARED sh)
                  * vivo: a referencia direta e' legitima, mas fica dentro de
                  * __try para um fault nunca escapar da work item. */
                 __try {
-                    void* peb = PsGetProcessPeb(src);
+                    void* peb = g_pPsGetProcessPeb(src);
                     if (peb) {
                         ULONG_PTR pebBase = *(ULONG_PTR*)((UCHAR*)peb + 0x10);
                         if (pebBase) { base = pebBase; via = 1; }
@@ -630,7 +662,7 @@ static ULONG64 KmpProcessBatch(PKMP_SHARED sh)
 
     /* Fim do lote: a referencia de EPROCESS ficou presa em `batchProc`
      * durante todos os reads. Soltar AQUI (e nao por op) e' o que fecha o
-     * par com o PsLookup — o caminho antecipado do `done:` chega aqui com
+     * par com o PsLookup ï¿½ o caminho antecipado do `done:` chega aqui com
      * batchProc == NULL, que a guarda descarta. */
     if (batchProc) ObDereferenceObject(batchProc);
 
@@ -642,16 +674,16 @@ done:
 // ===========================================================================
 // THREAD DO SERVIDOR
 //
-// Evento de SINCRONIZAÇÃO (`FALSE` no KeInitializeEvent): cada SetEvent acorda
-// exatamente uma espera e não acumula sinal — o que impediria processar o mesmo
+// Evento de SINCRONIZAï¿½ï¿½O (`FALSE` no KeInitializeEvent): cada SetEvent acorda
+// exatamente uma espera e nï¿½o acumula sinal ï¿½ o que impediria processar o mesmo
 // lote duas vezes.
 // ===========================================================================
 // ---------------------------------------------------------------------------
-// KmpEsconderStartAddress — TIRA O START DA THREAD DA NOSSA IMAGEM.
+// KmpEsconderStartAddress ï¿½ TIRA O START DA THREAD DA NOSSA IMAGEM.
 //
 // O `PsCreateSystemThread` grava o entry point em ETHREAD->StartAddress. Como a
 // nossa imagem NAO esta em PsLoadedModuleList, uma thread de sistema cujo start
-// aponta para ela e' o sinal classico de mapeamento manual — e o primeiro que
+// aponta para ela e' o sinal classico de mapeamento manual ï¿½ e o primeiro que
 // uma varredura de AC de kernel procura.
 //
 // COMO ESCONDE: procura o ponteiro da funcao DENTRO do proprio ETHREAD (o
@@ -661,7 +693,7 @@ done:
 //
 // POR QUE EXIGIR UNICIDADE: se o ponteiro aparecer 2+ vezes (contexto salvo,
 // campo duplicado), reescrever todos poderia corromper o estado da thread. Com
-// ambiguidade, NAO MEXE e o diagnostico reporta que nao mexeu — falha visivel,
+// ambiguidade, NAO MEXE e o diagnostico reporta que nao mexeu ï¿½ falha visivel,
 // nunca correcao no escuro.
 // ---------------------------------------------------------------------------
 static BOOLEAN KmpEsconderStartAddress(PVOID nossoStart)
@@ -703,12 +735,12 @@ static VOID KmpServerThread(PVOID contexto)
 
     cemMs.QuadPart = -10000LL * 100;   // 100 ms, relativo
     // ANTES de qualquer trabalho: tira o StartAddress da nossa imagem.
-    // Se falhar (ambiguidade), o diagnostico reporta — nao ha' correcao cega.
+    // Se falhar (ambiguidade), o diagnostico reporta ï¿½ nao ha' correcao cega.
     // ------------------------------------------------------------------
     // DESLIGADO POR PADRAO (KMP_HIDE_THREAD_START = 0).
     //
     // Primeira versao ligava sempre, e o teste de 20/10 21:37 deu
-    // ATTEMPTED_WRITE_TO_READONLY_MEMORY (0xBE) — bugcheck que SO'
+    // ATTEMPTED_WRITE_TO_READONLY_MEMORY (0xBE) ï¿½ bugcheck que SO'
     // acontece em ESCRITA. Esta funcao e' a unica escrita nova no
     // driver; ate' estar provada, ela nao roda sem pedido explicito.
     //
@@ -744,14 +776,14 @@ static VOID KmpServerThread(PVOID contexto)
 
         KeMemoryBarrier();
 
-        // Evento espúrio, ou lote já processado: o Seq não avançou.
+        // Evento espï¿½rio, ou lote jï¿½ processado: o Seq nï¿½o avanï¿½ou.
         // -----------------------------------------------------------------
         // PEDIDO DE PARADA (KMP_MAGIC_STOP, ver o protocolo).
         //
         // Vem ANTES da checagem de Seq porque a parada nao e' um lote: o
         // cliente escreve o Magic de parada e sinaliza, sem sequencia. Sem
         // esta saida, num driver mapeado a mao (onde NAO existe unload) o
-        // servidor ficaria esperando para sempre — uma thread de kernel por
+        // servidor ficaria esperando para sempre ï¿½ uma thread de kernel por
         // sessao, com os eventos e a secao ainda referenciados.
         // -----------------------------------------------------------------
         if (sh->Req.Magic == KMP_MAGIC_STOP) break;
@@ -765,7 +797,7 @@ static VOID KmpServerThread(PVOID contexto)
             // `__rdtsc` e nao KeQueryPerformanceCounter/KeQueryInterruptTime:
             // os dois primeiros nao resolvem o import com
             // /NODEFAULTLIB + ntoskrnl.lib neste WDK, e o campo se chama
-            // CyclesLast — ciclos de CPU e' literalmente o que se quer medir.
+            // CyclesLast ï¿½ ciclos de CPU e' literalmente o que se quer medir.
             // Intrinseco: nao gera import.
             const ULONG64 t0 = __rdtsc();
             KmpProcessBatch(sh);
@@ -775,8 +807,8 @@ static VOID KmpServerThread(PVOID contexto)
 
         sh->Resp.OpsProcessed += sh->Resp.Count;
 
-        // PUBLICAÇÃO: barreira ANTES do AckSeq, e o Ack é o ÚLTIMO campo
-        // escrito. O user-mode só pode confiar no Resp depois de ver o Ack
+        // PUBLICAï¿½ï¿½O: barreira ANTES do AckSeq, e o Ack ï¿½ o ï¿½LTIMO campo
+        // escrito. O user-mode sï¿½ pode confiar no Resp depois de ver o Ack
         // igual ao Seq que ele mandou.
         KeMemoryBarrier();
         sh->Resp.AckSeq = sh->Req.Seq;
@@ -798,19 +830,19 @@ static VOID KmpServerThread(PVOID contexto)
     InterlockedExchange((volatile LONG*)&st->LifecycleState, KMP_LC_DONE);
 
     // Sinaliza ANTES de terminar: o shutdown espera aqui, e depois deste ponto
-    // nenhum handle daqui é tocado.
+    // nenhum handle daqui ï¿½ tocado.
     KeSetEvent(&st->ThreadDone, IO_NO_INCREMENT, FALSE);
 
     PsTerminateSystemThread(STATUS_SUCCESS);
 }
 // ===========================================================================
-// SERVIDOR EM WORK ITEM — a troca que apaga o StartAddress
+// SERVIDOR EM WORK ITEM ï¿½ a troca que apaga o StartAddress
 //
 // ==================== POR QUE ISTO EXISTE ====================
 //
 // O `PsCreateSystemThread` grava o entry point em ETHREAD->StartAddress. Como a
 // nossa imagem NAO esta' em PsLoadedModuleList, a thread fica sendo uma thread
-// de sistema cujo start aponta para memoria sem dono — e isso e' enumeravel:
+// de sistema cujo start aponta para memoria sem dono ï¿½ e isso e' enumeravel:
 //
 //     PsGetNextProcessThread(SystemProcess, NULL) -> ETHREAD -> StartAddress
 //
@@ -819,7 +851,7 @@ static VOID KmpServerThread(PVOID contexto)
 // driver object) respondia "nao existe".
 //
 // `ExQueueWorkItem` roda a rotina numa thread de worker do SISTEMA. O
-// `StartAddress` dessa thread e' do ntoskrnl — legitimo por construcao, e igual
+// `StartAddress` dessa thread e' do ntoskrnl ï¿½ legitimo por construcao, e igual
 // ao de qualquer driver que use work item. Nao ha' nada para esconder: a thread
 // nao e' nossa.
 //
@@ -830,14 +862,16 @@ static VOID KmpServerThread(PVOID contexto)
 //      ciclo. E' aceitavel (DelayedWorkQueue, prioridade baixa), mas nao e'
 //      elegante.
 //   3. depois de `Ativo = 0` a rotina ainda executa o proprio epilogo. O cliente
-//      espera 100 ms antes de liberar as paginas — sem isso, liberar enquanto o
+//      espera 100 ms antes de liberar as paginas ï¿½ sem isso, liberar enquanto o
 //      worker retorna e' o bugcheck de sempre.
 //
 // Duas WORK_ITEM estaticas, alternadas: re-enfileirar a MESMA estrutura que
 // acabou de rodar funciona, mas e' pratica desaconselhada. Com duas, o item que
 // esta' na fila nunca e' o que esta' executando.
 // ===========================================================================
-#define KMP_WORKITEM_ESPERA_MS 100
+// Compromisso: timeout maior reduz wake/requeue churn do work item quando idle.
+// O evento ReqEvt ainda acorda imediatamente quando ha request real.
+#define KMP_WORKITEM_ESPERA_MS 300
 
 static WORK_QUEUE_ITEM g_Wi[2];
 static volatile LONG g_WiProximo = 0;
@@ -845,7 +879,7 @@ static volatile LONG g_WiProximo = 0;
 static VOID KmpServidorWorkItem(PVOID contexto);
 
 // ---------------------------------------------------------------------------
-// LIMPEZA AUTONOMA (v5) — o watchdog manda parar o servidor; ESTE item e' quem
+// LIMPEZA AUTONOMA (v5) ï¿½ o watchdog manda parar o servidor; ESTE item e' quem
 // executa o KmpShutdown num worker DIFERENTE, porque o shutdown espera no
 // `ThreadDone` que so' o proprio servidor sinaliza: chamado por ele mesmo, seria
 // um deadlock garantido em 2 s de teto virando 2 s de nada.
@@ -876,7 +910,7 @@ static void KmpLimpezaAgendar(PKMP_STATE st)
     ExQueueWorkItem(&g_WiLimpeza, DelayedWorkQueue);
 }
 
-// WATCHDOG (v5) — roda no caminho de TIMEOUT do loop do servidor.
+// WATCHDOG (v5) ï¿½ roda no caminho de TIMEOUT do loop do servidor.
 // Condicao: houve atividade pelo menos uma vez (`g_LoteQpc != 0`) e o ultimo
 // lote tem mais de KMP_WDOG_MS. Quem decide a parada e' so' o PRIMEIRO caller
 // (CAS no Stop); os demais voltam sem duplicar o item de limpeza.
@@ -895,7 +929,7 @@ static void KmpWatchdog(PKMP_STATE st)
     KmpLimpezaAgendar(st);
 }
 
-// TETO DE TAXA (v5) — telemetry pura, nunca descarta. Bucket de 1 s.
+// TETO DE TAXA (v5) ï¿½ telemetry pura, nunca descarta. Bucket de 1 s.
 static void KmpRateContar(PKMP_SHARED sh, ULONG ops)
 {
     LONGLONG agora = KeQueryInterruptTime();
@@ -922,6 +956,7 @@ static VOID KmpServidorWorkItem(PVOID contexto)
     PKMP_SHARED sh;
     LARGE_INTEGER cemMs;
     NTSTATUS    stWait;
+    ULONG       esperaMs;
 
     if (st == NULL) return;
     sh = st->Shared;
@@ -932,13 +967,16 @@ static VOID KmpServidorWorkItem(PVOID contexto)
     //
     // O callback do kbdclass so' toca a imagem (DISPATCH-safe); EScrever na
     // view e' papel deste work item (PASSIVE_LEVEL). Custo: uma copia de u32
-    // por ciclo de 100 ms — e e' isso que limita a latencia da tecla a uma
+    // por ciclo de 100 ms ï¿½ e e' isso que limita a latencia da tecla a uma
     // rotacao do work item, no pior caso.
     // ------------------------------------------------------------------
     sh->Hdr.KeyMask = KrPublish();
 #endif
 
-    cemMs.QuadPart = -10000LL * KMP_WORKITEM_ESPERA_MS;
+    // Sem atividade ainda: espera mais para reduzir churn do work item.
+    // Depois do primeiro lote, usa timeout normal; ReqEvt sempre acorda imediato.
+    esperaMs = (g_LoteQpc == 0) ? 1000u : (ULONG)KMP_WORKITEM_ESPERA_MS;
+    cemMs.QuadPart = -10000LL * (LONGLONG)esperaMs;
 
     if (st->Stop) goto parar;
 
@@ -1002,7 +1040,7 @@ parar:
 
 
 // ===========================================================================
-// SHUTDOWN — a ordem é a mesma que já custou tela azul
+// SHUTDOWN ï¿½ a ordem ï¿½ a mesma que jï¿½ custou tela azul
 // ===========================================================================
 static void KmpShutdown(void)
 {
@@ -1012,12 +1050,12 @@ static void KmpShutdown(void)
         if (g_St.ReqEvent) KeSetEvent(g_St.ReqEvent, IO_NO_INCREMENT, FALSE);
 
         // -------------------------------------------------------------------
-        // ESPERA COM TETO — `NULL` aqui era deadlock esperando acontecer.
+        // ESPERA COM TETO ï¿½ `NULL` aqui era deadlock esperando acontecer.
         //
         // Com `NULL` (infinito), se o servidor NUNCA tivesse sido agendado
         // (falha antes do `KmpAgendarServidor`, no caminho `fail:` do KmpInit),
         // este `KeWaitForSingleObject` esperaria para sempre por um evento que
-        // ninguem setaria — travando o driver DENTRO do DriverEntry.
+        // ninguem setaria ï¿½ travando o driver DENTRO do DriverEntry.
         //
         // 2 s e' o mesmo teto que o cliente usa. Se estourar, seguimos: a
         // alternativa (esperar eterno) e' pior que nao esperar.
@@ -1028,7 +1066,7 @@ static void KmpShutdown(void)
             KeWaitForSingleObject(&g_St.ThreadDone, Executive, KernelMode, FALSE, &teto);
         }
     }
-    // Só agora: a thread já sinalizou e já saiu.
+    // Sï¿½ agora: a thread jï¿½ sinalizou e jï¿½ saiu.
 #if KMP_WITH_KEYREAD
     // ---------------------------------------------------------------------
     // REMOVE O SERVICOS DO KBDCCLASS ANTES DE DESMAPEAR A VIEW.
@@ -1051,7 +1089,7 @@ static void KmpShutdown(void)
     // KmpShutdown agora pode rodar em DOIS contextos de uma vez: o user-mode
     // (Cleanup/Deactivate) e o item de limpeza do watchdog. O `if (p) release`
     // classico deixaria os dois chamarem ObDereference/MmUnmapView/ZwClose no
-    // MESMO objeto — double free em nonpaged, o fim. O padrao e tomar o
+    // MESMO objeto ï¿½ double free em nonpaged, o fim. O padrao e tomar o
     // ponteiro atomicamente: quem leva o ponteiro nao-nulo e' quem libera.
     // ---------------------------------------------------------------------
     {
@@ -1104,8 +1142,11 @@ static NTSTATUS KmpInit(ULONG64 seed, PUNICODE_STRING servicePath, PVOID imageBa
     KeInitializeEvent(&g_St.ThreadDone, NotificationEvent, FALSE);
     InterlockedExchange((volatile LONG*)&g_St.LifecycleState, KMP_LC_INIT);
 
+    st = KmpResolverAPIsMemoria();
+    if (!NT_SUCCESS(st)) return st;
+
     // -----------------------------------------------------------------------
-    // SLOT DE BOOT — LEITURA DE SI MESMO, SEM REGISTRO.
+    // SLOT DE BOOT ï¿½ LEITURA DE SI MESMO, SEM REGISTRO.
     //
     // O `g_BootSlot` e' um campo estatico DESTE driver. O cliente grava os
     // handles nele enquanto o driver ainda e' um arquivo (os bytes embutidos no
@@ -1114,7 +1155,7 @@ static NTSTATUS KmpInit(ULONG64 seed, PUNICODE_STRING servicePath, PVOID imageBa
     //
     // POR QUE ISSO SUBSTITUI O REGISTRO: o rendezvous por
     // `Classes\CLSID\<hex>` + 5 REG_QWORD apagados em ~1 ms e' um padrao que
-    // qualquer driver ve' com CmRegisterCallback — igual para todo usuario do
+    // qualquer driver ve' com CmRegisterCallback ï¿½ igual para todo usuario do
     // build. Aqui nao ha' nada para observar: nenhuma escrita em HKLM, nenhum
     // nome de chave, nenhuma chamada de registro.
     // -----------------------------------------------------------------------
@@ -1129,6 +1170,9 @@ static NTSTATUS KmpInit(ULONG64 seed, PUNICODE_STRING servicePath, PVOID imageBa
     hSec = (ULONG64)g_BootSlot.Section;
     hReq = (ULONG64)g_BootSlot.ReqEvent;
     hRsp = (ULONG64)g_BootSlot.RspEvent;
+
+    // Limpa o slot na imagem mapeada apos copiar (menos residuo em memoria).
+    RtlSecureZeroMemory(&g_BootSlot, sizeof(g_BootSlot));
 
     if (pid == 0 || pid > 0xFFFFFFFFULL || hSec == 0 || hReq == 0 || hRsp == 0) {
         return STATUS_INVALID_PARAMETER;
@@ -1185,28 +1229,28 @@ static NTSTATUS KmpInit(ULONG64 seed, PUNICODE_STRING servicePath, PVOID imageBa
     // MmMapViewInSystemSpace e nao ZwMapViewOfSection:
     //
     //   ZwMapViewOfSection(exibicao) exige um HANDLE DE PROCESSO. Eu passava
-    //   `NtCurrentProcess()` = (HANDLE)-1, que e' pseudo-handle de USER mode —
+    //   `NtCurrentProcess()` = (HANDLE)-1, que e' pseudo-handle de USER mode ï¿½
     //   o kernel nao resolve, e a chamada devolve STATUS_INVALID_HANDLE. Foi
     //   exatamente o FailStep=5.
     //
     //   MmMapViewInSystemSpace mapeia a secao no espaco de SISTEMA e e' a API
     //   documentada para driver fazer isso. Nao precisa de handle de processo
-    //   nenhum, e as paginas sao as MESMAS que o user mode mapeia — o
+    //   nenhum, e as paginas sao as MESMAS que o user mode mapeia ï¿½ o
     //   compartilhamento continua valendo.
     st = MmMapViewInSystemSpace(g_St.SectionObject, &g_St.ViewBase, &viewSize);
     if (!NT_SUCCESS(st)) goto fail;
     g_St.ViewSize = viewSize;
     g_St.Shared   = (PKMP_SHARED)g_St.ViewBase;
 
-    // A seção tem que caber o cabeçalho. É o TESTE que importa: a seção pode
-    // ter sido criada com tamanho arbitrário pelo cliente, e escrever 260 KB
-    // num view de 4 KB é bugcheck, não erro.
+    // A seï¿½ï¿½o tem que caber o cabeï¿½alho. ï¿½ o TESTE que importa: a seï¿½ï¿½o pode
+    // ter sido criada com tamanho arbitrï¿½rio pelo cliente, e escrever 260 KB
+    // num view de 4 KB ï¿½ bugcheck, nï¿½o erro.
     if (viewSize < (SIZE_T)KMP_SHARED_BYTES) {
         st = STATUS_BUFFER_TOO_SMALL;
         goto fail;
     }
 
-    // ---- 5) publicar o cabeçalho ANTES de acordar o cliente ----
+    // ---- 5) publicar o cabeï¿½alho ANTES de acordar o cliente ----
     g_St.Shared->Hdr.Magic       = KMP_MAGIC;
     g_St.Shared->Hdr.Version     = KMP_VERSION;
     g_St.Shared->Hdr.Signature   = sig;
@@ -1233,7 +1277,7 @@ static NTSTATUS KmpInit(ULONG64 seed, PUNICODE_STRING servicePath, PVOID imageBa
     KeMemoryBarrier();
     g_St.Shared->Hdr.Ready = 1;
 
-    // ---- 6) KEYREAD — conecta o kbdclass ANTES de subir o servidor ----
+    // ---- 6) KEYREAD ï¿½ conecta o kbdclass ANTES de subir o servidor ----
     //
     // Falha NAO e' fatal: o mask fica zero/sem a flag KROK e o user-mode cai
     // no fallback do hook LL (que continua instalado). O trabalho pesado (a
@@ -1246,7 +1290,7 @@ static NTSTATUS KmpInit(ULONG64 seed, PUNICODE_STRING servicePath, PVOID imageBa
     // ---- 7) subir o servidor ----
 #if KMP_SERVER_WORKITEM
     // WORK ITEM: nenhuma thread nossa, nenhum StartAddress apontando para a
-    // imagem. `ThreadHandle` fica NULL — o KmpShutdown sabe disso.
+    // imagem. `ThreadHandle` fica NULL ï¿½ o KmpShutdown sabe disso.
     KmpAgendarServidor(&g_St);
     st = STATUS_SUCCESS;
 #else
@@ -1257,7 +1301,7 @@ static NTSTATUS KmpInit(ULONG64 seed, PUNICODE_STRING servicePath, PVOID imageBa
 
     // A CHAVE SO' MORRE AGORA, depois da thread. Antes ela era apagada antes do
     // PsCreateSystemThread; quando ele falhava, o `fail:` tentava gravar o passo
-    // numa chave que nao existia mais — e o diagnostico sumia junto.
+    // numa chave que nao existia mais ï¿½ e o diagnostico sumia junto.
     // (a chave do rendezvous nao existe mais: os handles vem do g_BootSlot)
 
     return STATUS_SUCCESS;
@@ -1270,25 +1314,25 @@ fail:
 // ===========================================================================
 // ENTRADA
 //
-// O SEED CHEGA POR DOIS CAMINHOS DIFERENTES, e os dois têm que funcionar:
+// O SEED CHEGA POR DOIS CAMINHOS DIFERENTES, e os dois tï¿½m que funcionar:
 //
-//   1. kdmapper -> `RegistryPath` é o SEED (contrato do AutoLoader).
-//   2. serviço  -> `RegistryPath` é
+//   1. kdmapper -> `RegistryPath` ï¿½ o SEED (contrato do AutoLoader).
+//   2. serviï¿½o  -> `RegistryPath` ï¿½
 //                  `\Registry\Machine\System\CurrentControlSet\Services\kmproto`
 //                  e o seed vem do valor `Seed` (REG_QWORD) em
 //                  `...\kmproto\Parameters`, gravado pelo cliente ANTES do
 //                  StartService.
 //
-// O caminho 2 existe porque `sc create` + `StartService` é a forma DOCUMENTADA
-// de carregar isto numa VM com test signing — sem kdmapper, sem driver doador,
-// e sem o `0xC000016A` que o antivírus provoca ao gravar o iqvw64e no TEMP.
+// O caminho 2 existe porque `sc create` + `StartService` ï¿½ a forma DOCUMENTADA
+// de carregar isto numa VM com test signing ï¿½ sem kdmapper, sem driver doador,
+// e sem o `0xC000016A` que o antivï¿½rus provoca ao gravar o iqvw64e no TEMP.
 //
-// A distinção é pela FORMA: caminho de registro começa em `\` e tem menos de
-// 256 caracteres. Um seed (ponteiro) não começa em `\`.
+// A distinï¿½ï¿½o ï¿½ pela FORMA: caminho de registro comeï¿½a em `\` e tem menos de
+// 256 caracteres. Um seed (ponteiro) nï¿½o comeï¿½a em `\`.
 //
-// ATENÇÃO: no caminho 1, `DriverObject` NÃO é um DRIVER_OBJECT — é a base real
-// da alocação (passAllocationPtr = true). Escrever `DriverUnload` nela
-// corromperia a imagem, então o unload só é registrado no caminho 2.
+// ATENï¿½ï¿½O: no caminho 1, `DriverObject` Nï¿½O ï¿½ um DRIVER_OBJECT ï¿½ ï¿½ a base real
+// da alocaï¿½ï¿½o (passAllocationPtr = true). Escrever `DriverUnload` nela
+// corromperia a imagem, entï¿½o o unload sï¿½ ï¿½ registrado no caminho 2.
 // ===========================================================================
 static VOID KmpUnload(PDRIVER_OBJECT DriverObject)
 {
@@ -1297,7 +1341,7 @@ static VOID KmpUnload(PDRIVER_OBJECT DriverObject)
 }
 
 // ---------------------------------------------------------------------------
-// KmpLooksLikeRegistryPath — O TESTE QUE DERRUBOU A MAQUINA (0x1E).
+// KmpLooksLikeRegistryPath ï¿½ O TESTE QUE DERRUBOU A MAQUINA (0x1E).
 //
 // A versao anterior fazia:
 //
@@ -1315,13 +1359,13 @@ NTSTATUS DriverEntry(PDRIVER_OBJECT DriverObject, PUNICODE_STRING RegistryPath)
     // NAO HA' MAIS REGISTRO NESTE CAMINHO.
     //
     // Ate 21/10/2026 o boot lia cinco REG_QWORD de
-    // `HKLM\SOFTWARE\Classes\CLSID\<32 hex>` — rendezvous, e uma impressao
+    // `HKLM\SOFTWARE\Classes\CLSID\<32 hex>` ï¿½ rendezvous, e uma impressao
     // digital de familia (ver o comentario do KMP_BOOT_SLOT no protocolo).
     //
     // Agora os handles vem de `g_BootSlot`, um campo DESTA imagem que o cliente
     // preencheu antes de mapear. `RegistryPath` (quando existe) e' ignorado de
     // proposito: o kdmapper passa o seed em param2, entao o valor NAO e' um
-    // UNICODE_STRING e qualquer leitura dele seria acesso invalido — foi assim
+    // UNICODE_STRING e qualquer leitura dele seria acesso invalido ï¿½ foi assim
     // que a maquina caiu com 0x1E duas vezes.
     // -----------------------------------------------------------------------
     UNREFERENCED_PARAMETER(RegistryPath);

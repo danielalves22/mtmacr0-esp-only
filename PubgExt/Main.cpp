@@ -1,4 +1,4 @@
-#include "pch.h"
+﻿#include "pch.h"
 #include "Memory.h"
 #include "Globals.h"
 #include "Engine.h"
@@ -42,12 +42,12 @@ Radar GRadar;
 std::string ProcessName = "TslGame.exe";
 
 // ===========================================================================
-// FASES DO APP ï¿½ LOADER x SESSAO
+// FASES DO APP Ã¯Â¿Â½ LOADER x SESSAO
 //
 // POR QUE EXISTE: o cheat tinha UM caminho de boot (espera o jogo, mapeia,
 // abre o overlay) e o END matava o processo. Consequencia pratica: para
-// carregar ou descarregar o driver era preciso abrir a aba DEBUG ï¿½ que no
-// build publico nem existe ï¿½ e o "descarregar" so' acontecia saindo.
+// carregar ou descarregar o driver era preciso abrir a aba DEBUG Ã¯Â¿Â½ que no
+// build publico nem existe Ã¯Â¿Â½ e o "descarregar" so' acontecia saindo.
 //
 // AGORA:
 //   FASE_LOADER      janela pequena com Carregar/Descarregar driver e
@@ -98,7 +98,7 @@ static std::atomic_bool GInitRunning{ false };
 static std::atomic_bool GInitDone{ false };
 static std::atomic_bool GInitOk{ false };
 // ---------------------------------------------------------------------------
-// GMapeadoManual ï¿½ o driver foi mapeado pelo botao MAP NOW.
+// GMapeadoManual Ã¯Â¿Â½ o driver foi mapeado pelo botao MAP NOW.
 //
 // ==================== O BUG QUE ISTO CORRIGE ====================
 //
@@ -107,12 +107,12 @@ static std::atomic_bool GInitOk{ false };
 //
 //     [+] MAP NOW: driver mapeado e confirmado (0x00010002)
 //     ...
-//     [!] ANTI-CHEAT ATIVO ï¿½ mapeamento BLOQUEADO
+//     [!] ANTI-CHEAT ATIVO Ã¯Â¿Â½ mapeamento BLOQUEADO
 //
 // Ou seja: o driver JA' ESTAVA MAPEADO, e o gate ficou esperando o BattlEye
 // sair PARA MAPEAR DE NOVO. Ele nunca ia sair (o jogo estava aberto), entao o
-// gate girou o teto inteiro e o `TargetProcess.Init` ï¿½ que e' quem monta a
-// leitura de memoria e o ESP ï¿½ nunca foi chamado.
+// gate girou o teto inteiro e o `TargetProcess.Init` Ã¯Â¿Â½ que e' quem monta a
+// leitura de memoria e o ESP Ã¯Â¿Â½ nunca foi chamado.
 //
 // SINTOMA REPORTADO: "nao funcionou nada nem esp".
 // CAUSA: o gate bloqueava um mapeamento que ja' tinha acontecido.
@@ -122,7 +122,7 @@ static std::atomic_bool GInitOk{ false };
 // o laco. A flag e' o aviso: o MAP NOW levanta, o gate consulta a cada volta.
 //
 // DECLARADA AQUI NO TOPO (e nao junto do gate) porque o menu do ImGui usa-la
-// antes ï¿½ o `RenderFrame` e' definido cedo no arquivo.
+// antes Ã¯Â¿Â½ o `RenderFrame` e' definido cedo no arquivo.
 // ---------------------------------------------------------------------------
 static std::atomic_bool GMapeadoManual{ false };
 
@@ -147,26 +147,26 @@ bool GDrawFovCircle = true;
 // controle ao unico campo de cor que o config tem hoje (Survivor.TextColour,
 // usado pelo ESP pra quem esta' oculto) sem inventar campo novo.
 // ===========================================================================
-// ColourEdit4 ï¿½ AMOSTRA + POPUP COM SLIDERS RGB/A.
+// ColourEdit4 Ã¯Â¿Â½ AMOSTRA + POPUP COM SLIDERS RGB/A.
 //
 // POR QUE NAO `ImGui::ColorEdit4` ("nao consigo alterar a cor"): o
 // `ColorEdit4` do fork desenha os campos dentro de `CalcItemWidth()`, que aqui
-// vem pequeno ï¿½ sobram poucos pixels por slider ï¿½ e o clique na amostra abre o
+// vem pequeno Ã¯Â¿Â½ sobram poucos pixels por slider Ã¯Â¿Â½ e o clique na amostra abre o
 // popup de opcoes, que nesta UI cai fora do painel. Resultado: sem controle.
 //
 // Este widget nao depende de nada disso:
 //   - a AMOSTRA e' desenhada a mao (AddRectFilled + InvisibleButton), entao o
 //     clique e' capturado pela linha inteira;
-//   - o POPUP e' ancorado no cursor e usa `SliderInt` 0..255 ï¿½ o MESMO
+//   - o POPUP e' ancorado no cursor e usa `SliderInt` 0..255 Ã¯Â¿Â½ o MESMO
 //     controle que funciona no resto do menu;
 //   - os sliders escrevem DIRETO no `Colour` do config (sem copia
 //     intermediaria para dessincronizar).
 // ===========================================================================
-// COLOUR PICKER ï¿½ QUADRADO SV + BARRA DE MATIZ + ALFA, LARGURA FIXA.
+// COLOUR PICKER Ã¯Â¿Â½ QUADRADO SV + BARRA DE MATIZ + ALFA, LARGURA FIXA.
 //
 // O QUE QUEBROU ANTES (print do He, 19/10/2026): ao clicar na amostra, o popup
 // se esticava na HORIZONTAL ate' a borda da tela. Causa: os `SliderInt` dentro
-// dele medem a largura da JANELA do popup, e o popup e' auto-dimensionado ï¿½
+// dele medem a largura da JANELA do popup, e o popup e' auto-dimensionado Ã¯Â¿Â½
 // `SetNextItemWidth` era ignorado nesse caminho, entao cada slider pedia "tudo
 // que ha'" e a janela ia crescendo.
 //
@@ -242,11 +242,11 @@ static void ColourEdit4(const char* label, Colour& col)
 
 	if (ImGui::BeginPopup("##cor")) {
 		// -----------------------------------------------------------------
-		// O DRAW LIST TEM QUE SER O DO POPUP ï¿½ ESTE ERA O BUG DO "TUDO ESCURO".
+		// O DRAW LIST TEM QUE SER O DO POPUP Ã¯Â¿Â½ ESTE ERA O BUG DO "TUDO ESCURO".
 		//
 		// O `dl` la' em cima foi obtido ANTES do `BeginPopup`, entao apontava
 		// para o draw list do MENU. Todo o quadrado SV, a barra de matiz e a de
-		// alfa eram desenhados NELE ï¿½ ou seja, POR BAIXO da janela do popup, que
+		// alfa eram desenhados NELE Ã¯Â¿Â½ ou seja, POR BAIXO da janela do popup, que
 		// tem fundo proprio. Resultado no print: popup preto com o hex aparecendo
 		// (esse e' texto do ImGui, desenhado no list certo).
 		//
@@ -364,10 +364,10 @@ std::string GLiveLogs;
 std::mutex GLiveLogsMutex;
 
 // ---------------------------------------------------------------------------
-// Caminho do logs.txt ï¿½ resolvido UMA vez, na pasta de artefatos.
+// Caminho do logs.txt Ã¯Â¿Â½ resolvido UMA vez, na pasta de artefatos.
 //
 // ANTES: `logs.txt` relativo, ou seja, AO LADO DO .EXE. Isso montava no disco
-// o conjunto `Hardhackyt.exe` + `logs.txt` + `imgui.ini` na mesma pasta ï¿½ tres
+// o conjunto `Hardhackyt.exe` + `logs.txt` + `imgui.ini` na mesma pasta Ã¯Â¿Â½ tres
 // arquivos que, juntos, descrevem exatamente o que o programa e'.
 //
 // Agora vai para a mesma pasta neutra da configuracao. O arquivo continua
@@ -385,7 +385,7 @@ static const std::filesystem::path& CaminhoDoLog()
 		//
 		// A versao anterior escolhia `PastaDeArtefatos()` e pronto. Se o
 		// `ofstream` nao abrisse, o `is_open()` era falso, TODA chamada de LOG
-		// virava no-op e o programa seguia normalmente ï¿½ janela, menu, botao.
+		// virava no-op e o programa seguia normalmente Ã¯Â¿Â½ janela, menu, botao.
 		// O sintoma era o pior possivel: "falha no mapeamento - ver logs.txt"
 		// e o logs.txt nao existia.
 		//
@@ -396,7 +396,7 @@ static const std::filesystem::path& CaminhoDoLog()
 		//   3. %LOCALAPPDATA%               (se a subpasta falhar)
 		//   4. a pasta do .exe              (ultimo recurso)
 		//
-		// Um log no lugar errado e' infinitamente melhor que log nenhum ï¿½ e'
+		// Um log no lugar errado e' infinitamente melhor que log nenhum Ã¯Â¿Â½ e'
 		// a unica janela para dentro de um app que nao tem console.
 		// -------------------------------------------------------------------
 		std::vector<std::filesystem::path> candidatos;
@@ -448,7 +448,7 @@ static const std::filesystem::path& CaminhoDoLog()
 // A causa e' o static initialization order fiasco. Objetos de escopo de
 // arquivo sao construidos na inicializacao estatica, e a ORDEM entre unidades
 // de traducao nao e' definida. Se QUALQUER global de outro .cpp chamar LOG()
-// no proprio construtor, o BaseLog roda antes do GLogFile existir ï¿½ e `open()`
+// no proprio construtor, o BaseLog roda antes do GLogFile existir Ã¯Â¿Â½ e `open()`
 // escreve em memoria que ainda e' zeros.
 //
 // Um `static` DENTRO DE FUNCAO nao tem esse problema: o compilador gera uma
@@ -460,8 +460,24 @@ static const std::filesystem::path& CaminhoDoLog()
 // de escopo de namespace, e por isso o BaseLog nao pode confiar neles para
 // funcionar. Onde a inicializacao importa, o objeto e' local.
 // ===========================================================================
+static bool LogArquivoHabilitado() {
+	static const bool on = [] {
+		char* v = nullptr; size_t n = 0;
+		if (_dupenv_s(&v, &n, LIT("PUBGEXT_LOG")) == 0 && v != nullptr) { const bool y = (v[0] == '1'); free(v); return y; }
+		if (_dupenv_s(&v, &n, LIT("PUBGEXT_CONSOLE")) == 0 && v != nullptr) { const bool y = (v[0] == '1'); free(v); return y; }
+		return false; // padrao: sem logs.txt em disco (menos artefato forense)
+	}();
+	return on;
+}
+
 static std::ofstream& ArquivoDeLog() {
-	static std::ofstream f(CaminhoDoLog(), std::ios::app);
+	static std::ofstream f;
+	static bool init = false;
+	if (!init) {
+		init = true;
+		if (LogArquivoHabilitado())
+			f.open(CaminhoDoLog(), std::ios::app);
+	}
 	return f;
 }
 
@@ -479,20 +495,20 @@ bool GConsoleAtivo = false;
 
 void BaseLog(const char* fmt, ...) {
 	// -----------------------------------------------------------------------
-	// BUFFER LOCAL ï¿½ nem `static`, nem `thread_local`.
+	// BUFFER LOCAL Ã¯Â¿Â½ nem `static`, nem `thread_local`.
 	//
 	// `static char buf[8192]` era um buffer UNICO compartilhado por todas as
 	// threads: duas chamadas simultaneas formatavam no MESMO buffer e a linha
 	// que chegava no arquivo era um misto das duas. Esse era o bug de verdade.
 	//
-	// `thread_local` conserta a concorrencia ï¿½ mas troca por outra dependencia
+	// `thread_local` conserta a concorrencia Ã¯Â¿Â½ mas troca por outra dependencia
 	// do mesmo tipo que me derrubou hoje: a variavel passa a viver no TLS do
 	// thread, e o TLS pode nao estar pronto se o BaseLog rodar durante a
 	// inicializacao estatica. E' a mesma armadilha do ofstream de escopo de
-	// arquivo, sï¿½ que mais dificil de enxergar.
+	// arquivo, sÃ¯Â¿Â½ que mais dificil de enxergar.
 	//
-	// Um buffer LOCAL resolve os dois de uma vez: cada chamada tem o seu ï¿½
-	// logo e' thread-safe POR CONSTRUCAO, sem lock nenhum na formatacao ï¿½ e
+	// Um buffer LOCAL resolve os dois de uma vez: cada chamada tem o seu Ã¯Â¿Â½
+	// logo e' thread-safe POR CONSTRUCAO, sem lock nenhum na formatacao Ã¯Â¿Â½ e
 	// ele vive na pilha, sem TLS, sem ordem de inicializacao, sem nada.
 	//
 	// Sao 8 KB de pilha liberados no retorno; o default de thread e' 1 MB.
@@ -506,11 +522,11 @@ void BaseLog(const char* fmt, ...) {
 	if (GConsoleAtivo) printf("%s", buf);
 
 	// -----------------------------------------------------------------------
-	// O ARQUIVO FICA ABERTO ï¿½ e o mutex e' LOCAL DE FUNCAO.
+	// O ARQUIVO FICA ABERTO Ã¯Â¿Â½ e o mutex e' LOCAL DE FUNCAO.
 	//
 	// Antes: `std::ofstream logFile(CaminhoDoLog(), app)` por LINHA. Sao
-	// quatro operacoes de sistema por chamada ï¿½ abrir, escrever, flush, fechar
-	// ï¿½ e o log roda na thread de memoria a 144 Hz.
+	// quatro operacoes de sistema por chamada Ã¯Â¿Â½ abrir, escrever, flush, fechar
+	// Ã¯Â¿Â½ e o log roda na thread de memoria a 144 Hz.
 	//
 	// Agora abre uma vez e mantem. E o `flush()` por linha CONTINUA, de
 	// proposito: e' ele que entrega a linha ao sistema operacional na hora, e
@@ -531,16 +547,16 @@ void BaseLog(const char* fmt, ...) {
 	}
 
 	// -----------------------------------------------------------------------
-	// BUFFER DE LOG VIVO ï¿½ SO' EXISTE PARA A ABA LOGS.
+	// BUFFER DE LOG VIVO Ã¯Â¿Â½ SO' EXISTE PARA A ABA LOGS.
 	//
-	// Aqui, sim, o `GLiveLogs` de escopo de namespace e' usado ï¿½ e ele TEM
+	// Aqui, sim, o `GLiveLogs` de escopo de namespace e' usado Ã¯Â¿Â½ e ele TEM
 	// construtor, entao depende de ordem. Fica dentro de um `if` defensivo:
 	// se o buffer ainda nao foi construido, a leitura e' cara ou nada, mas
 	// nao derruba o processo no caminho que importa (o arquivo acima ja'
 	// recebeu a linha).
 	//
 	// Sem a aba (build publico) isto era trabalho puro: uma string que cresce
-	// ate' 100 KB, com mutex, alimentada por CADA chamada de log ï¿½ para nada.
+	// ate' 100 KB, com mutex, alimentada por CADA chamada de log Ã¯Â¿Â½ para nada.
 	// -----------------------------------------------------------------------
 #if MENU_DEBUG_TABS
 	GLiveLogs += buf;
@@ -554,7 +570,7 @@ void MemoryLoop() {
 	while (GIsRunning) {
 		// ---------------------------------------------------------------------
 		// INSTRUMENTADO: o tick INTEIRO da thread de memoria. TEM que ficar
-		// DENTRO do while ï¿½ a primeira versao foi inserida ANTES dele, entao
+		// DENTRO do while Ã¯Â¿Â½ a primeira versao foi inserida ANTES dele, entao
 		// `memTicks` foi de 1 para 1 e o log saiu com `mem=0 t/s` enquanto o
 		// `IOCTL=53000/s` provava que a thread estava rodando. O contador
 		// mentia e nao avisava.
@@ -587,7 +603,7 @@ void MemoryLoop() {
 						{ Perf::Escopo eSub(Perf::C.nsVehicles); EngineInstance->UpdateVehicles(); }
 
 						// -------------------------------------------------
-						// UpdateLoot em taxa REDUZIDA ï¿½ 30 Hz, nao 144.
+						// UpdateLoot em taxa REDUZIDA Ã¯Â¿Â½ 30 Hz, nao 144.
 						//
 						// Ele faz a leitura em lote mais pesada do cheat: monta
 						// um BatchRead com TODOS os atores de loot do mapa e
@@ -618,7 +634,7 @@ void MemoryLoop() {
 				}
 
 				// -----------------------------------------------------------------
-				// CAMERA DO AIMBOT â€” FORA DO try ACIMA, DE PROPOSITO.
+				// CAMERA DO AIMBOT Ã¢â‚¬â€ FORA DO try ACIMA, DE PROPOSITO.
 				//
 				// `Engine::CameraEntry` e' a camera que o AIMBOT projeta
 				// (GSharedData.CameraCache -> Engine::GetCameraCache), e este e'
@@ -627,8 +643,8 @@ void MemoryLoop() {
 				// Antes ele era a ULTIMA linha de dentro do try dos Update*.
 				// Qualquer excecao em qualquer um daqueles cinco (engolida pelo
 				// catch, logada 1x) pulava a atualizacao da camera. O ESP nao
-				// sentia â€” ele rele' a camera sozinho no RenderFrame
-				// (Camera::GetCurrentView, mais abaixo) â€” mas o aimbot ficava
+				// sentia Ã¢â‚¬â€ ele rele' a camera sozinho no RenderFrame
+				// (Camera::GetCurrentView, mais abaixo) Ã¢â‚¬â€ mas o aimbot ficava
 				// com FOV=0 e TODA projecao dele devolvia (0,0). Aimbot morto,
 				// ESP vivo, nenhum log: exatamente o sintoma relatado.
 				//
@@ -674,12 +690,12 @@ void MemoryLoop() {
 					GSharedData.VehicleActors = EngineInstance->VehicleActors;
 					GSharedData.LootActors = EngineInstance->LootActors;
 						// ---------------------------------------------------------
-						// GATE DE DESENHO â€” publicado JUNTO com as listas.
+						// GATE DE DESENHO Ã¢â‚¬â€ publicado JUNTO com as listas.
 						//
 						// `Engine::bInMatch` diz se o Cache() deste tick conseguiu
 						// ler um estado de PARTIDA (e nao so' um UWorld qualquer:
 						// o lobby tambem tem UWorld). O RenderFrame usa isto para
-						// nao desenhar nada quando nao ha' partida â€” e' o que
+						// nao desenhar nada quando nao ha' partida Ã¢â‚¬â€ e' o que
 						// impede o "ESP fantasma" congelado na tela do lobby.
 						//
 						// Vem do Engine, nao de uma heuristica de tempo aqui: e'
@@ -751,7 +767,7 @@ void MemoryLoop() {
 						// silencioso: esta chamada roda DENTRO do loop de
 						// memoria. Quando a traducao de frame esta falhando
 						// a 144 Hz, ela dispara ~14x por segundo e enchia o
-						// log de "leitura ok" â€” escondendo o problema real,
+						// log de "leitura ok" Ã¢â‚¬â€ escondendo o problema real,
 						// que e o FrameTranslateError.
 						TargetProcess.ProbeReadable(true);
 						consecutiveFaults = 0; 
@@ -773,12 +789,12 @@ void MemoryLoop() {
 }
 
 // ===========================================================================
-// ABA WORLD ï¿½ catalogo de loot (auto-populado pelo Engine)
+// ABA WORLD Ã¯Â¿Â½ catalogo de loot (auto-populado pelo Engine)
 // G_LootCatalog e' escrito pela THREAD DE MEMORIA (Engine::UpdateLoot, via
 // MemoryLoop) e lido aqui, na THREAD DE RENDER. Toda passada no catalogo e'
 // feita com G_LootCatalogMutex na mao.
 //
-// Ja' Configs.Survivor.LootItemFilter e' tocado SO' nesta thread â€” e e' por
+// Ja' Configs.Survivor.LootItemFilter e' tocado SO' nesta thread Ã¢â‚¬â€ e e' por
 // isso que o ESP (DrawLootEsp) pode filtrar por ele sem lock nenhum.
 // ===========================================================================
 
@@ -810,7 +826,7 @@ static void SyncLootCatalogIntoConfig()
 }
 
 // ===========================================================================
-// SeedLootCatalogFromConfig ï¿½ devolve ao catalogo o que JA' foi visto.
+// SeedLootCatalogFromConfig Ã¯Â¿Â½ devolve ao catalogo o que JA' foi visto.
 //
 // O PROBLEMA QUE ISTO CONSERTA (relatado pelo usuario):
 //
@@ -827,7 +843,7 @@ static void SyncLootCatalogIntoConfig()
 //     - e o catalogo ignorava isso e comecava do zero toda sessao;
 //     - resultado: item que nao esta' no mapa AGORA nao aparece na lista.
 //
-//   Semear do config resolve exatamente o que ele pediu ï¿½ a lista fica FIXA e
+//   Semear do config resolve exatamente o que ele pediu Ã¯Â¿Â½ a lista fica FIXA e
 //   so' cresce, porque o config persiste entre partidas. E sem eu escrever
 //   lista de nome de classe: os nomes vem do proprio jogo, medidos.
 //
@@ -865,7 +881,7 @@ static void LootSetVisibleCategory(int catIdx, bool visivel)
 }
 
 // Um item so' (checkbox individual). Grava no config mesmo se o nome ja' nao
-// estiver no catalogo â€” o ESP le' o config, nao o catalogo.
+// estiver no catalogo Ã¢â‚¬â€ o ESP le' o config, nao o catalogo.
 static void LootSetVisibleItem(const std::string& raw, bool visivel)
 {
 	std::lock_guard<std::mutex> lock(G_LootCatalogMutex);
@@ -875,7 +891,7 @@ static void LootSetVisibleItem(const std::string& raw, bool visivel)
 }
 
 // Em massa, pelo FILTRO DE SUBSTRING: todo item do catalogo que casa com
-// alguma substring ativa recebe `visivel` ï¿½ no catalogo E no config, na mesma
+// alguma substring ativa recebe `visivel` Ã¯Â¿Â½ no catalogo E no config, na mesma
 // passada (se divergirem, o save perde a escolha).
 //
 // E' a ponte entre os dois filtros: o substring decide o que o ESP mostra
@@ -942,11 +958,11 @@ static bool MenuSidebarItem(const char* rotulo, const char* hint, int indice, in
 }
 
 // ===========================================================================
-// CheckboxPair ï¿½ DUAS COLUNAS DE CHECKBOX, CADA UMA COM O SEU TOGGLE.
+// CheckboxPair Ã¯Â¿Â½ DUAS COLUNAS DE CHECKBOX, CADA UMA COM O SEU TOGGLE.
 //
 // `ImGui::Checkbox` deste fork desenha o trilho na borda direita da REGIAO DE
 // CONTEUDO (nao do item). Numa linha de duas colunas com `SameLine(240)` os
-// dois trilhos caem no MESMO x ï¿½ ficam sobrepostos ï¿½ e o rotulo da segunda
+// dois trilhos caem no MESMO x Ã¯Â¿Â½ ficam sobrepostos Ã¯Â¿Â½ e o rotulo da segunda
 // coluna aparece sem toggle ao lado. Era exatamente o "checkboxes
 // desalinhados" do print.
 //
@@ -960,12 +976,12 @@ static bool MenuSidebarItem(const char* rotulo, const char* hint, int indice, in
 // fora do painel.
 // ===========================================================================
 // ===========================================================================
-// Seccao ï¿½ TITULO DE SECAO do menu.
+// Seccao Ã¯Â¿Â½ TITULO DE SECAO do menu.
 //
 // Substitui o `SeparatorText` do ImGui (que desenha duas linhas cinzas com o
 // texto no meio: apagado, sem hierarquia). Aqui:
 //   - barra de acento 3x14 a' esquerda;
-//   - rotulo na fonte de TITULO (17 px semibold) ï¿½ e' o que cria o degrau
+//   - rotulo na fonte de TITULO (17 px semibold) Ã¯Â¿Â½ e' o que cria o degrau
 //     visual entre "secao" e "controle";
 //   - filete que nasce no acento e desbota para a direita.
 //
@@ -974,16 +990,16 @@ static bool MenuSidebarItem(const char* rotulo, const char* hint, int indice, in
 // `check_lang` continua vendo o mesmo literal.
 // ===========================================================================
 // ===========================================================================
-// LOADER ï¿½ a janela de entrada do cheat.
+// LOADER Ã¯Â¿Â½ a janela de entrada do cheat.
 //
 // TRES BOTOES, e cada um faz UMA coisa:
 //   Carregar driver     gate de anti-cheat + mapeamento
-//   Descarregar driver  UNMAP (SELFDESTRUCT) ï¿½ so' com a sessao parada
+//   Descarregar driver  UNMAP (SELFDESTRUCT) Ã¯Â¿Â½ so' com a sessao parada
 //   Iniciar PUBG        passa a aguardar o TslGame.exe; ao achar, abre a sessao
 //                       e o menu
 //
 // O END encerra a SESSAO e volta pra ca' (o driver fica carregado). No loader,
-// o END sai do processo ï¿½ e' o panic de sempre.
+// o END sai do processo Ã¯Â¿Â½ e' o panic de sempre.
 // ===========================================================================
 static void DesenharLoader()
 {
@@ -1024,13 +1040,13 @@ static void DesenharLoader()
 	             ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoSavedSettings);
 
 	// ---------------------------------------------------------------------
-	// CABECALHO ARRASTAVEL ï¿½ "queria poder mover o loader pelo monitor".
+	// CABECALHO ARRASTAVEL Ã¯Â¿Â½ "queria poder mover o loader pelo monitor".
 	//
 	// A janela do loader nao tem barra de titulo (ela e' o proprio painel),
 	// entao o ImGui nao oferece alca de arrasto. A alca e' um
 	// `InvisibleButton` do tamanho do cabecalho: enquanto ele esta' ativo e o
 	// botao esquerdo pressionado, a janela segue o mouse e a posicao vai para o
-	// config (`LoaderX/LoaderY`) ï¿½ assim ela reabre onde foi deixada.
+	// config (`LoaderX/LoaderY`) Ã¯Â¿Â½ assim ela reabre onde foi deixada.
 	//
 	// `NoMove` saiu das flags: com ele o `SetWindowPos` desta alca nao pega.
 	// ---------------------------------------------------------------------
@@ -1040,7 +1056,7 @@ static void DesenharLoader()
 		ImGui::InvisibleButton("##arrasto_loader", ImVec2(larg, 26.0f));
 
 		// -----------------------------------------------------------------
-		// ARRASTO DO LOADER ï¿½ por FLAG + GRAVACAO POR TEMPO.
+		// ARRASTO DO LOADER Ã¯Â¿Â½ por FLAG + GRAVACAO POR TEMPO.
 		//
 		// Duas licoes medidas aqui:
 		//   1. `IsItemActive()` cai quando o cursor sai do retangulo do
@@ -1091,7 +1107,7 @@ static void DesenharLoader()
 		ImGui::SetCursorScreenPos(pCab);
 	}
 	ImGui::PushFont(DirectOverlay::UiTitleFont);
-	ImGui::TextColored(ImVec4(0.36f, 0.55f, 1.00f, 1.00f), L("@Hardhackyt"));
+	ImGui::TextColored(ImVec4(0.36f, 0.55f, 1.00f, 1.00f), L("ESP"));
 	ImGui::PopFont();
 	ImGui::SameLine(0.0f, 8.0f);
 	ImGui::TextDisabled(L("external"));
@@ -1155,7 +1171,7 @@ static void DesenharLoader()
 	// -----------------------------------------------------------------
 	// IDIOMA NO LOADER
 	//
-	// O seletor vivia so' no SETTINGS do menu ï¿½ inutil para quem ainda nem
+	// O seletor vivia so' no SETTINGS do menu Ã¯Â¿Â½ inutil para quem ainda nem
 	// abriu a sessao, e o loader e' a PRIMEIRA tela. Dois botoes: um clique,
 	// `Lang::Set` na hora e `SaveConfig` para nao voltar no proximo boot.
 	//
@@ -1200,7 +1216,7 @@ static void DesenharLoader()
 }
 
 // ===========================================================================
-// CARTï¿½ES ï¿½ o layout do Astral (pedido do He, 19/10/2026).
+// CARTÃ¯Â¿Â½ES Ã¯Â¿Â½ o layout do Astral (pedido do He, 19/10/2026).
 //
 // COMO FUNCIONA (e por que desta forma):
 //
@@ -1220,7 +1236,7 @@ static int   g_cartaoId   = -1;               // cartao aberto (-1 = nenhum)
 static float g_cartaoY0   = 0.0f;             // Y onde ele comecou
 static int   g_cartaoSeq  = 0;                // contador dentro da aba
 
-// hash FNV-1a do titulo ï¿½ o id tem que ser estavel entre frames e nao depender
+// hash FNV-1a do titulo Ã¯Â¿Â½ o id tem que ser estavel entre frames e nao depender
 // da ordem em que as secoes aparecem (um "if" que esconde uma secao deslocava
 // todo o contador sequencial e os cartoes perdiam a altura guardada)
 static int CartaoId(const char* s)
@@ -1253,7 +1269,7 @@ static void Seccao(const char* titulo)
 static void CheckboxPair(const char* rotulo1, bool* v1, const char* rotulo2, bool* v2)
 {
 	const float total  = ImGui::GetContentRegionMax().x - ImGui::GetStyle().WindowPadding.x * 2.0f;
-	// O GAP entra na conta das colunas ï¿½ senao a segunda comeca exatamente na
+	// O GAP entra na conta das colunas Ã¯Â¿Â½ senao a segunda comeca exatamente na
 	// borda do trilho da primeira e o rotulo dela encosta no toggle vizinho
 	// (medido no print: "ESP Box [toggle]Skeleton").
 	const float gap    = 16.0f;
@@ -1277,13 +1293,13 @@ static void CheckboxPair(const char* rotulo1, bool* v1, const char* rotulo2, boo
 // saem (o handshake de parada do KEVENT fecha a thread do servidor).
 // ===========================================================================
 // ---------------------------------------------------------------------------
-// DIAGNOSTICO DE EXPOSICAO ï¿½ "o que o AC ve?"
+// DIAGNOSTICO DE EXPOSICAO Ã¯Â¿Â½ "o que o AC ve?"
 //
 // Roda depois que o canal esta' aberto: o driver devolve numeros, e o log
 // traduz. Cada linha responde uma pergunta que um AC de kernel faria:
 //
 //   imagem em PsLoadedModuleList?   se NAO, a imagem e' invisivel para quem
-//                                   enumera modulos ï¿½ e esse e' o primeiro
+//                                   enumera modulos Ã¯Â¿Â½ e esse e' o primeiro
 //                                   sinal de mapeamento manual
 //   start da nossa thread em modulo? se NAO, a thread de sistema aponta para
 //                                   memoria que nenhum driver reivindica
@@ -1297,14 +1313,14 @@ static void LogarExposicao()
 	// O cliente informa o SizeOfImage porque o driver NAO consegue ler o proprio:
 	// o mapper destruiu os headers (destroyHeader=true).
 	//
-	// 28/10/2026: a falha agora diz ONDE ï¿½ antes qualquer causa virava
+	// 28/10/2026: a falha agora diz ONDE Ã¯Â¿Â½ antes qualquer causa virava
 	// "driver sem KMP_OP_EXPOSE?", inclusive a que a manutencao produziu:
 	// round trip morto, nao op ausente.
 	uint32_t porque = 0;
 	if (!TargetProcess.driver.DiagnosticoExposicao(v, (uint64_t)DriverKeventImageSize(), &porque)) {
 		switch (porque) {
 		case 1:	LOG("[expose] canal nao pronto\n"); break;
-		case 2:	LOG("[expose] round trip falhou ï¿½ ver linha [kmb] acima (servidor do kernel parado/atrasado?)\n"); break;
+		case 2:	LOG("[expose] round trip falhou Ã¯Â¿Â½ ver linha [kmb] acima (servidor do kernel parado/atrasado?)\n"); break;
 		case 3:	LOG("[expose] driver rejeitou o op (build sem KMP_OP_EXPOSE?)\n"); break;
 		default:	LOG("[expose] backend nao e' KEVENT\n"); break;
 		}
@@ -1322,7 +1338,7 @@ static void LogarExposicao()
 	// Isso e' o resultado BOM desde a troca para work item (o servidor roda numa
 	// thread de worker do sistema, e o StartAddress dela e' do ntoskrnl). A
 	// leitura anterior tratava 0 como "falhou" e imprimia "FORA de qualquer
-	// modulo <== assinatura de injecao" ï¿½ ou seja, dava veredito de problema
+	// modulo <== assinatura de injecao" Ã¯Â¿Â½ ou seja, dava veredito de problema
 	// exatamente quando nao havia problema nenhum.
 	//
 	//	 v[3] = endereco encontrado no ETHREAD (0 = nenhum)
@@ -1352,8 +1368,8 @@ static void LogarExposicao()
 }
 
 // Keyread de kernel (driver v4): o provider entra no HotkeyHook como fonte
-// primï¿½ria para ALT/SHIFT (OR com o hook LL). Ele consulta o estado VIVO a
-// cada chamada ï¿½ driver v3, kbdclass que falhou ou canal fechado deixam
+// primÃ¯Â¿Â½ria para ALT/SHIFT (OR com o hook LL). Ele consulta o estado VIVO a
+// cada chamada Ã¯Â¿Â½ driver v3, kbdclass que falhou ou canal fechado deixam
 // `KeyreadKernelOk()` false e o hook volta a mandar sozinho.
 static bool     KmpKeyreadOk()   { return TargetProcess.driver.KeyreadKernelOk(); }
 static uint32_t KmpKeyreadMask() { return TargetProcess.driver.KeyMaskKernel(); }
@@ -1379,7 +1395,7 @@ static bool SubirDriverKevent(const char* origem)
 	// REGISTRO DE PAGINAS NA HORA DO MAPA (hardening-p4).
 	//
 	// Antes o registro ia para disco so' no END com jogo aberto. Toda saida
-	// que pula o END ï¿½ crash, taskkill /f, queda de luz, liberacao falha ï¿½
+	// que pula o END Ã¯Â¿Â½ crash, taskkill /f, queda de luz, liberacao falha Ã¯Â¿Â½
 	// deixava ~19 KB de codigo executavel residentes sem que ninguem
 	// registrasse a base, e MmFreeIndependentPages em base errada ou achada
 	// apos os fatos nao e' limpeza: e' bugcheck.
@@ -1399,7 +1415,7 @@ static bool SubirDriverKevent(const char* origem)
 		if (b != 0 && s != 0) {
 			GravarPaginasResiduas(b, s);
 		} else {
-			LOG("[!] %s: sessao sem base/tamanho registraveis (b=0x%llX s=0x%llX) ï¿½ sem liberacao futura automatica\n",
+			LOG("[!] %s: sessao sem base/tamanho registraveis (b=0x%llX s=0x%llX) Ã¯Â¿Â½ sem liberacao futura automatica\n",
 			    origem, (unsigned long long)b, (unsigned long long)s);
 		}
 	}
@@ -1499,7 +1515,7 @@ void RenderFrame() {
 	// =====================================================================
 	// APRESENTACAO FIXA DO ESP (transplante do modulo ESP da build 28/10).
 	//
-	// Familia inter, contraste outline, tamanhos nativos 12-15 ï¿½ independente
+	// Familia inter, contraste outline, tamanhos nativos 12-15 Ã¯Â¿Â½ independente
 	// das preferencias salvas em Default.json (mesma regra da build de origem:
 	// a melhora visual do ESP nao depende de configuracao antiga).
 	// =====================================================================
@@ -1513,7 +1529,7 @@ void RenderFrame() {
 	GEspFont = EspTypography::font_for(15);
 
 	// =====================================================================
-	// END ï¿½ FIM DE SESSAO (nao fim de processo).
+	// END Ã¯Â¿Â½ FIM DE SESSAO (nao fim de processo).
 	//
 	// O WndProc levanta `DirectOverlay::PedidoFimSessao` (ele nao pode chamar
 	// PararSessao: o unmap tem sleeps e travaria a fila de mensagens). Aqui:
@@ -1530,7 +1546,7 @@ void RenderFrame() {
 	}
 
 	// =====================================================================
-	// LOADER PRIMEIRO ï¿½ o menu/ESP so' existem com a sessao ativa.
+	// LOADER PRIMEIRO Ã¯Â¿Â½ o menu/ESP so' existem com a sessao ativa.
 	// =====================================================================
 	if (GFase.load() != FASE_RODANDO) {
 		DesenharLoader();
@@ -1541,10 +1557,10 @@ void RenderFrame() {
 	AtualizarAlinhamentoJanelaJogo();
 
 	// =====================================================================
-	// MODO DE MEDICAO POR VARIAVEL DE AMBIENTE ï¿½ para nao precisar clicar.
+	// MODO DE MEDICAO POR VARIAVEL DE AMBIENTE Ã¯Â¿Â½ para nao precisar clicar.
 	//
 	// O painel da aba DEBUG exige abrir o menu, achar a aba e marcar um
-	// checkbox. Isso e'' atrito suficiente para a medicao nunca acontecer ï¿½ e
+	// checkbox. Isso e'' atrito suficiente para a medicao nunca acontecer Ã¯Â¿Â½ e
 	// sem medicao a auditoria nao conclui.
 	//
 	//     set HARDHACKYT_PERF=1
@@ -1554,7 +1570,7 @@ void RenderFrame() {
 	// (nao cria arquivo nenhum: o `LOG` grava no logs.txt existente, e a linha
 	// sai so'' quando esta variavel esta'' definida).
 	//
-	// A SAIDA E'' A MESMA DO PAINEL, no mesmo formato ï¿½ quem le'' o log ve'' o
+	// A SAIDA E'' A MESMA DO PAINEL, no mesmo formato Ã¯Â¿Â½ quem le'' o log ve'' o
 	// mesmo que quem olha a tela.
 	// =====================================================================
 	{
@@ -1562,22 +1578,22 @@ void RenderFrame() {
 			// -----------------------------------------------------------------
 			// DOIS CAMINHOS PARA LIGAR A MEDICAO, e o do ARQUIVO e' o bom.
 			//
-			// 1) HARDHACKYT_PERF=1 ï¿½ so' vale no terminal onde foi definido.
+			// 1) HARDHACKYT_PERF=1 Ã¯Â¿Â½ so' vale no terminal onde foi definido.
 			//    `$env:` e' da SESSAO: abrir um PowerShell novo apaga.
 			//    Foi exatamente o que aconteceu numa partida inteira: o usuario
 			//    jogou, o log encheu de [STATE]/[KEY]/[AIM], e ZERO [PERF].
 			//
-			// 2) ARQUIVO MARCADOR ï¿½ sobrevive a terminal novo, a reboot, a
+			// 2) ARQUIVO MARCADOR Ã¯Â¿Â½ sobrevive a terminal novo, a reboot, a
 			//    tudo. Para ligar:
 			//        %LOCALAPPDATA%\RenderCache\perf.flag
 			//    Para desligar: apaga o arquivo.
 			//
 			// O arquivo ganha do env var porque nao depende de como o processo
-			// foi lancado ï¿½ e a medicao ja' custou rodadas demais por causa
+			// foi lancado Ã¯Â¿Â½ e a medicao ja' custou rodadas demais por causa
 			// disso.
 			// -----------------------------------------------------------------
 			char v[8] = { 0 };
-			const DWORD n = GetEnvironmentVariableA("HARDHACKYT_PERF", v, sizeof(v));
+			const DWORD n = GetEnvironmentVariableA(LIT("HARDHACKYT_PERF"), v, sizeof(v));
 			if (n > 0 && v[0] == '1') { Perf::Ligar(true); return true; }
 
 			char* base = nullptr;
@@ -1638,7 +1654,7 @@ void RenderFrame() {
 
 				// CROSS-CHECK: `snapshotN` conta um por RenderFrame, do mesmo jeito
 				// que `renderFrames`. Se os dois discordarem, UM dos contadores esta'
-				// quebrado ï¿½ e isso ja' aconteceu uma vez (o `RegistrarBuild` que
+				// quebrado Ã¯Â¿Â½ e isso ja' aconteceu uma vez (o `RegistrarBuild` que
 				// ninguem chamava deixou `render` em 0 e todo o resto sem sentido).
 				// Com os dois lado a lado, um erro desses se denuncia sozinho.
 				LOG("[PERF]   cross-check: frames=%llu por render e %llu por snapshot (%s)\n",
@@ -1691,34 +1707,34 @@ void RenderFrame() {
 	homeKeyWasPressed = homeKeyIsPressed;
 
 	// -----------------------------------------------------------------------
-	// DIAGNOSTICO [KEY] â€” 1x/s, atras de `Configs.Survivor.DebugLogs`.
+	// DIAGNOSTICO [KEY] Ã¢â‚¬â€ 1x/s, atras de `Configs.Survivor.DebugLogs`.
 	//
 	// PROVA a correcao da leitura de tecla SEM abrir o jogo: imprime o estado
 	// do HOOK e o retorno CRU do `GetAsyncKeyState` lado a lado. Segurando o
 	// botao direito, o esperado e' `RBUTTON=down` com
-	// `GetAsyncKeyState(RBUTTON)=0x0000` â€” o hook recebe a tecla exatamente
+	// `GetAsyncKeyState(RBUTTON)=0x0000` Ã¢â‚¬â€ o hook recebe a tecla exatamente
 	// onde o polling nao recebe.
 	//
 	// Fica AQUI (e nao no `Aimbot::Tick`) de proposito: o Tick so' roda depois
 	// que o `TslGame.exe` foi encontrado, e este teste tem que funcionar com o
 	// jogo FECHADO. O `RenderFrame` roda todo frame desde o primeiro segundo do
 	// overlay. O estado lido e' o MESMO que o aimbot le
-	// (`HotkeyHook::g_downMask`, atomico â€” quem escreve e' o hook, na thread
+	// (`HotkeyHook::g_downMask`, atomico Ã¢â‚¬â€ quem escreve e' o hook, na thread
 	// principal; o aimbot le da thread de memoria).
 	//
 	// `evt=` e' o contador de eventos do hook (mouse + teclado, cumulativo).
-	// Se ele sobe, o hook esta' VIVO recebendo input â€” e' o que distingue
+	// Se ele sobe, o hook esta' VIVO recebendo input Ã¢â‚¬â€ e' o que distingue
 	// "o hook nao recebe nada" de "recebo, mas a tecla mapeada esta' errada".
 	//
 	// `DebugLogs` ja' existia (aba DEBUG, default OFF): nenhum campo novo de
 	// config foi criado. 1x/s, nunca por frame.
 	// -----------------------------------------------------------------------
 	// -----------------------------------------------------------------------
-	// MUDANCA DE TECLA ï¿½ logado NA HORA, nao por amostragem.
+	// MUDANCA DE TECLA Ã¯Â¿Â½ logado NA HORA, nao por amostragem.
 	//
 	// O diagnostico do aimbot (`[AIM] aguardando hotkey ... | mask=..`) roda a
 	// cada 1,5 s e MOSTRA o mask do instante. Isso nao serve para provar que uma
-	// tecla e' vista: um clique dura milissegundos e cai entre as amostras ï¿½ e
+	// tecla e' vista: um clique dura milissegundos e cai entre as amostras Ã¯Â¿Â½ e
 	// "nao vi" fica indistinguivel de "nao apertou".
 	//
 	// Aqui o log sai quando o mask MUDA. Toda tecla que o hook registrar vira
@@ -1726,7 +1742,7 @@ void RenderFrame() {
 	//
 	// Custo: so' muda quando o usuario aperta/solta botao ou tecla mapeada.
 	// Movimento do mouse NAO mexe no mask (o MouseProc ignora WM_MOUSEMOVE de
-	// proposito), entao isto nao vira spam ï¿½ e por isso NAO fica atras de
+	// proposito), entao isto nao vira spam Ã¯Â¿Â½ e por isso NAO fica atras de
 	// DebugLogs.
 	//
 	// Nao logar DENTRO do MouseProc: o callback de hook de baixo nivel tem
@@ -1758,7 +1774,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 		const auto nowKeyLog = std::chrono::steady_clock::now();
 		if (std::chrono::duration_cast<std::chrono::milliseconds>(nowKeyLog - lastKeyLog).count() > 1000) {
 			lastKeyLog = nowKeyLog;
-			// Retorno CRU do polling: sem mascara, sem `& 0x8000` â€” o valor que
+			// Retorno CRU do polling: sem mascara, sem `& 0x8000` Ã¢â‚¬â€ o valor que
 			// o GetAsyncKeyState devolveu, bit a bit.
 			const SHORT rawRButton = GetAsyncKeyState(VK_RBUTTON);
 			LOG("[KEY] hook: ativo=%d |= 0x%02X | RBUTTON=%s LALT=%s SHIFT=%s | GetAsyncKeyState(RBUTTON)=0x%04X | evt=%u\n",
@@ -1772,7 +1788,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 		}
 	}
 
-	// Dynamic Topmost otimizado: sÃ³ muda o Z-order quando a janela em foco muda
+	// Dynamic Topmost otimizado: sÃƒÂ³ muda o Z-order quando a janela em foco muda
 	HWND foreground = GetForegroundWindow();
 	DWORD foregroundPid = 0;
 	GetWindowThreadProcessId(foreground, &foregroundPid);
@@ -1811,11 +1827,11 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 		// nivel. Este teste ficou pra tras.
 		//
 		// `IsDown` le' o ESTADO DO HOOK e so' cai no polling como rede de
-		// seguranca ï¿½ entao funciona com o jogo em foco, que e' exatamente
+		// seguranca Ã¯Â¿Â½ entao funciona com o jogo em foco, que e' exatamente
 		// quando o teste precisa funcionar.
 		//
 		// (KEY_LEFT_ALT e' VK_LMENU; o hook mapeia VK_MENU E VK_LMENU para o
-		// mesmo indice ï¿½ ver o switch em HotkeyHook.h.)
+		// mesmo indice Ã¯Â¿Â½ ver o switch em HotkeyHook.h.)
 		// -------------------------------------------------------------------
 		bool altDown = HotkeyHook::IsDown(HotkeyHook::KEY_LEFT_ALT);
 		if (altDown && !TestMouseRunning.load(std::memory_order_relaxed)) {
@@ -1850,12 +1866,12 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 	}
 
 	// -----------------------------------------------------------------
-	// A CAMERA VEM DO SNAPSHOT ï¿½ NAO DE UMA LEITURA NOVA AQUI.
+	// A CAMERA VEM DO SNAPSHOT Ã¯Â¿Â½ NAO DE UMA LEITURA NOVA AQUI.
 	//
 	// Era `Camera::GetCurrentView(CameraManagerAddr)` neste ponto: 3
 	// `DeviceIoControl` POR FRAME, na THREAD DE RENDER. Dois problemas de uma
 	// vez:
-	//   1. o custo entra no orcamento do frame ï¿½ o pior lugar para uma ida ao
+	//   1. o custo entra no orcamento do frame Ã¯Â¿Â½ o pior lugar para uma ida ao
 	//      kernel, porque bloqueia o Present;
 	//   2. o dado JA' vinha pronto: a MemoryLoop publica `CameraCache` no
 	//      `GSharedData` no mesmo tick (Engine::RefreshViewMatrix).
@@ -1864,7 +1880,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 	// efeito no desenho.
 	// -----------------------------------------------------------------
 
-	// Abre o menu na inicializaÃ§Ã£o para o usuÃ¡rio poder configurar livremente
+	// Abre o menu na inicializaÃƒÂ§ÃƒÂ£o para o usuÃƒÂ¡rio poder configurar livremente
 	static bool firstOpen = true;
 	if (firstOpen) {
 		ShowMenu = true;
@@ -1873,7 +1889,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 	}
 
 	// -----------------------------------------------------------------------
-	// STREAMPROOF + MODO CAPTURA ï¿½ o unico ponto que aplica a escolha do
+	// STREAMPROOF + MODO CAPTURA Ã¯Â¿Â½ o unico ponto que aplica a escolha do
 	// usuario na janela.
 	//
 	// As chamadas sao baratas de proposito: `ApplyStreamProof` guarda o ultimo
@@ -1881,7 +1897,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 	// atomic compare-and-store. Por isso cabem aqui no frame, sem custo.
 	//
 	// Captura LIGADA tem prioridade sobre Streamproof: sem a janela visivel
-	// para o DWM o EpicPen nao captura nada ï¿½ os dois ligos ao mesmo tempo
+	// para o DWM o EpicPen nao captura nada Ã¯Â¿Â½ os dois ligos ao mesmo tempo
 	// se anulavam silenciosamente, e o que se anula e' a captura (o caso que
 	// importa: quem liga captura quer ver o ESP no print).
 	// -----------------------------------------------------------------------
@@ -1889,7 +1905,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 	DirectOverlay::ApplyStreamProof(Configs.Survivor.StreamProof && !Configs.Survivor.CaptureMode);
 
 	// Qualidade do contorno do texto do ESP (9 = Ultra / 4 = Rapida).
-	// Atribuicao idempotente por frame ï¿½ nao ha custo em repetir o mesmo valor
+	// Atribuicao idempotente por frame Ã¯Â¿Â½ nao ha custo em repetir o mesmo valor
 	// (GEspStrokePasses e' lido por OSImGui::StrokeText, mesma thread).
 	GEspStrokePasses = (Configs.Survivor.EspTextQuality >= 8) ? 8 : 4;
 
@@ -1917,7 +1933,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 		const ImVec4 acento     = ImVec4(0.29f, 0.89f, 0.71f, 1.00f);  // ciano (inspirado Neverlose)
 		const ImVec4 acentoClr  = ImVec4(0.62f, 0.74f, 0.70f, 1.00f);
 
-		const bool menuAberto = ImGui::Begin("PubgExt", nullptr,
+		const bool menuAberto = ImGui::Begin("Panel", nullptr,
 			ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
 			ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoScrollbar |
 			ImGuiWindowFlags_NoScrollWithMouse);
@@ -1927,7 +1943,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 		const ImVec2 posJanela = ImGui::GetWindowPos();
 		if (menuAberto) {
 			// -----------------------------------------------------------------
-			// MOLDURA DO MENU ï¿½ 1 px de luz + filete de acento no topo.
+			// MOLDURA DO MENU Ã¯Â¿Â½ 1 px de luz + filete de acento no topo.
 			//
 			// Na borda: o tema zera WindowBorderSize, entao a moldura e'
 			// DESENHADA com alpha de verdade. Branco a 6% compoe sobre o
@@ -1963,10 +1979,10 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 					IM_COL32(74, 227, 181, 180), IM_COL32(74, 227, 181, 0));
 				ImGui::SetCursorScreenPos(ImVec2(p.x + 12.0f, p.y + 12.0f));
 				ImGui::PushFont(DirectOverlay::UiTitleFont);
-				ImGui::TextColored(ImVec4(0.83f, 0.92f, 0.90f, 1.00f), "@HARDHACKYT");
+				ImGui::TextColored(ImVec4(0.83f, 0.92f, 0.90f, 1.00f), "ESP");
 				ImGui::PopFont();
 				ImGui::SetCursorScreenPos(ImVec2(p.x + 12.0f, p.y + 36.0f));
-				ImGui::TextDisabled("ESP somente leitura");
+				ImGui::TextDisabled("read-only");
 				ImGui::SetCursorScreenPos(ImVec2(p.x, p.y + 68.0f));
 			}
 
@@ -2031,7 +2047,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 				ImGui::InvisibleButton("##arrasto_menu", ImVec2(hdrW, hdrH));
 				if (ImGui::IsItemActive() && ImGui::IsMouseDragging(ImGuiMouseButton_Left)) {
 					const ImVec2 delta = ImGui::GetIO().MouseDelta;
-					ImGui::SetWindowPos("PubgExt", ImVec2(posJanela.x + delta.x, posJanela.y + delta.y));
+					ImGui::SetWindowPos("Panel", ImVec2(posJanela.x + delta.x, posJanela.y + delta.y));
 				}
 				const ImVec2 cursorDepois = ImGui::GetCursorScreenPos();
 
@@ -2049,7 +2065,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 				ImGui::PopFont();
 
 				ImGui::SetCursorScreenPos(ImVec2(hdrMin.x + 17.0f, hdrMin.y + 34.0f));
-				ImGui::TextDisabled("@Hardhackyt  /  ESP somente leitura (read-only)");
+				ImGui::TextDisabled("external overlay / read-only");
 
 				// status pill
 				std::string textoStatus;
@@ -2139,7 +2155,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 				// Fundo escuro semi-transparente atras de TODO texto do ESP
 				// (nome/distancia/arma, loot, veiculo, granada e o HUD). O
 				// desenho e' feito por OSImGui::TextWithBg/StrokeTextWithBg,
-				// chamados pelo PlayerEsp â€” o menu aqui so' liga/desliga.
+				// chamados pelo PlayerEsp Ã¢â‚¬â€ o menu aqui so' liga/desliga.
 				Seccao(L("TEXTO DO ESP"));
 				ImGui::Checkbox(L("Fundo atras do texto"), &Configs.Survivor.TextBackground);
 				if (Configs.Survivor.TextBackground) {
@@ -2157,7 +2173,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 				// (OS-ImGui.cpp): 9 = 8 contornos + corpo (Ultra), 4 = so' os 4
 				// eixos + corpo (Rapida). Cada string de ESP paga 1 AddText por
 				// passada; com 30+ jogadores o texto e' a maior fatia da CPU do
-				// overlay ï¿½ "Rapida" e' o primeiro item a mexer quando o FPS
+				// overlay Ã¯Â¿Â½ "Rapida" e' o primeiro item a mexer quando o FPS
 				// cair em partida cheia.
 				{
 					static const char* kQualidades[] = { "Ultra (maxima nitidez)", "Rapida (menos CPU)" };
@@ -2174,11 +2190,11 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 				// ---------------- Visibilidade ----------------
 				// O SINAL MEDIDO NA 2610.1.1.65: `LastTimeScreenRenderered`
 				// (Class + 0x750, o mesmo slot do `Eyes`). Aqui ficam o
-				// liga/desliga, a tolerancia e ï¿½ o que importa ï¿½ os NUMEROS
+				// liga/desliga, a tolerancia e Ã¯Â¿Â½ o que importa Ã¯Â¿Â½ os NUMEROS
 				// que o Engine mediu no ultimo tick.
 				//
 				// POR QUE OS NUMEROS FICAM NA TELA: "a cor nao muda" tem
-				// quatro causas e o olho nao separa nenhuma ï¿½
+				// quatro causas e o olho nao separa nenhuma Ã¯Â¿Â½
 				//   toggle desligado / base de tempo inexistente /
 				//   campo que nao avanca para inimigo / tolerancia errada.
 				// Sem a leitura ao vivo, diagnosticar isso exige abrir o
@@ -2205,19 +2221,19 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 					// (no publico fica so' o toggle e a tolerancia)
 					// ---- LEITURA AO VIVO (thread de memoria -> frameData) ----
 					// -----------------------------------------------------------------
-					// LEITURA AO VIVO ï¿½ e agora ela mostra a coisa CERTA.
+					// LEITURA AO VIVO Ã¯Â¿Â½ e agora ela mostra a coisa CERTA.
 					//
 					// A conta nao usa base de tempo: o veredito vem de "o campo
 					// ficou parado quanto tempo". Entao o numero util e'' `parado`,
-					// em ms, por ator ï¿½ nao um "t" que dependia do GameState.
+					// em ms, por ator Ã¯Â¿Â½ nao um "t" que dependia do GameState.
 					// -----------------------------------------------------------------
 					// -----------------------------------------------------------------
-					// QUAL CAMPO ESTA'' EM USO ï¿½ e os TRES numeros.
+					// QUAL CAMPO ESTA'' EM USO Ã¯Â¿Â½ e os TRES numeros.
 					//
 					// A duvida "funciona?" virou medicao: submit (0x748) e render
 					// (0x74C) acompanham o frustum; on-screen (0x750) e'' o que a
 					// PAREDE corta. Com os tres na tela, da'' para ver em partida
-					// qual deles congela ï¿½ sem abrir log.
+					// qual deles congela Ã¯Â¿Â½ sem abrir log.
 					// -----------------------------------------------------------------
 					if (frameData.VisCampo >= 0) {
 						static const char* kNome[3] = { "0x748 submit", "0x74C render", "0x750 on-screen" };
@@ -2254,7 +2270,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 #endif
 
 					// -----------------------------------------------------------------
-					// AVISO DA COR ï¿½ porque "nao vi diferenca" tambem pode ser a COR,
+					// AVISO DA COR Ã¯Â¿Â½ porque "nao vi diferenca" tambem pode ser a COR,
 					// e nao o sinal. O default antigo do "Oculto" era branco, e o
 					// config salvo continua branco: a caixa verde vira branca, muda
 					// pouco, e o recurso parece morto mesmo funcionando.
@@ -2279,14 +2295,14 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 				// para a aba WORLD, junto com o loot.
 				//
 				// POR QUE: os tres sao a MESMA coisa do ponto de vista de quem
-				// usa ï¿½ "o que existe no mapa e nao e' jogador". Estavam
+				// usa Ã¯Â¿Â½ "o que existe no mapa e nao e' jogador". Estavam
 				// separados so' por acidente historico (o loot saiu daqui
 				// quando o catalogo cresceu e nao caberia mais), e isso deixava
 				// o usuario procurando em duas abas coisas que ele pensa
 				// juntas.
 				//
 				// Fica so' o ponteiro, no mesmo estilo do que ja' existia para
-				// o loot ï¿½ senao quem procurar aqui acha que a opcao sumiu.
+				// o loot Ã¯Â¿Â½ senao quem procurar aqui acha que a opcao sumiu.
 				ImGui::EndChild();
 				ImGui::NextColumn();
 
@@ -2296,7 +2312,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 				// ser ALCANCAVEL na 2610.1.1.65: com `VisCheck` ligado, quem
 				// esta' atras de parede cai nela (ver PlayerEsp, escolha entre
 				// BoxColour e TextColour). Desligado, o ESP continua fail-open
-				// e ela nao aparece ï¿½ o campo e' o MESMO, so' muda se o sinal
+				// e ela nao aparece Ã¯Â¿Â½ o campo e' o MESMO, so' muda se o sinal
 				// de visibilidade esta' sendo medido.
 				Seccao(L("CORES"));
 				ColourEdit4(L("Caixa do inimigo"), Configs.Survivor.BoxColour);
@@ -2312,7 +2328,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 				// =========================================================
 				// (O bloco do VisCheck que ficava AQUI foi para a secao
 				// "Visibilidade", acima de Mundo.) Ele nasceu junto das cores
-				// com a justificativa de que "o efeito e' cor" ï¿½ e essa
+				// com a justificativa de que "o efeito e' cor" Ã¯Â¿Â½ e essa
 				// justificativa custou achar o controle: quem procurava
 				// visibilidade olhava a secao "Visibilidade", que tinha sido
 				// apagada. Controle de visibilidade mora na secao de
@@ -2320,7 +2336,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 				// =========================================================
 
 				// =========================================================
-				// ESPESSURA DO TRACO ï¿½ da CAIXA e do ESQUELETO.
+				// ESPESSURA DO TRACO Ã¯Â¿Â½ da CAIXA e do ESQUELETO.
 				//
 				// Fica junto das CORES de proposito: e' o mesmo tipo de
 				// decisao visual ("como o ESP aparece"), e separar em outra
@@ -2346,11 +2362,11 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 					ImGui::SetTooltip(L("interpolacao da caixa entre frames (mata o tremor do esqueleto animado)\ndesligado = caixa bruta, 100% instantanea"));
 
 				// =========================================================
-				// LAYOUT DO ESP â€” PREVIEW ARRASTAVEL
+				// LAYOUT DO ESP Ã¢â‚¬â€ PREVIEW ARRASTAVEL
 				//
 				// A GEOMETRIA e' a mesma do ESP (ESP/EspLayout.h). Isso nao e'
 				// detalhe: se o preview calculasse por conta propria, na
-				// primeira divergencia ele passaria a mentir â€” voce arrasta
+				// primeira divergencia ele passaria a mentir Ã¢â‚¬â€ voce arrasta
 				// num lugar e o texto sai em outro.
 				//
 				// COMO FUNCIONA: cada elemento e' um chip arrastavel.
@@ -2375,12 +2391,12 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 					//
 					// A versao anterior reservava a area com um InvisibleButton. Ele e'
 					// um BOTAO: fica HOVERED no frame em que o mouse desce, e o ImGui
-					// entrega o `ActiveId` pro PRIMEIRO item que reage â€” ou seja, a area
+					// entrega o `ActiveId` pro PRIMEIRO item que reage Ã¢â‚¬â€ ou seja, a area
 					// roubava o clique dos chips, que sao submetidos DEPOIS.
 					//
 					// Era esse o "so' consegui arrastar o kills e com muito custo": o
 					// chip so' vencia quando o ImGui ainda lembrava do hover do frame
-					// anterior. `Dummy` reserva o mesmo espaco e NAO interage â€” so' os
+					// anterior. `Dummy` reserva o mesmo espaco e NAO interage Ã¢â‚¬â€ so' os
 					// chips disputam o mouse, e cada um tem o seu retangulo.
 					// -----------------------------------------------------------------
 					ImGui::Dummy(ImVec2(areaL, areaA));
@@ -2390,13 +2406,13 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 					dl->AddRectFilled(areaP, areaB, IM_COL32(13, 14, 18, 255), 6.0f);
 					dl->AddRect(areaP, areaB, IM_COL32(255, 255, 255, 20), 6.0f);
 
-					// "Boneco" de referencia â€” a mesma nocao de caixa que o ESP
+					// "Boneco" de referencia Ã¢â‚¬â€ a mesma nocao de caixa que o ESP
 					// usa (topo = cabeca, base = pe', halfW = metade da largura).
 					EspLayout::Caixa cx;
 					cx.cx     = areaP.x + areaL * 0.5f;
 					// O boneco fica mais para BAIXO do que o centro: os elementos
 					// de TOPO empilham ACIMA dele (4 elementos x ~23 px = ~92 px)
-					// e precisam caber dentro da area â€” antes eles saiam por cima
+					// e precisam caber dentro da area Ã¢â‚¬â€ antes eles saiam por cima
 					// e ficavam fora da regiao reservada.
 					cx.top    = areaP.y + 140.0f;
 					cx.bottom = cx.top + 150.0f;
@@ -2437,7 +2453,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 						// A barra de vida tem DOIS formatos: horizontal nas ancoras de
 						// topo/base e VERTICAL nas laterais (ver PlayerEsp.cpp). Mostrar
 						// ela sempre como um retangulo de texto faria o preview mentir
-						// justamente sobre a coisa que o usuario esta' posicionando â€” e
+						// justamente sobre a coisa que o usuario esta' posicionando Ã¢â‚¬â€ e
 						// pior, o empilhamento sairia errado, porque a altura da barra
 						// vertical e' a altura da CAIXA, nao a de uma linha de texto.
 						// -----------------------------------------------------------------
@@ -2457,7 +2473,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 						}
 
 						// Estado da pilha ANTES deste elemento. Guardar e' o que
-						// permite recalcular o encaixe sem avanÃ§ar a pilha duas
+						// permite recalcular o encaixe sem avanÃƒÂ§ar a pilha duas
 						// vezes (o que deslocaria todos os elementos seguintes).
 						const EspLayout::Pilha antes = pilha;
 
@@ -2527,7 +2543,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 
 						if (ehBarra) {
 							// A barra e' desenhada COM A FORMA e com um
-							// preenchimento de exemplo (62%) â€” so' para dar a
+							// preenchimento de exemplo (62%) Ã¢â‚¬â€ so' para dar a
 							// leitura de "isto e' a vida" sem precisar de rotulo
 							// em cima (que nao cabe numa barra de 6 px).
 							const float r = 3.0f;
@@ -2649,7 +2665,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 				//
 				// O rotulo diz "(aimbot + RCS)" de proposito: neste cheat os
 				// dois movem a vista pelo MESMO caminho (InjectMouseMove) e o
-				// RCS e' quem mais puxa o pitch â€” se o gate valesse so' no
+				// RCS e' quem mais puxa o pitch Ã¢â‚¬â€ se o gate valesse so' no
 				// aimbot, o recuo continuaria subindo a mira. Ver o bloco de
 				// comentario em SDK/Aimbot.cpp.
 				// ---------------------------------------------------------
@@ -2691,7 +2707,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 				//
 				// `Deg per count` e' o unico numero que o RCS nao deduz
 				// sozinho: depende da sensibilidade in-game, que nao esta'
-				// legivel em memoria. O botao MEDE em vez de chutar â€” pulso de
+				// legivel em memoria. O botao MEDE em vez de chutar Ã¢â‚¬â€ pulso de
 				// mouse conhecido, le o giro da vista, divide, e desfaz.
 				// ---------------------------------------------------------
 				ImGui::SetNextItemWidth(220.0f);
@@ -2740,7 +2756,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 
 				// Largura propria (220 px): sem isto o hitbox do checkbox
 				// cobriria a linha inteira e o botao ao lado ficaria DENTRO da
-				// area de clique dele ï¿½ clicar em "Reset RCS state" podia
+				// area de clique dele Ã¯Â¿Â½ clicar em "Reset RCS state" podia
 				// inverter a direcao no mesmo clique.
 				ImGui::CheckboxW(L("Invert direction"), &Configs.Aimbot.RCSInvert, 220.0f);
 				ImGui::SameLine(240.0f);
@@ -2759,7 +2775,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 				// Config/AimbotConfig.h e em SDK/Aimbot.cpp.
 				//
 				// A leitura do que ele aplicou (rampa/jitter/adiou) esta' no
-				// log [RCS] 1x/s ï¿½ e' como se mede se a forca esta' alta demais.
+				// log [RCS] 1x/s Ã¯Â¿Â½ e' como se mede se a forca esta' alta demais.
 				// ---------------------------------------------------------
 				ImGui::Checkbox(L("Humanizar o RCS"), &Configs.Aimbot.RCSHumanize);
 				if (ImGui::IsItemHovered())
@@ -2781,7 +2797,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 							"0 = compensa no talo desde o primeiro frame (sem reacao)."));
 
 					// -----------------------------------------------------
-					// SERVO LAG ï¿½ o controle que conserta o sinal.
+					// SERVO LAG Ã¯Â¿Â½ o controle que conserta o sinal.
 					//
 					// Sem ele a vista NUNCA sobe durante a rajada: a
 					// compensacao sai no mesmo frame do tiro. Com ele a
@@ -2822,7 +2838,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 					// `devendo` e' o number que denuncia o servo: durante a
 					// rajada ele fica ALTO e serpenteia. Cravado em 0.00 com
 					// `Suavidade` > 0 significa que o servo nao esta' sendo
-					// alimentado ï¿½ sensor morto, arma nao lida, ou toggle.
+					// alimentado Ã¯Â¿Â½ sensor morto, arma nao lida, ou toggle.
 					ImGui::Text(L("mao  lat %.0f ms   ganho %.3f   passo %.2f   devendo %.2f   ruido %.2f"),
 						r.lagMs, r.gainHz, r.stepY, r.owedY, r.noiseY);
 					if (Configs.Aimbot.RCSAutoCalibrate) {
@@ -2845,7 +2861,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 				// ---------------- HUD de tela ----------------
 				// Contador de espectadores + "Closest Enemy". A posicao agora
 				// vem do config (HudX/HudY) e o HUD e' ARRASTAVEL com o botao
-				// esquerdo â€” mas so' com o MENU ABERTO: fechado, a janela do
+				// esquerdo Ã¢â‚¬â€ mas so' com o MENU ABERTO: fechado, a janela do
 				// overlay tem WS_EX_TRANSPARENT e o clique vai pro jogo.
 				Seccao(L("HUD (ESPECTADORES / MAIS PERTO)"));
 				ImGui::Checkbox(L("HUD arrastavel com o mouse"), &Configs.Survivor.HudDraggable);
@@ -2906,7 +2922,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 						"da Streamproof) e recria a janela no backend LEGADO na hora.\n"
 						"Use antes de tirar print com o EpicPen e depois desligue se quiser\n"
 						"voltar a ficar invisivel nas streams. Ao ligar, um flash da janela\n"
-						"e' esperado ï¿½ ela e' recriada em vida."));
+						"e' esperado Ã¯Â¿Â½ ela e' recriada em vida."));
 
 				// ---------------- Mira central custom ----------------
 				Seccao(L("Mira central custom"));
@@ -2925,10 +2941,10 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 			if (ActiveTab == 3) {
 
 				// -----------------------------------------------------------------
-				// OBJETOS DO MUNDO ï¿½ secao nova, no TOPO da aba.
+				// OBJETOS DO MUNDO Ã¯Â¿Â½ secao nova, no TOPO da aba.
 				//
 				// Veiculo e airdrop vieram de VISUALS: os tres (junto com o
-				// loot logo abaixo) sao a mesma pergunta para quem usa ï¿½ "o que
+				// loot logo abaixo) sao a mesma pergunta para quem usa Ã¯Â¿Â½ "o que
 				// existe no mapa que nao e' jogador". Estavam em duas abas por
 				// acidente historico.
 				//
@@ -2959,7 +2975,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 				// SNAPSHOT do catalogo. A thread de memoria continua
 				// inserindo enquanto a gente desenha: iterar o map original
 				// aqui seria corrida (o rebalanceamento da arvore invalida
-				// o iterador). Copia sob o mutex e desenha a copia â€” o lock
+				// o iterador). Copia sob o mutex e desenha a copia Ã¢â‚¬â€ o lock
 				// NAO fica preso durante o ImGui.
 				std::map<std::string, bool> catalogo;
 				{
@@ -2985,7 +3001,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 				};
 
 				// =========================================================
-				// FILTRO POR SUBSTRING ï¿½ o mecanismo UNICO para arma, mira e
+				// FILTRO POR SUBSTRING Ã¯Â¿Â½ o mecanismo UNICO para arma, mira e
 				// acessorio.
 				//
 				// Por que depois do snapshot: a lista mostra quantos itens do
@@ -2995,7 +3011,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 				// Por que a lista e' um std::vector e nao um campo por
 				// categoria: o usuario cria quantas quiser, e a regra e' a
 				// mesma para todas. "Weapon" pega arma, "Scope" pega mira,
-				// "Muzzle" pega acessorio de cano ï¿½ sem um `if` por tipo.
+				// "Muzzle" pega acessorio de cano Ã¯Â¿Â½ sem um `if` por tipo.
 				// =========================================================
 				{
 					auto& subs = Configs.Survivor.LootSubFilters;
@@ -3062,7 +3078,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 						for (int i = 0; i < (int)subs.size(); i++) {
 							ImGui::PushID(i);
 
-							// LARGURA DA COLUNA DO TOGGLE ï¿½ e nao a linha inteira.
+							// LARGURA DA COLUNA DO TOGGLE Ã¯Â¿Â½ e nao a linha inteira.
 							// Com o `Checkbox` antigo (largura = regiao de
 							// conteudo) o trilho ia para a borda direita da aba
 							// e o `SameLine` seguinte jogava o NOME DO FILTRO
@@ -3090,7 +3106,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 						// ---- acao em massa sobre o filtro INDIVIDUAL ----
 						// O substring nao substitui o individual: um decide por
 						// padrao, o outro por item. Estes dois botoes levam o
-						// padrao para o individual de uma vez ï¿½ e' o que faz
+						// padrao para o individual de uma vez Ã¯Â¿Â½ e' o que faz
 						// "esconder tudo que tem 'Muzzle'" continuar valendo
 						// mesmo se a substring for apagada depois.
 						// LARGURA DIVIDIDA, nao automatica: dois botoes de texto
@@ -3174,12 +3190,12 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 							if ((int)ClassifyLootRaw(kv.first) != ci) continue;
 
 							// PushID(nome BRUTO): loop de checkboxes com
-							// label repetido colidiria o ID do widget ï¿½
+							// label repetido colidiria o ID do widget Ã¯Â¿Â½
 							// aqui o ID e' o proprio nome do item.
 							ImGui::PushID(kv.first.c_str());
 							bool visivel = kv.second;
 							// LABEL = nome limpo (o que a pessoa le).
-							// A CHAVE continua sendo o nome BRUTO (kv.first) ï¿½ e' ela que
+							// A CHAVE continua sendo o nome BRUTO (kv.first) Ã¯Â¿Â½ e' ela que
 							// persiste no LootItemFilter. Separar label de chave deixa a
 							// lista clean sem arriscar a config salva.
 							const std::string& rotulo = CleanEntityName(kv.first); // ref p/ o memo (28/10)
@@ -3189,7 +3205,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 							}
 							// MARCA O QUE O FILTRO DE SUBSTRING ESTA' ESCONDENDO.
 							// Sem isso o checkbox aparece marcado e o item nao
-							// aparece no mapa ï¿½ e o usuario conclui que "o ESP
+							// aparece no mapa Ã¯Â¿Â½ e o usuario conclui que "o ESP
 							// esta' quebrado". O individual nao vence o padrao:
 							// por isso a marca, em vez de reescrever o checkbox.
 							if (!Configs.Survivor.LootRawPassaSubFiltro(kv.first)) {
@@ -3247,12 +3263,12 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 			if (ActiveTab == 5) {
 
 				// -----------------------------------------------------------------
-				// IDIOMA ï¿½ PRIMEIRA COISA DA ABA, e nao por acaso.
+				// IDIOMA Ã¯Â¿Â½ PRIMEIRA COISA DA ABA, e nao por acaso.
 				//
 				// O combo NAO passa por `L(...)`: se ele usasse o texto traduzido
 				// como rotulo, trocar de idioma mudaria o proprio ID do widget no
 				// meio do frame. O rotulo fica em dois idiomas fixos ("Idioma /
-				// Language") e a LISTA de opcoes tambem ï¿½ e' a unica coisa da UI
+				// Language") e a LISTA de opcoes tambem Ã¯Â¿Â½ e' a unica coisa da UI
 				// que nao deve mudar junto com o idioma.
 				// -----------------------------------------------------------------
 				{
@@ -3296,14 +3312,14 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 				ImGui::Checkbox(L("Debug logs (CENSO / LOOTDIAG)"), &Configs.Survivor.DebugLogs);
 
 				// =============================================================
-				// DRIVER ï¿½ veredito do anti-cheat e mapeamento manual
+				// DRIVER Ã¯Â¿Â½ veredito do anti-cheat e mapeamento manual
 				// =============================================================
 				//
 				// POR QUE ESTES DOIS BOTOES EXISTEM
 				//
 				// O gate automatico espera o TslGame.exe e SO' ENTAO checa o
 				// anti-cheat. Medido no teste 2: quando o jogo aparece na lista
-				// de processos, o BattlEye JA' subiu o BEDaisy.sys ï¿½ a janela
+				// de processos, o BattlEye JA' subiu o BEDaisy.sys Ã¯Â¿Â½ a janela
 				// entre os dois nao existe do jeito que eu implementei. Resultado
 				// pratico: o gate bloqueia sempre e o cheat nunca mapeia.
 				//
@@ -3315,7 +3331,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 				//                  Responde "o gate esta' certo?" com dado.
 				//
 				//   MAP NOW      : mapeia na hora, sem o gate. Quem aperta assume
-				//                  a decisao ï¿½ e' o caminho para quando o gate e' o
+				//                  a decisao Ã¯Â¿Â½ e' o caminho para quando o gate e' o
 				//                  obstaculo e o usuario sabe que a maquina esta'
 				//                  limpa.
 				//
@@ -3338,17 +3354,17 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 				//
 				// As TRES cores sao empurradas (normal / hover / active): o
 				// `ButtonEx` deste fork agora le' `ImGuiCol_Button*`, e sem as
-				// tres o botao vermelho ficaria com hover CIANO do tema ï¿½ o
+				// tres o botao vermelho ficaria com hover CIANO do tema Ã¯Â¿Â½ o
 				// aviso vermelho desapareceria justamente quando a mao esta' em
 				// cima do botao que mapeia o driver.
 				ImGui::PushStyleColor(ImGuiCol_Button,        ImVec4(0.55f, 0.12f, 0.12f, 1.00f));
 				ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.72f, 0.16f, 0.16f, 1.00f));
 				ImGui::PushStyleColor(ImGuiCol_ButtonActive,  ImVec4(0.88f, 0.22f, 0.22f, 1.00f));
 				if (ImGui::Button(L("MAP NOW (mapeia sem o gate)"))) {
-					LOG("[!] MAP NOW pelo menu ï¿½ mapeando SEM o gate\n");
+					LOG("[!] MAP NOW pelo menu Ã¯Â¿Â½ mapeando SEM o gate\n");
 
 					if (TargetProcess.driver.DriverVersionOk()) {
-						LOG("[*] ja' existe driver desta build (0x%08X) ï¿½ nada a fazer\n",
+						LOG("[*] ja' existe driver desta build (0x%08X) Ã¯Â¿Â½ nada a fazer\n",
 						    TargetProcess.driver.driverVersion);
 					} else {
 						TargetProcess.driver.Cleanup();
@@ -3369,7 +3385,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 				    (unsigned long long)TargetProcess.driver.GetSeed());
 
 				// ---------------------------------------------------------
-				// TELEMETRIA KEVENT v5 ï¿½ saude do protocolo em tempo real.
+				// TELEMETRIA KEVENT v5 Ã¯Â¿Â½ saude do protocolo em tempo real.
 				//
 				// badSig    sobiu  -> alguem tocou na shared memory que nao era
 				//                       o cliente (o driver rejeitou o lote). Em
@@ -3400,13 +3416,13 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 					}
 				}
 				// =============================================================
-				// PAINEL DE DESEMPENHO ï¿½ INSTRUMENTACAO DA AUDITORIA
+				// PAINEL DE DESEMPENHO Ã¯Â¿Â½ INSTRUMENTACAO DA AUDITORIA
 				// =============================================================
 				//
 				// POR QUE ESTE PAINEL EXISTE
 				//
 				// Otimizacao sem medicao e'' chute. Este projeto ja'' pagou caro
-				// por isso tres vezes (`MaskRight`, `srand`, `NameShlMask`) ï¿½ nas
+				// por isso tres vezes (`MaskRight`, `srand`, `NameShlMask`) Ã¯Â¿Â½ nas
 				// tres, um "conserto" em cima de sintoma. Aqui a regra e'' inversa:
 				// mede, muda UMA coisa, mede de novo no mesmo cenario.
 				//
@@ -3532,7 +3548,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 						// Sem tratamento, `DXGI_STATUS_OCCLUDED` faz o Present
 						// voltar na hora e o loop gira milhares de vezes/s. Um
 						// numero aqui > 0 com `render` acima do refresh CONFIRMA
-						// o cenario ï¿½ e deixa de ser teoria.
+						// o cenario Ã¯Â¿Â½ e deixa de ser teoria.
 						{
 							const uint64_t ocl = Perf::C.oclusoes.load(std::memory_order_relaxed);
 							if (ocl) ImGui::TextColored(ImVec4(1.0f, 0.6f, 0.2f, 1.0f),
@@ -3545,7 +3561,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 						// O auditor CALCULOU "9 AddText por string" e "11 medicoes,
 						// 10 redundantes". Aqui os dois viram numero real. Se
 						// `addText/frame` for da ordem de milhares, o contorno de
-						// 8 copias e' o dominante do ESP ï¿½ e nao a leitura de
+						// 8 copias e' o dominante do ESP Ã¯Â¿Â½ e nao a leitura de
 						// memoria, que e' onde todo mundo olha primeiro.
 						{
 							static uint64_t pAdd = 0, pCalc = 0, pHit = 0, pMiss = 0;
@@ -3676,7 +3692,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 	// =======================================================================
 	// GATE DE DESENHO DE JOGO (ESP, FOV circle, radar, HUD)
 	//
-	// Antes: `frameData.UWorld != 0`. Isso NAO separa "partida" de "lobby" â€” o
+	// Antes: `frameData.UWorld != 0`. Isso NAO separa "partida" de "lobby" Ã¢â‚¬â€ o
 	// lobby tambem tem UWorld. Consequencia medida pelo usuario: ao sair da
 	// partida o gate continuava aberto e o ESP desenhava a ULTIMA lista de
 	// atores congelada por cima da tela do lobby, para sempre.
@@ -3730,7 +3746,7 @@ if (Configs.Survivor.DebugLogs && (primeiroMask || maskAgora != ultimoMask)) {
 		GRadar.Render(frameData);
 	}
 
-	// Mira central custom: e' utilitario de TELA, nao dado de partida â€” o
+	// Mira central custom: e' utilitario de TELA, nao dado de partida Ã¢â‚¬â€ o
 	// usuario pode querer a mira no lobby tambem (era o comportamento de antes,
 	// quando o gate era `UWorld != 0`). Por isso ela fica FORA do gate novo e
 	// mantem o gate antigo: nao le' nada do snapshot, entao nao existe "dado
@@ -3765,25 +3781,25 @@ LONG WINAPI CrashHandler(EXCEPTION_POINTERS* exceptionInfo) {
 }
 
 // ===========================================================================
-// BattlEye ï¿½ o "sinal de vida" que decide SE vale a pena mapear agora.
+// BattlEye Ã¯Â¿Â½ o "sinal de vida" que decide SE vale a pena mapear agora.
 //
 // POR QUE ISTO EXISTE
 //
 // O kdmapper NAO passa pelo NtLoadDriver para o NOSSO driver: ele aloca pool,
 // copia a imagem e chama o entry point na mao. E' por isso que o callback de
-// IMAGEM CARREGADA do BattlEye nao ve o nosso driver ï¿½ essa e' a vantagem
+// IMAGEM CARREGADA do BattlEye nao ve o nosso driver Ã¯Â¿Â½ essa e' a vantagem
 // principal da tecnica.
 //
 // Mas duas coisas nossas SAO observaveis com o BE ativo:
 //
 //   1. o passo do driver Intel usa NtLoadDriver de verdade (service.cpp),
 //      e esse dispara os callbacks de imagem e de registro;
-//   2. o nosso driver cria um DEVICE OBJECT e um SYMLINK ï¿½ IoCreateDevice e
+//   2. o nosso driver cria um DEVICE OBJECT e um SYMLINK Ã¯Â¿Â½ IoCreateDevice e
 //      IoCreateSymbolicLink sao visiveis para quem tem
 //      ObRegisterCallbacks/CmRegisterCallbackEx registrado.
 //
 // Entao mapear com o BE rodando e' mensuravelmente pior do que mapear fora
-// desse intervalo. Nao torna seguro ï¿½ so' escolhe a hora menos ruim.
+// desse intervalo. Nao torna seguro Ã¯Â¿Â½ so' escolhe a hora menos ruim.
 //
 // O QUE ESTA FUNCAO NAO E'
 //
@@ -3820,13 +3836,13 @@ static bool ProcessoExiste(const char* nome)
 }
 
 // ---------------------------------------------------------------------------
-// GateAntiCheat ï¿½ espera o anti-cheat sair, com teto.
+// GateAntiCheat Ã¯Â¿Â½ espera o anti-cheat sair, com teto.
 //
 // Devolve TRUE quando pode mapear. FALSE se GIsRunning caiu (o He fechou o
 // cheat enquanto esperava) ou se o teto foi atingido.
 //
 // O teto existe pra nao travar o cheat para sempre: se o anti-cheat nao sair em
-// `tentativasMax * 10s`, o chamador segue SEM driver ï¿½ que e' o comportamento
+// `tentativasMax * 10s`, o chamador segue SEM driver Ã¯Â¿Â½ que e' o comportamento
 // "sem ESP", e nao "mapeado exposto".
 // ---------------------------------------------------------------------------
 static bool GateAntiCheat(int tentativasMax)
@@ -3837,7 +3853,7 @@ static bool GateAntiCheat(int tentativasMax)
 		// O DRIVER SUBIU PELO BOTAO ENQUANTO ESTE LACO GIRAVA?
 		//
 		// Entao nao ha' nada a bloquear: o objetivo do gate era decidir SE
-		// valia mapear, e o mapeamento ja' aconteceu ï¿½ por decisao explicita de
+		// valia mapear, e o mapeamento ja' aconteceu Ã¯Â¿Â½ por decisao explicita de
 		// quem esta' na frente da maquina.
 		//
 		// Sem esta checagem, o laco gira o teto inteiro (5 min) e o
@@ -3845,7 +3861,7 @@ static bool GateAntiCheat(int tentativasMax)
 		// teste mostrou: driver mapeado + gate bloqueando + ESP nenhum.
 		// -------------------------------------------------------------------
 		if (GMapeadoManual.load(std::memory_order_relaxed)) {
-			LOG("[+] MAP NOW rodou durante o gate ï¿½ driver ja' esta' no ar.\n");
+			LOG("[+] MAP NOW rodou durante o gate Ã¯Â¿Â½ driver ja' esta' no ar.\n");
 			LOG("[+] Nao ha' o que bloquear: seguindo para a inicializacao.\n");
 			return true;
 		}
@@ -3854,9 +3870,9 @@ static bool GateAntiCheat(int tentativasMax)
 
 		if (!e.Ativo()) {
 			if (i > 0)
-				LOG("[+] anti-cheat saiu depois de %d tentativa(s) ï¿½ mapeando agora\n", i);
+				LOG("[+] anti-cheat saiu depois de %d tentativa(s) Ã¯Â¿Â½ mapeando agora\n", i);
 			else
-				LOG("[+] anti-cheat limpo ï¿½ mapeando agora\n");
+				LOG("[+] anti-cheat limpo Ã¯Â¿Â½ mapeando agora\n");
 
 			// Servico INSTALADO nao bloqueia, mas merece uma linha: se o modulo
 			// aparecer depois, este log e' o que explica o que mudou.
@@ -3867,7 +3883,7 @@ static bool GateAntiCheat(int tentativasMax)
 
 		if (i == 0) {
 			LOG("[!] ==================================================\n");
-			LOG("[!] ANTI-CHEAT ATIVO ï¿½ mapeamento BLOQUEADO\n");
+			LOG("[!] ANTI-CHEAT ATIVO Ã¯Â¿Â½ mapeamento BLOQUEADO\n");
 			LOG("[!]   %s\n", e.Resumo().c_str());
 			LOG("[!]\n");
 			LOG(LIT("[!] O kdmapper nao dispara o callback de imagem carregada do BE,\n"));
@@ -3886,15 +3902,15 @@ static bool GateAntiCheat(int tentativasMax)
 	if (!GIsRunning) return false;
 
 	LOG("[-] anti-cheat nao saiu dentro do teto. Seguindo SEM driver.\n");
-	LOG("[-] (o cheat abre, mas sem leitura de memoria ï¿½ sem ESP)\n");
+	LOG("[-] (o cheat abre, mas sem leitura de memoria Ã¯Â¿Â½ sem ESP)\n");
 	return false;
 }
 
 // (A declaracao da `GMapeadoManual` esta' NO TOPO do arquivo, junto dos
-//  prototipos ï¿½ o menu do ImGui a usa antes deste ponto.)
+//  prototipos Ã¯Â¿Â½ o menu do ImGui a usa antes deste ponto.)
 
 // ===========================================================================
-// DESCARREGAR O DRIVER AO SAIR ï¿½ o que faltava no caminho do END.
+// DESCARREGAR O DRIVER AO SAIR Ã¯Â¿Â½ o que faltava no caminho do END.
 //
 // ==================== O QUE ACONTECIA ANTES ====================
 //
@@ -3923,7 +3939,7 @@ static bool GateAntiCheat(int tentativasMax)
 //
 //   1) GIsRunning = false
 //      A MemoryLoop (a unica thread que fala com o driver em regime) sai do
-//      laco. Como ela pode ter uma leitura EM VOO, isto nao e' garantia ï¿½ e'
+//      laco. Como ela pode ter uma leitura EM VOO, isto nao e' garantia Ã¯Â¿Â½ e'
 //      a primeira reducao de janela.
 //
 //   2) espera GInitDone
@@ -3948,7 +3964,7 @@ static bool GateAntiCheat(int tentativasMax)
 //
 // Se base/tamanho vierem zero, ou o mapper nao conseguir carregar o doador, as
 // paginas NAO sao liberadas. O device ja' saiu do namespace nesse ponto, entao
-// o codigo fica residente e INERTE ï¿½ sem device, sem symlink, sem responder a
+// o codigo fica residente e INERTE Ã¯Â¿Â½ sem device, sem symlink, sem responder a
 // nada. O proximo mapeamento carrega uma copia nova sem problema. Nao ha' "meio
 // descarregado" que atrapalhe.
 //
@@ -3964,11 +3980,11 @@ static std::atomic_bool GDriverJaDescarregado{ false };
 // PAGINAS RESIDUAIS DA EXECUCAO ANTERIOR (lazy unmap, hardening-p3)
 //
 // ---------------------------------------------------------------------------
-// O UNLOAD Sï¿½ ï¿½ BARATO COM O JOGO FECHADO
+// O UNLOAD SÃ¯Â¿Â½ Ã¯Â¿Â½ BARATO COM O JOGO FECHADO
 //
 // Para liberar as paginas do driver mapeado e' preciso carregar o driver
 // doador de novo (o gadget da MmFreeIndependentPages vive nele). Carregar
-// driver com o BattlEye ativo e' exatamente o evento que ele mais observa ï¿½
+// driver com o BattlEye ativo e' exatamente o evento que ele mais observa Ã¯Â¿Â½
 // entao, se o jogo ainda esta' aberto na hora do END/descarga, as paginas
 // ficam ONDE ESTAO' (~19 KB residentes e inertes: sem device, sem canal,
 // ninguem fala com elas) e a base vai para um state file:
@@ -3976,7 +3992,7 @@ static std::atomic_bool GDriverJaDescarregado{ false };
 //     %LOCALAPPDATA%\RenderCache\kmp_pages.bin   { 'KPG1', base, size, bootId }
 //
 // A liberacao e' TENTADA nos proximos inicios do app (`TentarLiberarPaginas-
-// Residuas`), no inicio do Run e antes do gate do loader ï¿½ ambos momentos em
+// Residuas`), no inicio do Run e antes do gate do loader Ã¯Â¿Â½ ambos momentos em
 // que o jogo normalmente esta' fechado.
 //
 // ---------------------------------------------------------------------------
@@ -3984,7 +4000,7 @@ static std::atomic_bool GDriverJaDescarregado{ false };
 //
 // Se o app nunca mais tentar liberar (usuario fecha e nao abre mais), as
 // paginas do boot ANTERIOR continuariam registradas. Apos o reboot o kernel
-// ja' zerou aquelas paginas e reusou o endereco para o que quisesse ï¿½ um
+// ja' zerou aquelas paginas e reusou o endereco para o que quisesse Ã¯Â¿Â½ um
 // MmFreeIndependentPages numa base velha e' bugcheck garantido, nao vazamento.
 // Por isso o state file grava o BootTime (NtQuerySystemInformation,
 // SystemTimeInformation) e a liberacao so' ocorre com o boot ID igual ao
@@ -4008,8 +4024,8 @@ static std::wstring CaminhoPaginasResiduas()
 
 // BootId = hora (100ns desde 1601) em que este boot comecou, derivada sem
 // APIs internas: agora - uptime e' constante durante o boot inteiro e
-// diferente entre reboots ï¿½ exatamente o que o teste de identidade pede.
-// Zero (relï¿½gio quebrado) vira sentinela fixa.
+// diferente entre reboots Ã¯Â¿Â½ exatamente o que o teste de identidade pede.
+// Zero (relÃ¯Â¿Â½gio quebrado) vira sentinela fixa.
 static uint64_t BootIdAtual()
 {
     FILETIME ft = {};
@@ -4029,7 +4045,7 @@ static void GravarPaginasResiduas(uint64_t base, uint64_t size)
     // Registro ja' existia de uma SESSAO MORTA do mesmo boot (ex.: sessao
     // interrompida pelo watchdog seguida de novo mapa antes de qualquer
     // start com jogo fechado): ela deixa de ser rastreada quando este e'
-    // gravado. Aviso so' para BASE DIFERENTE ï¿½ mesma base e' apenas refresh
+    // gravado. Aviso so' para BASE DIFERENTE Ã¯Â¿Â½ mesma base e' apenas refresh
     // (o END com jogo aberto regravar encima do mapa e' o caso normal).
     {
         HANDLE hPrev = CreateFileW(caminho.c_str(), GENERIC_READ,
@@ -4071,8 +4087,8 @@ static void GravarPaginasResiduas(uint64_t base, uint64_t size)
 //     mapa ok  -> GravarPaginasResiduas   (SubirDriverKevent)
 //     free ok  -> ApagarRegistroPaginasResiduas (DescarregarDriver /
 //                                               TentarLiberarPaginasResiduas)
-// Qualquer saida entre os dois pontos ï¿½ fim normal com jogo aberto, crash,
-// taskkill, queda de luz ï¿½ termina com o registro no disco e a liberacao no
+// Qualquer saida entre os dois pontos Ã¯Â¿Â½ fim normal com jogo aberto, crash,
+// taskkill, queda de luz Ã¯Â¿Â½ termina com o registro no disco e a liberacao no
 // proximo start com jogo fechado.
 static void ApagarRegistroPaginasResiduas()
 {
@@ -4105,14 +4121,14 @@ static void TentarLiberarPaginasResiduas(const char* origem)
         return;
     }
     if (st.BootId != BootIdAtual()) {
-        LOG("[*] %s: registro de paginas e' de um boot anterior ï¿½ ja' nao existe nada a liberar\n", origem);
+        LOG("[*] %s: registro de paginas e' de um boot anterior Ã¯Â¿Â½ ja' nao existe nada a liberar\n", origem);
         _wremove(caminho.c_str());
         return;
     }
     // Com o jogo aberto nao se carrega doador: e' o mesmo motivo da politica
     // do unload (o momento mais observado do sistema inteiro).
     if (ProcessoExiste(ProcessName.c_str())) {
-        LOG("[*] %s: o jogo esta' aberto ï¿½ paginas da execucao anterior continuam residentes\n", origem);
+        LOG("[*] %s: o jogo esta' aberto Ã¯Â¿Â½ paginas da execucao anterior continuam residentes\n", origem);
         return;
     }
 
@@ -4141,7 +4157,7 @@ static void DescarregarDriver()
     // Guarda de idempotencia: este processo chama isto uma vez so', mas a
     // funcao e' publica dentro do arquivo e um segundo caminho de saida (falha
     // do overlay, panic) poderia chamar de novo. Um segundo SELFDESTRUCT
-    // chegaria num device que nao existe ï¿½ inofensivo, mas confunde o log.
+    // chegaria num device que nao existe Ã¯Â¿Â½ inofensivo, mas confunde o log.
     if (GDriverJaDescarregado.exchange(true))
         return;
 
@@ -4166,7 +4182,7 @@ static void DescarregarDriver()
     // SO' EXISTE UM TRANSPORTE: KEVENT.
     //
     // (O bloco antigo ramificava entre IOCTL e KEVENT. O IOCTL foi removido em
-    // 20/10/2026 ï¿½ ver km_safe_source.c em _legacy e ARQUITETURA.md.)
+    // 20/10/2026 Ã¯Â¿Â½ ver km_safe_source.c em _legacy e ARQUITETURA.md.)
     // -----------------------------------------------------------------------
     if (!TargetProcess.driver.HandleValido())
         return;
@@ -4180,11 +4196,11 @@ static void DescarregarDriver()
     //
     // O problema e' outro, e e' de exposicao: para LIBERAR as paginas o unload
     // carrega o driver doador de novo (`intel_driver::Load`). Fazer isso com o
-    // BattlEye ativo e' o pior momento possivel ï¿½ e' o evento que ele mais
+    // BattlEye ativo e' o pior momento possivel Ã¯Â¿Â½ e' o evento que ele mais
     // observa. Com o jogo fechado, o mesmo carregamento passa despercebido.
     //
     // Na pratica este caso ficou pequeno: com o lazy unmap (logo abaixo da
-    // parada confirmada) o unload com jogo aberto NAO carrega o doador ï¿½ ele
+    // parada confirmada) o unload com jogo aberto NAO carrega o doador Ã¯Â¿Â½ ele
     // marca as paginas e sai. O aviso fica por cobertura dos casos em que
     // base/tamanho vieram invalidos.
     // -----------------------------------------------------------------------
@@ -4220,7 +4236,7 @@ static void DescarregarDriver()
     // O mapper mapeia a imagem SEM os headers:
     //     image_size = SizeOfImage - SizeOfHeaders
     // e aloca exatamente isso. Liberar SizeOfImage e' liberar uma pagina a
-    // mais que o alocado ï¿½ e o gerenciador de memoria cobra com
+    // mais que o alocado Ã¯Â¿Â½ e o gerenciador de memoria cobra com
     // PFN_LIST_CORRUPT (0x4E). Medido em 20/10/2026, no primeiro teste que
     // usou o tamanho corrigido (antes era 0x400, que so' vazava).
     //
@@ -4245,7 +4261,7 @@ static void DescarregarDriver()
     // SEM CONFIRMACAO DE PARADA, NAO SE LIBERA PAGINA.
     //
     // `Hdr.Ativo == 0` e o driver dizendo "o servidor morreu". Se o timeout de
-    // 2 s estourar, a thread pode ainda estar DENTRO do codigo ï¿½ e o
+    // 2 s estourar, a thread pode ainda estar DENTRO do codigo Ã¯Â¿Â½ e o
     // `MmFreeIndependentPages` logo abaixo desmonta paginas em uso. O sintoma e
     // KMODE_EXCEPTION_NOT_HANDLED com o IP na imagem que acabou de sumir.
     //
@@ -4263,10 +4279,10 @@ static void DescarregarDriver()
 
     // -----------------------------------------------------------------------
     // LAZY UNMAP: com o jogo ABERTO as paginas ficam onde estao e a base vai
-    // para o state file ï¿½ liberar agora exigiria carregar o doador com o AC
+    // para o state file Ã¯Â¿Â½ liberar agora exigiria carregar o doador com o AC
     // ativo (o momento mais observado). A libera acontece no proximo start
     // com jogo fechado (TentarLiberarPaginasResiduas). Sem o bootId la'
-    // dentro isso seria um bugcheck de graï¿½a apos reboot.
+    // dentro isso seria um bugcheck de graÃ¯Â¿Â½a apos reboot.
     // -----------------------------------------------------------------------
     if (imgBase != 0 && imgSize != 0 && ProcessoExiste(ProcessName.c_str())) {
         GravarPaginasResiduas(imgBase, imgSize);
@@ -4279,7 +4295,7 @@ static void DescarregarDriver()
         LOG("[!] As paginas NAO serao liberadas; o codigo fica residente e inerte.\n");
         return;
     }
-    // 4) AS PAGINAS ï¿½ agora e' o MAPPER que libera, e nao o driver.
+    // 4) AS PAGINAS Ã¯Â¿Â½ agora e' o MAPPER que libera, e nao o driver.
     //
     // ==================== POR QUE A RESPONSABILIDADE MUDOU ====================
     //
@@ -4290,7 +4306,7 @@ static void DescarregarDriver()
     //
     // O `intel_driver::MmFreeIndependentPages` (user-mode) JA' EXISTIA, foi
     // escrito por quem testou, e chama a funcao pela "call gadget" do driver
-    // doador ï¿½ caminho conhecido, em uso neste projeto desde a 1.1. Nao havia
+    // doador Ã¯Â¿Â½ caminho conhecido, em uso neste projeto desde a 1.1. Nao havia
     // motivo NENHUM para duplicar isso dentro do kernel.
     //
     // O mapper precisa do driver doador carregado para ter o gadget, entao:
@@ -4302,7 +4318,7 @@ static void DescarregarDriver()
     // Se `imgBase`/`imgSize` vierem zero (mapper sem passAllocationPtr, ou
     // driver anterior a 2.1), a gente NAO tenta e diz isso no log. O device ja'
     // saiu do namespace; o codigo fica residente e INERTE. E' o modo degradado,
-    // e ele e' seguro ï¿½ sem device e sem symlink, nao ha' como falar com ele.
+    // e ele e' seguro Ã¯Â¿Â½ sem device e sem symlink, nao ha' como falar com ele.
     // -----------------------------------------------------------------------
     if (imgBase == 0 || imgSize == 0) {
         LOG("[!] o driver nao reportou base/tamanho (GET_IMAGE_INFO devolveu 0).\n");
@@ -4374,7 +4390,7 @@ static void GarantirSeed()
 void InitializeFeaturesThread() {
 	GarantirSeed();   // o nome do device deriva daqui (ver GarantirSeed)
 	// -----------------------------------------------------------------------
-	// ORDEM FINAL (hardening-p3) ï¿½ gate ANTES de esperar o jogo.
+	// ORDEM FINAL (hardening-p3) Ã¯Â¿Â½ gate ANTES de esperar o jogo.
 	//
 	//   1. gate de anti-cheat (com o jogo fechado passa de primeira)
 	//   2. mapeia o driver (janela otima: o AC nem existe ainda)
@@ -4382,17 +4398,17 @@ void InitializeFeaturesThread() {
 	//
 	// O raciocinio anterior era o oposto (esperar o jogo, esperar o BE sair,
 	// mapear). Ele se apoiava num callback de imagem que veria qualquer carga
-	// nova apos o boot ï¿½ mas a imagem mapeada A MAO nao entra em
+	// nova apos o boot Ã¯Â¿Â½ mas a imagem mapeada A MAO nao entra em
 	// PsLoadedModuleList: o snapshot de modulos nao a ve, e callback de imagem
 	// so' dispara em cargas novas. Logo, mapear ANTES do jogo abrir e' a
 	// janela MENOS observavel que existe: o BE sobe depois da imagem ja' estar
 	// la', como se fosse do kernel desde sempre.
 	//
 	// Este e' o MESMO desenho do loader (CarregarDriverThread): um fluxo unico
-	// em todo o app ï¿½ gate -> subir -> esperar o jogo.
+	// em todo o app Ã¯Â¿Â½ gate -> subir -> esperar o jogo.
 	// -----------------------------------------------------------------------
 
-	// Auto-loader do driver embutido ï¿½ MAS SO' DEPOIS DO GATE.
+	// Auto-loader do driver embutido Ã¯Â¿Â½ MAS SO' DEPOIS DO GATE.
 	if (!TargetProcess.driver.Initialize()) {
 		LOG("[*] Driver ausente. Vai mapear depois do gate.\n");
 	} else if (!TargetProcess.driver.DriverVersionOk()) {
@@ -4411,7 +4427,7 @@ void InitializeFeaturesThread() {
 		//
 		// Na 1.2 o nome do device sai do SEED, entao a carga nova nao colide com
 		// a antiga: basta fechar o nosso handle e mapear. O handle TEM que
-		// fechar ï¿½ um handle aberto fica preso ao device velho e nao segue o
+		// fechar Ã¯Â¿Â½ um handle aberto fica preso ao device velho e nao segue o
 		// symlink novo.
 		// -------------------------------------------------------------------
 		LOG("[!] driver carregado = 0x%08X, esperado = 0x%08X\n",
@@ -4423,7 +4439,7 @@ void InitializeFeaturesThread() {
 	}
 
 	// -----------------------------------------------------------------------
-	// O MAPEAMENTO E O GATE ï¿½ na ordem nova.
+	// O MAPEAMENTO E O GATE Ã¯Â¿Â½ na ordem nova.
 	//
 	// Se ja' existe driver desta build, nao ha' nada a mapear e o gate nao
 	// precisa rodar: ele seria uma espera sem efeito.
@@ -4490,7 +4506,7 @@ void InitializeFeaturesThread() {
 }
 
 // ===========================================================================
-// SESSAO ï¿½ CARREGAR / DESCARREGAR / INICIAR
+// SESSAO Ã¯Â¿Â½ CARREGAR / DESCARREGAR / INICIAR
 //
 // Tres acoes distintas, cada uma numa thread porque todas bloqueiam:
 //   CarregarDriverThread    gate de anti-cheat + mapeamento (30 x 10 s no pior
@@ -4501,13 +4517,13 @@ void InitializeFeaturesThread() {
 //   DescarregarDriverThread para a sessao (se houver) e faz o UNMAP
 //
 // `PararSessao` e' o caminho do END: derruba a sessao e volta pro LOADER, SEM
-// tocar no driver ï¿½ o unmap e' decisao explicita do botao.
+// tocar no driver Ã¯Â¿Â½ o unmap e' decisao explicita do botao.
 // ===========================================================================
 // ------------------------------------------------------------------
 // CONTADORES DE INJECAO NO FIM DE SESSAO (diagnostico permanente).
 //
 // A proxima vez que o aimbot "parar de funcionar", a primeira pergunta e'
-// "o mouse foi injetado por kernel ou caiu pro SendInput?" ï¿½ e a resposta
+// "o mouse foi injetado por kernel ou caiu pro SendInput?" Ã¯Â¿Â½ e a resposta
 // nao fica em lugar nenhum: o SendInput e' o caminho mais visivel dos tres
 // (todo o input user-mode passa por um ponto unico e observavel). Logar a
 // proporcao ok/fail no fim de cada sessao vira o indicador permanente de
@@ -4553,13 +4569,13 @@ static void CarregarDriverThread()
 	TentarLiberarPaginasResiduas("loader");
 
 	// O SEED VEM ANTES DE TUDO. Sem ele o nome do device e' derivado de zero,
-	// o driver recusa a carga e o mapeamento "falha" sem dizer nada ï¿½ foi
+	// o driver recusa a carga e o mapeamento "falha" sem dizer nada Ã¯Â¿Â½ foi
 	// exatamente esse o sintoma do loader na primeira versao.
 	GarantirSeed();
 
 	LoaderStatus("checando anti-cheat...");
 	if (!GateAntiCheat(30)) {
-		LOG("[-] loader: anti-cheat ativo ï¿½ mapeamento abortado\n");
+		LOG("[-] loader: anti-cheat ativo Ã¯Â¿Â½ mapeamento abortado\n");
 		LoaderStatus("anti-cheat ativo - mapeamento abortado");
 		GSessaoOcupada.store(false);
 		return;
@@ -4570,15 +4586,15 @@ static void CarregarDriverThread()
 
 	// CADA ETAPA LOGADA SEPARADAMENTE. "falha ao mapear" sozinho nao diz se o
 	// kdmapper nao rodou, se o device nao abriu (carga anterior viva) ou se a
-	// versao respondeu outra ï¿½ e' o mesmo diagnostico que a aba DEBUG dava.
+	// versao respondeu outra Ã¯Â¿Â½ e' o mesmo diagnostico que a aba DEBUG dava.
 	// -------------------------------------------------------------------
-	// SELECAO DE BACKEND ï¿½ por variavel de ambiente, para o teste A/B.
+	// SELECAO DE BACKEND Ã¯Â¿Â½ por variavel de ambiente, para o teste A/B.
 	//
 	//   set HARDHACKYT_BACKEND_KEVENT=1
 	//   Hardhackyt.exe
 	//
 	// Sem a variavel, o caminho e' o de sempre (IOCTL). Com ela, o cheat usa o
-	// transporte de shared memory + KEVENT. ESCOPO: ESP puro ï¿½ o driver de
+	// transporte de shared memory + KEVENT. ESCOPO: ESP puro Ã¯Â¿Â½ o driver de
 	// KEVENT nao tem injecao de mouse, entao aimbot e RCS nao vao funcionar.
 	// -------------------------------------------------------------------
 	// -----------------------------------------------------------------------
@@ -4599,23 +4615,23 @@ static void CarregarDriverThread()
 	LoaderStatus("driver carregado (0x%08X)", TargetProcess.driver.driverVersion);
 
 	// -----------------------------------------------------------------------
-	// MODO FUMAï¿½A (HARDHACKYT_KEVENT_SMOKE=1) ï¿½ TESTA O CICLO DE VIDA SEM O JOGO.
+	// MODO FUMAÃ¯Â¿Â½A (HARDHACKYT_KEVENT_SMOKE=1) Ã¯Â¿Â½ TESTA O CICLO DE VIDA SEM O JOGO.
 	//
-	// Depois de um 0x1E no load, a pergunta "quem estourou?" tem trï¿½s respostas
-	// possï¿½veis e todas moram em lugares diferentes: o boot do driver (seed,
+	// Depois de um 0x1E no load, a pergunta "quem estourou?" tem trÃ¯Â¿Â½s respostas
+	// possÃ¯Â¿Â½veis e todas moram em lugares diferentes: o boot do driver (seed,
 	// rendezvous), o transporte (leitura) ou o mouse. Rodar direto no jogo
-	// testa os trï¿½s de uma vez e, se cair, nï¿½o diz qual foi.
+	// testa os trÃ¯Â¿Â½s de uma vez e, se cair, nÃ¯Â¿Â½o diz qual foi.
 	//
-	// Este modo faz o mï¿½nimo: mapeia, abre o canal, lï¿½ a versï¿½o, PARA o servidor
-	// e libera as pï¿½ginas ï¿½ sem jogo, sem leitura de memï¿½ria alheia, sem mouse.
+	// Este modo faz o mÃ¯Â¿Â½nimo: mapeia, abre o canal, lÃ¯Â¿Â½ a versÃ¯Â¿Â½o, PARA o servidor
+	// e libera as pÃ¯Â¿Â½ginas Ã¯Â¿Â½ sem jogo, sem leitura de memÃ¯Â¿Â½ria alheia, sem mouse.
 	//
-	//   caiu aqui          -> ï¿½ o ciclo de vida (boot ou parada)
-	//   passou             -> o transporte estï¿½ de pï¿½; o problema ï¿½ READ ou MOUSE
+	//   caiu aqui          -> Ã¯Â¿Â½ o ciclo de vida (boot ou parada)
+	//   passou             -> o transporte estÃ¯Â¿Â½ de pÃ¯Â¿Â½; o problema Ã¯Â¿Â½ READ ou MOUSE
 	//   com NO_KERNEL_MOUSE -> separa READ de MOUSE
 	// -----------------------------------------------------------------------
 	{
 		char* v = nullptr; size_t n = 0;
-		const bool fumaca = (_dupenv_s(&v, &n, "HARDHACKYT_KEVENT_SMOKE") == 0 && v != nullptr && v[0] == '1');
+		const bool fumaca = (_dupenv_s(&v, &n, LIT("HARDHACKYT_KEVENT_SMOKE")) == 0 && v != nullptr && v[0] == '1');
 		if (v != nullptr) free(v);
 
 		if (fumaca) {
@@ -4708,13 +4724,14 @@ static void IniciarSessaoThread(bool carregarDriver)
 // FIM DE EXECUCAO: LOG TRUNCADO PARA O TAIL (~4 KB).
 //
 // O logs.txt e' truncado no COMECO de cada execucao mesmo (ver o bloco
-// la' embaixo no Run) ï¿½ este tail existe para os casos em que a proxima
+// la' embaixo no Run) Ã¯Â¿Â½ este tail existe para os casos em que a proxima
 // execucao NUNCA aconteceu: crash, queda de energia, o usuario fechar a VM.
 // Sem ele, o log guardaria a sessao inteira; com ele, sobeem as ultimas
-// linhas ï¿½ que sao exatamente as que interessam no pos-mortem.
+// linhas Ã¯Â¿Â½ que sao exatamente as que interessam no pos-mortem.
 // ------------------------------------------------------------------
 static void ManterTailDoLog(size_t maxBytes)
 {
+	if (!LogArquivoHabilitado()) return;
 	std::ifstream f(CaminhoDoLog(), std::ios::binary);
 	if (!f) return;
 	f.seekg(0, std::ios::end);
@@ -4737,7 +4754,7 @@ int Run() {
 	// O DIAGNOSTICO DO MAPPER PASSA A ENTRAR NO ARQUIVO.
 	//
 	// `kdmLog` (o logger do kdmapper) ia para `std::wcout`. Este e' um app de
-	// JANELA: sem console, tudo que o mapper tinha a dizer era descartado ï¿½
+	// JANELA: sem console, tudo que o mapper tinha a dizer era descartado Ã¯Â¿Â½
 	// inclusive "Can't exploit intel driver, is there any antivirus or
 	// anticheat running?", que e' exatamente a resposta que se procura quando
 	// o mapeamento falha.
@@ -4763,22 +4780,24 @@ int Run() {
 	// sintomas: agora o proprio log responde onde ele mora.
 	// -----------------------------------------------------------------
 	{
-		const std::string caminho = CaminhoDoLog().string();
-		std::ofstream fresh(CaminhoDoLog(), std::ios::trunc);
-		if (fresh.is_open()) {
-			fresh << "[*] loading driver...\n";
-			fresh << "[*] log em: " << caminho << "\n";
-			fresh.close();
+		if (LogArquivoHabilitado()) {
+			const std::string caminho = CaminhoDoLog().string();
+			std::ofstream fresh(CaminhoDoLog(), std::ios::trunc);
+			if (fresh.is_open()) {
+				fresh << "[*] loading driver...\n";
+				fresh << "[*] log em: " << caminho << "\n";
+				fresh.close();
+			}
 		}
 		// O `ArquivoDeLog()` e' aberto de forma preguicosa no primeiro LOG; se
 		// ELE tambem falhar, o BaseLog escreve no vazio. Nao da' para fazer
-		// mais nada aqui sem console ï¿½ mas pelo menos a falha do trunc acima
+		// mais nada aqui sem console Ã¯Â¿Â½ mas pelo menos a falha do trunc acima
 		// significa "nenhum candidato era gravavel", e isso e' ambiente, nao
 		// codigo.
 	}
 
 	// -----------------------------------------------------------------
-	// Console de diagnostico â€” SO quando pedido explicitamente
+	// Console de diagnostico Ã¢â‚¬â€ SO quando pedido explicitamente
 	//
 	// Uma janela de console preta com "[*] aguardando TslGame.exe" e um
 	// marcador de cheat que qualquer anti-cheat ve. Por isso o console e
@@ -4794,7 +4813,7 @@ int Run() {
 	// -----------------------------------------------------------------
 	{
 		char buf[8] = { 0 };
-		const DWORD n = GetEnvironmentVariableA("PUBGEXT_CONSOLE", buf, sizeof(buf));
+		const DWORD n = GetEnvironmentVariableA(LIT("PUBGEXT_CONSOLE"), buf, sizeof(buf));
 		if (n > 0 && buf[0] == '1') {
 			// So aloca console se os handles de std ainda NAO existirem.
 			//
@@ -4813,13 +4832,13 @@ int Run() {
 				freopen_s(&fDummy, "CONIN$",  "r", stdin);
 				freopen_s(&fDummy, "CONOUT$", "w", stdout);
 				freopen_s(&fDummy, "CONOUT$", "w", stderr);
-				SetConsoleTitleA("PubgExt - diagnostico (feche para sair)");
+				SetConsoleTitleA(LIT("diagnostic"));
 				SetConsoleOutputCP(CP_UTF8);   // o log tem acentos
 				// A PARTIR DAQUI o BaseLog espelha em stdout. Sem isto o
-				// `printf` dele rodava num processo sem console nenhum ï¿½
+				// `printf` dele rodava num processo sem console nenhum Ã¯Â¿Â½
 				// chamada de sistema por linha, para escrever no vazio.
 				GConsoleAtivo = true;
-				printf("[console] PUBGEXT_CONSOLE=1 - saida espelhada aqui\n");
+				printf(LIT("[console] diagnostic output enabled\n"));
 				fflush(stdout);
 			}
 		}
@@ -4832,7 +4851,7 @@ int Run() {
 	SetUpConfig();
 
 	// Paginas residentes de uma execucao anterior (lazy unmap): liberar o mais
-	// cedo possivel, com o jogo fechado ï¿½ ANTES do overlay existir. Na maioria
+	// cedo possivel, com o jogo fechado Ã¯Â¿Â½ ANTES do overlay existir. Na maioria
 	// dos starts o state file nem existe e isto custa uma stat.
 	TentarLiberarPaginasResiduas("start");
 
@@ -4845,7 +4864,7 @@ int Run() {
 #endif
 
 	// -----------------------------------------------------------------------
-	// IDIOMA ï¿½ aplica o que veio do config ANTES de desenhar qualquer coisa.
+	// IDIOMA Ã¯Â¿Â½ aplica o que veio do config ANTES de desenhar qualquer coisa.
 	//
 	// Tem que ser aqui, e nao dentro do RenderFrame: o menu, o HUD e os rotulos
 	// do ESP passam por `L(...)`, e sem esta chamada o primeiro frame sairia no
@@ -4856,14 +4875,14 @@ int Run() {
 	LOG("[*] Ready | Menu Key: HOME\n");
 
 	// -----------------------------------------------------------------------
-	// MODO MAP-ONLY ï¿½ carrega o driver e SAI.
+	// MODO MAP-ONLY Ã¯Â¿Â½ carrega o driver e SAI.
 	//
 	//     set PUBGEXT_MAP_ONLY=1
 	//
 	// Existe por um motivo especifico: o harness de validacao do driver
 	// (tools\TestHarness.cpp) precisa do SEED da sessao, e o seed e' sorteado
 	// aqui dentro. Sem este modo, a unica forma de obter um seed e' rodar o
-	// cheat inteiro ï¿½ overlay, espera do jogo, tudo ï¿½ so' pra ler uma linha do
+	// cheat inteiro Ã¯Â¿Â½ overlay, espera do jogo, tudo Ã¯Â¿Â½ so' pra ler uma linha do
 	// log.
 	//
 	// Com ele: o driver e' mapeado (com o gate de anti-cheat), o seed e o nome
@@ -4871,27 +4890,27 @@ int Run() {
 	// Isso e' o que torna o teste na VM um comando so'.
 	//
 	// O gate NAO e' pulado: se o anti-cheat estiver ativo, o modo map-only
-	// espera igual. Ele nao existe para contornar a politica ï¿½ existe para
+	// espera igual. Ele nao existe para contornar a politica Ã¯Â¿Â½ existe para
 	// separar "carregar o driver" de "abrir o cheat".
 	// -----------------------------------------------------------------------
 	{
 		char mapOnly[8] = { 0 };
 		size_t n = 0;
-		if (getenv_s(&n, mapOnly, sizeof(mapOnly), "PUBGEXT_MAP_ONLY") == 0 && n > 0 && mapOnly[0] == '1') {
-			LOG("[*] PUBGEXT_MAP_ONLY=1 -> carregando o driver e saindo (sem overlay)\n");
+		if (getenv_s(&n, mapOnly, sizeof(mapOnly), LIT("PUBGEXT_MAP_ONLY")) == 0 && n > 0 && mapOnly[0] == '1') {
+			LOG(LIT("[*] map-only mode -> carregando o driver e saindo (sem overlay)\n"));
 
 			std::thread bootstrap(InitializeFeaturesThread);
 			bootstrap.detach();
 
 			// InitializeFeaturesThread mapeia e depois ENTRA no laco de espera
-			// do TslGame.exe. Aqui a gente espera so' o driver aparecer e sai ï¿½
+			// do TslGame.exe. Aqui a gente espera so' o driver aparecer e sai Ã¯Â¿Â½
 			// sem jogo, o laco nao terminaria nunca.
 			{
 				int espera = 0;
 				while (espera < 120) {
 					if (true &&
 					    TargetProcess.driver.DriverVersionOk()) {
-						LOG("[+] driver ativo (0x%08X) ï¿½ modo map-only concluido\n",
+						LOG("[+] driver ativo (0x%08X) Ã¯Â¿Â½ modo map-only concluido\n",
 						    TargetProcess.driver.driverVersion);
 						break;
 					}
@@ -4914,7 +4933,7 @@ int Run() {
 
 	LOG("[*] Initializing direct transparent overlay...\n");
 	// -----------------------------------------------------------------------
-	// .ini DA UI ï¿½ o ImGui so' aceita um caminho, entao ele vem daqui.
+	// .ini DA UI Ã¯Â¿Â½ o ImGui so' aceita um caminho, entao ele vem daqui.
 	//
 	// Sem esta linha o ImGui grava `imgui.ini` ao lado do .exe (o padrao dele
 	// e' relativo ao diretorio de trabalho). Ver o comentario em
@@ -4942,7 +4961,7 @@ int Run() {
 		// A INICIALIZACAO NAO E' MAIS AUTOMATICA.
 		//
 		// Era: no primeiro frame disparava `InitializeFeaturesThread`, que
-		// esperava o jogo, mapeava o driver e subia a engine ï¿½ sem nenhum
+		// esperava o jogo, mapeava o driver e subia a engine Ã¯Â¿Â½ sem nenhum
 		// controle do usuario. Agora quem manda e' o LOADER: carregar o
 		// driver, descarregar e iniciar a sessao sao TRES acoes separadas
 		// (ver DesenharLoader).
@@ -4956,7 +4975,7 @@ int Run() {
 	// -----------------------------------------------------------------------
 	// O END CHEGA AQUI.
 	//
-	// O handler do VK_END (DirectOverlay.h) so' faz PostQuitMessage(0) ï¿½ ele
+	// O handler do VK_END (DirectOverlay.h) so' faz PostQuitMessage(0) Ã¯Â¿Â½ ele
 	// derruba o laco de render, e o controle volta pra ESTA linha. Entao e' aqui
 	// que o driver tem que sair do kernel, e nao dentro do handler da janela:
 	// la' a gente estaria fazendo um SELFDESTRUCT (com sleeps de 150ms + 2s de
@@ -4977,3 +4996,6 @@ int Run() {
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdShow) {
 	return Run();
 }
+
+
+

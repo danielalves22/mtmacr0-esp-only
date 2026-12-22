@@ -5,6 +5,7 @@
 #include "kdmapper.hpp"
 #include "intel_driver.hpp"
 #include "driver_kevent_bytes.h"
+#include "../Security/XorStr.h"
 
 // ===========================================================================
 // AutoLoader — o mapeamento do driver embutido.
@@ -110,7 +111,7 @@ inline uint32_t DriverKeventAllocSize() { return kdmapper::GetUltimoTamanhoAloca
 inline bool LoadDriverKeventInternal(uint64_t seed = 0)
 {
     if (!NT_SUCCESS(intel_driver::Load())) {
-        kdmLog(L"[-] kevent: intel_driver::Load() FALHOU\n");
+        kdmLog(LIT(L"[-] kevent: donor load failed\n"));
         return false;
     }
 
@@ -153,7 +154,7 @@ inline bool LoadDriverKeventInternal(uint64_t seed = 0)
                 break;
             }
             if (alvo == nullptr) {
-                kdmLog(L"[-] kevent: slot de boot nao encontrado na imagem\n");
+                kdmLog(LIT(L"[-] kevent: boot slot not found in image\n"));
                 return false;
             }
             KMP_BOOT_SLOT slot = {};
@@ -164,7 +165,7 @@ inline bool LoadDriverKeventInternal(uint64_t seed = 0)
             slot.ReqEvent  = p.hReq;
             slot.RspEvent  = p.hRsp;
             memcpy(alvo, &slot, sizeof(slot));
-            kdmLog(L"[+] kevent: canal entregue no slot de boot (sem registro)\n");
+            kdmLog(LIT(L"[+] kevent: boot channel ready\n"));
         }
     }
     const bool ok = kdmapper::MapDriver(data.data(), 0, seed,
@@ -176,15 +177,15 @@ inline bool LoadDriverKeventInternal(uint64_t seed = 0)
     intel_driver::Unload();
 
     if (!ok) {
-        kdmLog(L"[-] kevent: MapDriver devolveu FALSE\n");
+        kdmLog(LIT(L"[-] kevent: map failed\n"));
         return false;
     }
     if (!NT_SUCCESS(exitCode)) {
-        kdmLog(L"[-] kevent: DriverEntry devolveu 0x"
+        kdmLog(LIT(L"[-] kevent: entry returned 0x")
                << std::hex << (unsigned)exitCode << std::dec
-               << L"  (0xC0000034 = rendezvous nao achado: o cliente tem que criar ANTES)\n");
+               << LIT(L"  (rendezvous missing?)\n"));
         return false;
     }
-    kdmLog(L"[+] kevent: driver mapeado\n");
+    kdmLog(LIT(L"[+] kevent: mapped\n"));
     return true;
 }

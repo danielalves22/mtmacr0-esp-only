@@ -1113,11 +1113,11 @@ inline void ToggleMenu() {
         // PresentMon em vez de discutir.
         // ===================================================================
         char cBackend[16] = { 0 };
-        const DWORD nBackend = GetEnvironmentVariableA("HARDHACKYT_BACKEND", cBackend, sizeof(cBackend));
+        const DWORD nBackend = GetEnvironmentVariableA(LIT("HARDHACKYT_BACKEND"), cBackend, sizeof(cBackend));
         const bool pediuDcomp = (nBackend > 0 && (cBackend[0] == 'd' || cBackend[0] == 'D'));
 
         if (pediuDcomp) {
-            LOG("[ov] HARDHACKYT_BACKEND=dcomp -> tentando o caminho de composicao\n");
+            LOG(LIT("[ov] backend=dcomp -> tentando o caminho de composicao\n"));
             if (CriarDeviceComposicao()) {
                 LOG("[ov] BACKEND: %s\n", BackendAtual);
                 return true;
@@ -1125,7 +1125,7 @@ inline void ToggleMenu() {
             LOG("[ov] DComp pedido mas falhou (hr=0x%08lX) -> caindo no legado\n",
                 (unsigned long)BackendHrFalha);
         } else {
-            LOG("[ov] backend padrao = LEGADO. (DComp: defina HARDHACKYT_BACKEND=dcomp; "
+            LOG(LIT("[ov] backend padrao = LEGADO. (DComp: defina backend=dcomp; ")
                 "ele NAO tem clique-atraverso)\n");
         }
 

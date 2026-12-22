@@ -1,5 +1,6 @@
 #include "driver_interface_v3.h"
 #include "../Perf.h"   // instrumentacao: quantas leituras e quanto tempo no driver
+#include "../Security/XorStr.h"
 #include <windows.h>
 #include <iostream>
 #include <winioctl.h>
@@ -874,7 +875,7 @@ bool DriverInterfaceV3::EnviarUmPacote(int x, int y, bool forcarSendInput) {
     // -----------------------------------------------------------------------
     static const bool semMouseKernel = [] {
         char* v = nullptr; size_t n = 0;
-        if (_dupenv_s(&v, &n, "HARDHACKYT_NO_KERNEL_MOUSE") != 0 || v == nullptr) return false;
+        if (_dupenv_s(&v, &n, LIT("HARDHACKYT_NO_KERNEL_MOUSE")) != 0 || v == nullptr) return false;
         const bool ligado = (v[0] == '1');
         free(v);
         return ligado;
@@ -907,14 +908,19 @@ bool DriverInterfaceV3::EnviarUmPacote(int x, int y, bool forcarSendInput) {
         g_mouseInjLastErr.store((uint32_t)GetLastError(), std::memory_order_relaxed);
     }
 
-    INPUT input = { 0 };
-    input.type = INPUT_MOUSE;
-    input.mi.dx = (LONG)x;
-    input.mi.dy = (LONG)y;
-    input.mi.dwFlags = MOUSEEVENTF_MOVE;
-    input.mi.time = 0;
-    input.mi.dwExtraInfo = 0;
-    SendInput(1, &input, sizeof(INPUT));
+    // ESP-only safety: do not fall back to SendInput automatically.
+    // SendInput marks injected input (LLMHF_INJECTED). Only allow it when
+    // explicitly forced by debug env/flag.
+    if (forcarSendInput) {
+        INPUT input = { 0 };
+        input.type = INPUT_MOUSE;
+        input.mi.dx = (LONG)x;
+        input.mi.dy = (LONG)y;
+        input.mi.dwFlags = MOUSEEVENTF_MOVE;
+        input.mi.time = 0;
+        input.mi.dwExtraInfo = 0;
+        SendInput(1, &input, sizeof(INPUT));
+    }
     return false;
 }
 
@@ -936,13 +942,13 @@ void DriverInterfaceV3::InjectMouseMove(int x, int y, bool forcarSendInput) {
         // (std::cout e nao LOG(): este arquivo nao inclui o Pch.h.)
         if (foiKernel && !logouKernel) {
             logouKernel = true;
-            std::cout << "[mouse] injecao por KERNEL ativa (" << (UsandoKevent() ? "KEVENT" : "IOCTL 0x805") << ")" << std::endl;
+            std::cout << LIT("[mouse] kernel path active (") << (UsandoKevent() ? LIT("KEVENT") : LIT("IOCTL")) << ")" << std::endl;
         } else if (!foiKernel && !forcarSendInput) {
             static bool logouFalha = false;
             if (!logouFalha) {
                 logouFalha = true;
-                std::cout << "[mouse] injecao por kernel falhou (err=" << g_mouseInjLastErr.load()
-                          << ") - usando SendInput" << std::endl;
+                std::cout << LIT("[mouse] kernel path failed (err=") << g_mouseInjLastErr.load()
+                          << LIT(") - SendInput disabled") << std::endl;
             }
         }
         return;

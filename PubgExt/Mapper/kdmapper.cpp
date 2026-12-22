@@ -63,7 +63,7 @@ bool ResolveImports(portable_executable::vec_imports imports) {
 		ULONG64 Module = kdmUtils::GetKernelModuleAddress(current_import.module_name);
 		if (!Module) {
 #if !defined(DISABLE_OUTPUT)
-			std::cout << "[-] Dependency " << current_import.module_name << " wasn't found" << std::endl;
+			kdmLog(L"[-] Dependency " << current_import.module_name << L" not found" << std::endl);
 #endif
 			return false;
 		}
@@ -77,7 +77,7 @@ bool ResolveImports(portable_executable::vec_imports imports) {
 					function_address = intel_driver::GetKernelModuleExport(intel_driver::ntoskrnlAddr, current_function_data.name);
 					if (!function_address) {
 #if !defined(DISABLE_OUTPUT)
-						std::cout << "[-] Failed to resolve import " << current_function_data.name << " (" << current_import.module_name << ")" << std::endl;
+						kdmLog(L"[-] Failed to resolve import " << current_function_data.name << L" (" << current_import.module_name << L")" << std::endl);
 #endif
 						return false;
 					}
