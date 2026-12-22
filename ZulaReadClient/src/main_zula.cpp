@@ -16,7 +16,6 @@
 #include <tlhelp32.h>
 #include <dwmapi.h>
 #include <d3d9.h>
-#include <d3dx9.h>
 #include <cstdio>
 #include <cstdint>
 #include <cmath>
@@ -29,7 +28,6 @@
 #include <atomic>
 
 #pragma comment(lib, "d3d9.lib")
-#pragma comment(lib, "d3dx9.lib")
 #pragma comment(lib, "dwmapi.lib")
 #pragma comment(lib, "user32.lib")
 #pragma comment(lib, "gdi32.lib")
@@ -167,16 +165,19 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
     return DefWindowProc(hwnd, msg, wp, lp);
 }
 
-static void DrawLineD3D(ID3DXLine* line, float x1, float y1, float x2, float y2, D3DCOLOR color, float width = 1.5f) {
-    D3DXVECTOR2 pts[2] = { {x1,y1}, {x2,y2} };
-    line->SetWidth(width);
-    line->Draw(pts, 2, color);
+struct Vtx { float x, y, z, rhw; DWORD color; };
+static constexpr DWORD D3DFVF_VTX = D3DFVF_XYZRHW | D3DFVF_DIFFUSE;
+
+static void DrawLineD3D(IDirect3DDevice9* dev, float x1, float y1, float x2, float y2, D3DCOLOR color) {
+    Vtx pts[2] = { {x1,y1,0.0f,1.0f,color}, {x2,y2,0.0f,1.0f,color} };
+    dev->SetFVF(D3DFVF_VTX);
+    dev->DrawPrimitiveUP(D3DPT_LINELIST, 1, pts, sizeof(Vtx));
 }
 
-static void DrawBox(ID3DXLine* line, float x, float y, float w, float h, D3DCOLOR color) {
-    D3DXVECTOR2 pts[5] = { {x,y}, {x+w,y}, {x+w,y+h}, {x,y+h}, {x,y} };
-    line->SetWidth(1.5f);
-    line->Draw(pts, 5, color);
+static void DrawBox(IDirect3DDevice9* dev, float x, float y, float w, float h, D3DCOLOR color) {
+    Vtx pts[5] = { {x,y,0.0f,1.0f,color}, {x+w,y,0.0f,1.0f,color}, {x+w,y+h,0.0f,1.0f,color}, {x,y+h,0.0f,1.0f,color}, {x,y,0.0f,1.0f,color} };
+    dev->SetFVF(D3DFVF_VTX);
+    dev->DrawPrimitiveUP(D3DPT_LINESTRIP, 4, pts, sizeof(Vtx));
 }
 
 int main() {
@@ -240,8 +241,6 @@ int main() {
     if (FAILED(d3d->CreateDevice(D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, hwnd, D3DCREATE_HARDWARE_VERTEXPROCESSING, &pp, &dev))) {
         printf("[!] CreateDevice falhou\n"); d3d->Release(); return 1;
     }
-    ID3DXLine* line = nullptr; D3DXCreateLine(dev, &line);
-
     printf("[+] overlay ativo. END para sair. RMB para aimbot.\n");
     MSG msg{};
     while (gRun) {
@@ -270,7 +269,7 @@ int main() {
                 const float h = fy - hy;
                 if (h < 4.0f || h > 900.0f) continue;
                 const float w = h / 2.4f;
-                DrawBox(line, hx - w / 2.0f, hy, w, h, D3DCOLOR_ARGB(255, 255, 70, 70));
+                DrawBox(dev, hx - w / 2.0f, hy, w, h, D3DCOLOR_ARGB(255, 255, 70, 70));
 
                 // aimbot target (closest to crosshair, head)
                 const float cx = gWidth / 2.0f;
@@ -291,7 +290,6 @@ int main() {
         Sleep(10);
     }
 
-    if (line) line->Release();
     if (dev) dev->Release();
     if (d3d) d3d->Release();
     gDrv.Cleanup();
