@@ -53,8 +53,11 @@ jobs:
       - name: Build ZulaReadClient (Release|x64)
         shell: pwsh
         run: |
-          $ErrorActionPreference = 'Stop'
-          msbuild ZulaReadClient\ZulaReadClient.vcxproj /m /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143
+          $ErrorActionPreference = 'Continue'
+          msbuild ZulaReadClient\ZulaReadClient.vcxproj /m /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143 *>&1 | Tee-Object -FilePath zula_build.log
+          $code = $LASTEXITCODE
+          "EXIT_CODE=$code" | Out-File -FilePath zula_build.exit -Encoding ascii
+          exit $code
 
       - name: Build PubgExt.sln (Release|x64)
         shell: pwsh
@@ -66,18 +69,22 @@ jobs:
           msbuild PubgExt.sln /m /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143
 
       - name: Collect artifacts
+        if: always()
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path artifact | Out-Null
           Copy-Item 'SharedProto\out\km_ipc_proto.sys' artifact\ -Force
           Copy-Item 'SharedProto\out\obj\km_ipc_proto.pdb' artifact\ -Force -ErrorAction SilentlyContinue
           Copy-Item 'PubgExt\Mapper\driver_kevent_bytes.h' artifact\ -Force -ErrorAction SilentlyContinue
+          Copy-Item 'zula_build.log' artifact\ -Force -ErrorAction SilentlyContinue
+          Copy-Item 'zula_build.exit' artifact\ -Force -ErrorAction SilentlyContinue
           # Common output locations
           $exe = Get-ChildItem -Recurse -File -Filter *.exe | Where-Object { $_.FullName -match '\\Release\\' -and $_.Name -match 'Hardhackyt|PubgExt|ZulaReadClient' } | Select-Object -First 10
           foreach($e in $exe){ Copy-Item $e.FullName artifact\ -Force }
           Get-ChildItem artifact | Format-Table Name,Length
 
       - name: Upload artifacts
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: ZULA-driver-build
