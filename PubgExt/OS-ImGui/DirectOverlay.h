@@ -1125,8 +1125,7 @@ inline void ToggleMenu() {
             LOG("[ov] DComp pedido mas falhou (hr=0x%08lX) -> caindo no legado\n",
                 (unsigned long)BackendHrFalha);
         } else {
-            LOG(LIT("[ov] backend padrao = LEGADO. (DComp: defina backend=dcomp; ")
-                "ele NAO tem clique-atraverso)\n");
+            LOG(LIT("[ov] backend padrao = LEGADO. (DComp: defina backend=dcomp; ele NAO tem clique-atraverso)\n"));
         }
 
         // ---- RESERVA: recria a janela SEM flip e refaz o device ------------
@@ -1279,8 +1278,7 @@ inline void ToggleMenu() {
             // ocorrencia dele em texto claro no binario. O import saiu da IAT,
             // mas o texto do log ia junto — mesma licao do MakeClassName:
             // remover a chamada nao remove a string.
-            LOG(LIT("[ov] streamproof: SetWindowDisplayAffinity NAO RESOLVIDO "
-                    "(user32.dll fora da lista de modulos?). Opcao ignorada.\n"));
+            LOG(LIT("[ov] streamproof: SetWindowDisplayAffinity NAO RESOLVIDO (user32.dll fora da lista de modulos?). Opcao ignorada.\n"));
             return;
         }
 
