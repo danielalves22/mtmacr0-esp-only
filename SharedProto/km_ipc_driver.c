@@ -114,10 +114,12 @@ typedef NTSTATUS (NTAPI *KMPFN_MmCopyVirtualMemory)(
     PSIZE_T ReturnSize);
 typedef PVOID (NTAPI *KMPFN_PsGetProcessSectionBaseAddress)(PEPROCESS Process);
 typedef PVOID (NTAPI *KMPFN_PsGetProcessPeb)(PEPROCESS Process);
+typedef PVOID (NTAPI *KMPFN_PsGetProcessWow64Process)(PEPROCESS Process);
 
 static KMPFN_MmCopyVirtualMemory            g_pMmCopyVirtualMemory = NULL;
 static KMPFN_PsGetProcessSectionBaseAddress  g_pPsGetProcessSectionBaseAddress = NULL;
 static KMPFN_PsGetProcessPeb                 g_pPsGetProcessPeb = NULL;
+static KMPFN_PsGetProcessWow64Process        g_pPsGetProcessWow64Process = NULL;
 
 static NTSTATUS KmpResolverAPIsMemoria(void)
 {
@@ -133,6 +135,10 @@ static NTSTATUS KmpResolverAPIsMemoria(void)
     if (g_pPsGetProcessPeb == NULL) {
         RtlInitUnicodeString(&nome, L"PsGetProcessPeb");
         g_pPsGetProcessPeb = (KMPFN_PsGetProcessPeb)MmGetSystemRoutineAddress(&nome);
+    }
+    if (g_pPsGetProcessWow64Process == NULL) {
+        RtlInitUnicodeString(&nome, L"PsGetProcessWow64Process");
+        g_pPsGetProcessWow64Process = (KMPFN_PsGetProcessWow64Process)MmGetSystemRoutineAddress(&nome);
     }
     if (!g_pMmCopyVirtualMemory || !g_pPsGetProcessSectionBaseAddress || !g_pPsGetProcessPeb)
         return STATUS_NOT_FOUND;
@@ -437,6 +443,89 @@ static void KmpDiagnosticoExposicao(PKMP_SHARED sh, ULONG64 imageBase, ULONG64 i
 #endif
 
 
+static ULONG_PTR KmpGetModuleBaseByName(PEPROCESS proc, const WCHAR* nameBuf, USHORT nameChars)
+{
+    ULONG_PTR found = 0;
+    KAPC_STATE apc;
+    PVOID peb32 = NULL;
+    PVOID peb64 = NULL;
+    if (!proc || !nameBuf || !nameChars) return 0;
+
+    if (g_pPsGetProcessWow64Process) peb32 = g_pPsGetProcessWow64Process(proc);
+    if (g_pPsGetProcessPeb) peb64 = g_pPsGetProcessPeb(proc);
+
+    KeStackAttachProcess((PRKPROCESS)proc, &apc);
+    __try {
+        /* WoW64 (32-bit process, e.g. Zula) - walk PEB32 */
+        if (peb32) {
+            ULONG ldr32 = *(ULONG*)((UCHAR*)peb32 + 0x0C);
+            if (ldr32) {
+                ULONG head = ldr32 + 0x0C; /* InLoadOrderModuleList */
+                ULONG flink = *(ULONG*)head;
+                ULONG count = 0;
+                while (flink && flink != head && count < 512) {
+                    ULONG entry = flink;
+                    ULONG dllBase = *(ULONG*)(entry + 0x18);
+                    USHORT len = *(USHORT*)(entry + 0x2C); /* BaseDllName.Length */
+                    ULONG  buf = *(ULONG*)(entry + 0x30);  /* BaseDllName.Buffer */
+                    if (buf && len >= sizeof(WCHAR)) {
+                        USHORT chars = (USHORT)(len / sizeof(WCHAR));
+                        if (chars == nameChars) {
+                            USHORT k; BOOLEAN eq = TRUE;
+                            for (k = 0; k < chars; k++) {
+                                WCHAR a = ((WCHAR*)(ULONG_PTR)buf)[k];
+                                WCHAR b = nameBuf[k];
+                                if (a >= L'a' && a <= L'z') a = (WCHAR)(a - (L'a' - L'A'));
+                                if (b >= L'a' && b <= L'z') b = (WCHAR)(b - (L'a' - L'A'));
+                                if (a != b) { eq = FALSE; break; }
+                            }
+                            if (eq) { found = (ULONG_PTR)dllBase; break; }
+                        }
+                    }
+                    flink = *(ULONG*)(ULONG_PTR)entry; /* Flink */
+                    count++;
+                }
+            }
+        }
+
+        /* Native x64 fallback */
+        if (!found && peb64) {
+            ULONGLONG ldr64 = *(ULONGLONG*)((UCHAR*)peb64 + 0x18);
+            if (ldr64) {
+                ULONGLONG head = ldr64 + 0x10; /* InLoadOrderModuleList */
+                ULONGLONG flink = *(ULONGLONG*)head;
+                ULONGLONG count = 0;
+                while (flink && flink != head && count < 512) {
+                    ULONGLONG entry = flink;
+                    ULONGLONG dllBase = *(ULONGLONG*)(entry + 0x30);
+                    USHORT len = *(USHORT*)(entry + 0x58);
+                    ULONGLONG buf = *(ULONGLONG*)(entry + 0x60);
+                    if (buf && len >= sizeof(WCHAR)) {
+                        USHORT chars = (USHORT)(len / sizeof(WCHAR));
+                        if (chars == nameChars) {
+                            USHORT k; BOOLEAN eq = TRUE;
+                            for (k = 0; k < chars; k++) {
+                                WCHAR a = ((WCHAR*)(ULONG_PTR)buf)[k];
+                                WCHAR b = nameBuf[k];
+                                if (a >= L'a' && a <= L'z') a = (WCHAR)(a - (L'a' - L'A'));
+                                if (b >= L'a' && b <= L'z') b = (WCHAR)(b - (L'a' - L'A'));
+                                if (a != b) { eq = FALSE; break; }
+                            }
+                            if (eq) { found = (ULONG_PTR)dllBase; break; }
+                        }
+                    }
+                    flink = *(ULONGLONG*)(ULONG_PTR)entry;
+                    count++;
+                }
+            }
+        }
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        found = 0;
+    }
+    KeUnstackDetachProcess(&apc);
+    return found;
+}
+
 static ULONG64 KmpProcessBatch(PKMP_SHARED sh)
 {
     PKMP_REQ  req = &sh->Req;
@@ -649,7 +738,38 @@ static ULONG64 KmpProcessBatch(PKMP_SHARED sh)
             break;
         }
 
-        default:
+                case KMP_OP_GET_MODULE_BASE: {
+            PEPROCESS src = NULL;
+            ULONG_PTR base = 0;
+            WCHAR nameBuf[KMP_MAX_MODULE_NAME];
+            USHORT nameChars = 0;
+            ULONG_PTR off = (ULONG_PTR)op->PayloadOff;
+            ULONG_PTR sz = (ULONG_PTR)op->Size;
+
+            if (op->Pid <= 4 || sz < sizeof(WCHAR) || sz > (KMP_MAX_MODULE_NAME - 1) * sizeof(WCHAR)) {
+                o.Status = KMP_ERR_BAD_PARAMETER; ++falhas; break;
+            }
+            if (off > sh->Hdr.DataBytes || sz > sh->Hdr.DataBytes - off) {
+                o.Status = KMP_ERR_BAD_PARAMETER; ++falhas; break;
+            }
+            RtlZeroMemory(nameBuf, sizeof(nameBuf));
+            RtlCopyMemory(nameBuf, data + off, sz);
+            nameChars = (USHORT)(sz / sizeof(WCHAR));
+            while (nameChars > 0 && nameBuf[nameChars - 1] == L'\0') --nameChars;
+            if (nameChars == 0) { o.Status = KMP_ERR_BAD_PARAMETER; ++falhas; break; }
+
+            if (!NT_SUCCESS(PsLookupProcessByProcessId((HANDLE)(ULONG_PTR)op->Pid, &src))) {
+                o.Status = KMP_ERR_BAD_PARAMETER; ++falhas; break;
+            }
+            base = KmpGetModuleBaseByName(src, nameBuf, nameChars);
+            o.Out0 = (ULONG64)base;
+            o.Out1 = base ? 1 : 0;
+            ObDereferenceObject(src);
+            if (!base) { o.Status = KMP_ERR_BAD_PARAMETER; ++falhas; }
+            break;
+        }
+
+default:
             o.Status = KMP_ERR_NOT_IMPLEMENTED; ++falhas; break;
         }
 

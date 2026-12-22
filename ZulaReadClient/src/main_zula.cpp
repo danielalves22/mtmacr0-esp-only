@@ -1,0 +1,299 @@
+﻿// Zula ESP + aimbot (external, read-only) using KEVENT kernel driver backend (READ+GET_BASE).
+// Target: Zula Steam 747610 (Acknex 8 / 3D GameStudio A8), 32-bit, BattlEye protected.
+// Reads via driver (MmCopyVirtualMemory on kernel side) - no usermode RPM handle to game.
+//
+// Confirmed local offsets (Steam 747610, acknex.dll 8.4.6.1, 2026-10-20):
+//   matViewProj ptr = acknex.dll + 0x243F8C  (xref-confirmed)
+//   entity list head = acknex.dll + 0x265E6C (xref-confirmed, next @ +0x4)
+//   ent next = +0x4, ent handle ptr = +0xC, ent pos = +0x3DC
+//
+// Build note: compile as part of ZULA-driver project with mapper+v3 sources.
+// This file is the Zula game logic; driver/mapper are reused from the project.
+
+#define NOMINMAX
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#include <tlhelp32.h>
+#include <dwmapi.h>
+#include <d3d9.h>
+#include <d3dx9.h>
+#include <cstdio>
+#include <cstdint>
+#include <cmath>
+#include <cstring>
+#include <cwchar>
+#include <vector>
+#include <string>
+#include <algorithm>
+#include <thread>
+#include <atomic>
+
+#pragma comment(lib, "d3d9.lib")
+#pragma comment(lib, "d3dx9.lib")
+#pragma comment(lib, "dwmapi.lib")
+#pragma comment(lib, "user32.lib")
+#pragma comment(lib, "gdi32.lib")
+#pragma comment(lib, "advapi32.lib")
+
+#include "../../PubgExt/driver/driver_interface_v3.h"
+#include "../../PubgExt/Mapper/AutoLoader.h"
+
+static const wchar_t* kGameExeW = L"zula.exe";
+static const wchar_t* kEngineDllW = L"acknex.dll";
+
+namespace Off {
+    constexpr uintptr_t MatViewProjPtr = 0x243F8C; // acknex.dll + this -> pointer to D3DMATRIX
+    constexpr uintptr_t EntityListHead = 0x265E6C; // acknex.dll + this -> first entity
+    constexpr uintptr_t EntNext        = 0x4;
+    constexpr uintptr_t EntHandlePtr   = 0xC;      // entity + 0xC -> char* name
+    constexpr uintptr_t EntPos         = 0x3DC;    // entity + 0x3DC -> Vec3 (x,z,y)
+}
+
+struct Vec3 { float x, y, z; };
+struct Mat4 { float m[4][4]; };
+
+static DriverInterfaceV3 gDrv;
+static std::atomic<bool> gRun{ true };
+static int gPid = 0;
+static uintptr_t gAcknex = 0;
+static int gWidth = 0;
+static int gHeight = 0;
+
+static bool ReadMem(uintptr_t addr, void* out, size_t size) {
+    if (!addr || !out || !size) return false;
+    return gDrv.ReadMemory(gPid, addr, out, size, "zula");
+}
+template<typename T> static T ReadT(uintptr_t addr) { T v{}; ReadMem(addr, &v, sizeof(T)); return v; }
+
+static int FindPid(const wchar_t* name) {
+    int pid = 0;
+    HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    if (snap == INVALID_HANDLE_VALUE) return 0;
+    PROCESSENTRY32W pe{}; pe.dwSize = sizeof(pe);
+    if (Process32FirstW(snap, &pe)) {
+        do {
+            if (_wcsicmp(pe.szExeFile, name) == 0) { pid = (int)pe.th32ProcessID; break; }
+        } while (Process32NextW(snap, &pe));
+    }
+    CloseHandle(snap);
+    return pid;
+}
+
+// Resolve a 32-bit module base via Toolhelp (user-mode, no driver call needed).
+// Fallback for acknex.dll when GET_BASE returns only main module.
+static uintptr_t GetModuleBase32(int pid, const wchar_t* moduleName) {
+    uintptr_t base = 0;
+    HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE | TH32CS_SNAPMODULE32, pid);
+    if (snap == INVALID_HANDLE_VALUE) return 0;
+    MODULEENTRY32W me{}; me.dwSize = sizeof(me);
+    if (Module32FirstW(snap, &me)) {
+        do {
+            if (_wcsicmp(me.szModule, moduleName) == 0) {
+                base = (uintptr_t)me.modBaseAddr;
+                break;
+            }
+        } while (Module32NextW(snap, &me));
+    }
+    CloseHandle(snap);
+    return base;
+}
+
+// WorldToScreen: matches ZulaExt convention (Acknex matrix layout).
+static bool WorldToScreen(const Vec3& in, const Mat4& m, float& outX, float& outY) {
+    // ZulaExt passes (x, z+offset, y) as WorldPos; matrix indices follow D3DXMATRIX._11.._44
+    // Here caller already remaps; we use _13/_23/_33/_43 for clip-z like ZulaExt.
+    const float z = in.x * m.m[0][2] + in.y * m.m[1][2] + in.z * m.m[2][2] + m.m[3][2];
+    if (z < 0.1f) return false;
+    const float x = in.x * m.m[0][0] + in.y * m.m[1][0] + in.z * m.m[2][0] + m.m[3][0];
+    const float y = in.x * m.m[0][1] + in.y * m.m[1][1] + in.z * m.m[2][1] + m.m[3][1];
+    outX = (gWidth / 2.0f) + (gWidth / 2.0f) * (x / z);
+    outY = (gHeight / 2.0f) - (gHeight / 2.0f) * (y / z);
+    return outX >= 0 && outX <= gWidth && outY >= 0 && outY <= gHeight;
+}
+
+struct EntityInfo {
+    Vec3 root;      // raw root pos from ent+0x3DC
+    char name[32];
+};
+
+static bool ReadViewMatrix(Mat4& out) {
+    const uint32_t matPtr = ReadT<uint32_t>(gAcknex + Off::MatViewProjPtr);
+    if (!matPtr) return false;
+    if (!ReadMem((uintptr_t)matPtr, &out, sizeof(out))) return false;
+    return out.m[3][3] != 0.0f;
+}
+
+static std::vector<EntityInfo> ReadEntities() {
+    std::vector<EntityInfo> out;
+    if (!gPid || !gAcknex) return out;
+
+    const uint32_t head = ReadT<uint32_t>(gAcknex + Off::EntityListHead);
+    uint32_t ent = head;
+    for (int i = 0; ent && i < 4096; ++i) {
+        uint32_t namePtr = ReadT<uint32_t>((uintptr_t)ent + Off::EntHandlePtr);
+        if (namePtr) {
+            char name[32] = {};
+            if (ReadMem((uintptr_t)namePtr, name, sizeof(name) - 1)) {
+                name[31] = 0;
+                if (strstr(name, "CHAR_") && strstr(name, "_MESH.MDL") && !strstr(name, "FPS_")) {
+                    Vec3 pos = ReadT<Vec3>((uintptr_t)ent + Off::EntPos);
+                    EntityInfo ei{}; ei.root = pos; memcpy(ei.name, name, sizeof(ei.name));
+                    out.push_back(ei);
+                }
+            }
+        }
+        const uint32_t next = ReadT<uint32_t>((uintptr_t)ent + Off::EntNext);
+        if (next == ent || next == 0) break;
+        ent = next;
+    }
+    return out;
+}
+
+static void AimAt(float sx, float sy, float smooth) {
+    const float cx = gWidth / 2.0f;
+    const float cy = gHeight / 2.0f;
+    float dx = sx - cx;
+    float dy = sy - cy;
+    if (smooth < 1.0f) smooth = 1.0f;
+    dx /= smooth;
+    dy /= smooth;
+    INPUT in{}; in.type = INPUT_MOUSE; in.mi.dx = (LONG)dx; in.mi.dy = (LONG)dy; in.mi.dwFlags = MOUSEEVENTF_MOVE;
+    SendInput(1, &in, sizeof(in)); // aimbot = mouse input only (no memory write)
+}
+
+static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
+    if (msg == WM_DESTROY) { gRun = false; PostQuitMessage(0); return 0; }
+    if (msg == WM_KEYDOWN && wp == VK_END) { gRun = false; PostQuitMessage(0); return 0; }
+    return DefWindowProc(hwnd, msg, wp, lp);
+}
+
+static void DrawLineD3D(ID3DXLine* line, float x1, float y1, float x2, float y2, D3DCOLOR color, float width = 1.5f) {
+    D3DXVECTOR2 pts[2] = { {x1,y1}, {x2,y2} };
+    line->SetWidth(width);
+    line->Draw(pts, 2, color);
+}
+
+static void DrawBox(ID3DXLine* line, float x, float y, float w, float h, D3DCOLOR color) {
+    D3DXVECTOR2 pts[5] = { {x,y}, {x+w,y}, {x+w,y+h}, {x,y+h}, {x,y} };
+    line->SetWidth(1.5f);
+    line->Draw(pts, 5, color);
+}
+
+int main() {
+    SetConsoleTitleA("ZulaReadOnly [KEVENT driver]");
+    printf("[ZULA] external read-only ESP+aimbot (kernel read backend)\n");
+    printf("[ZULA] target: Steam 747610 / acknex.dll 8.4.6.1\n");
+    printf("[ZULA] offsets: entList=0x%X matViewProj=0x%X entPos=0x%X next=0x%X\n",
+        (unsigned)Off::EntityListHead, (unsigned)Off::MatViewProjPtr, (unsigned)Off::EntPos, (unsigned)Off::EntNext);
+
+    // Driver init (KEVENT): creates section+events+boot patch, then maps embedded driver via kdmapper.
+    // This is the path that matches the ZULA-driver/SharedProto km_ipc_driver.c (READ+GET_BASE).
+    if (!gDrv.InitializeKevent(&LoadDriverKeventInternal)) {
+        printf("[!] InitializeKevent falhou. Confirme BYOVD/kdmapper permitido no ambiente de teste e que o driver foi rebuildado+bytes regenerados.\n");
+        printf("[!] sem driver ativo, leitura vai falhar (BE bloqueia RPM usermode).\n");
+    } else {
+        printf("[+] KEVENT driver ativo.\n");
+    }
+
+    printf("[*] aguardando zula.exe...\n");
+    while (gRun && (gPid = FindPid(kGameExeW)) == 0) Sleep(1000);
+    printf("[+] zula.exe pid=%d\n", gPid);
+    gDrv.SetCurrentPid(gPid);
+
+    // Resolve acknex.dll base (offsets are acknex.dll-relative).
+    // 1) kernel driver (KMP_OP_GET_MODULE_BASE, PEB/Ldr walk in kernel) - preferred
+    gAcknex = gDrv.GetModuleBase(gPid, kEngineDllW);
+    // 2) fallback usermode Toolhelp32 (sem RPM no jogo)
+    if (!gAcknex) gAcknex = GetModuleBase32(gPid, kEngineDllW);
+    printf("[+] acknex.dll base=0x%llx\n", (unsigned long long)gAcknex);
+    if (!gAcknex) {
+        printf("[!] nao achei base do acknex.dll. Confirme que o jogo esta carregado e o driver ativo.\n");
+    }
+
+    // Smoke read
+    const uint32_t entHead = ReadT<uint32_t>(gAcknex + Off::EntityListHead);
+    const uint32_t matPtr  = ReadT<uint32_t>(gAcknex + Off::MatViewProjPtr);
+    printf("[*] smoke: entHead=0x%X matViewProjPtr=0x%X\n", entHead, matPtr);
+    if (entHead == 0 && matPtr == 0) {
+        printf("[!] leitura retornou zero (BE bloqueando ou driver nao ativo?).\n");
+    }
+
+    // Overlay
+    WNDCLASSEXA wc{}; wc.cbSize = sizeof(wc); wc.lpfnWndProc = WndProc; wc.hInstance = GetModuleHandleA(NULL);
+    wc.lpszClassName = "ZulaReadOverlay"; wc.hCursor = LoadCursor(NULL, IDC_ARROW);
+    RegisterClassExA(&wc);
+    gWidth = GetSystemMetrics(SM_CXSCREEN);
+    gHeight = GetSystemMetrics(SM_CYSCREEN);
+    HWND hwnd = CreateWindowExA(WS_EX_TOPMOST | WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_TOOLWINDOW,
+        wc.lpszClassName, "ZulaReadOverlay", WS_POPUP, 0, 0, gWidth, gHeight, NULL, NULL, wc.hInstance, NULL);
+    SetLayeredWindowAttributes(hwnd, RGB(0, 0, 0), 255, LWA_ALPHA);
+    const MARGINS margin = { -1 }; DwmExtendFrameIntoClientArea(hwnd, &margin);
+    ShowWindow(hwnd, SW_SHOW);
+    UpdateWindow(hwnd);
+
+    IDirect3D9* d3d = Direct3DCreate9(D3D_SDK_VERSION);
+    if (!d3d) { printf("[!] Direct3DCreate9 falhou\n"); return 1; }
+    D3DPRESENT_PARAMETERS pp{}; pp.Windowed = TRUE; pp.SwapEffect = D3DSWAPEFFECT_DISCARD; pp.hDeviceWindow = hwnd;
+    pp.BackBufferFormat = D3DFMT_A8R8G8B8; pp.BackBufferWidth = gWidth; pp.BackBufferHeight = gHeight;
+    pp.EnableAutoDepthStencil = TRUE; pp.AutoDepthStencilFormat = D3DFMT_D16; pp.PresentationInterval = D3DPRESENT_INTERVAL_ONE;
+    IDirect3DDevice9* dev = nullptr;
+    if (FAILED(d3d->CreateDevice(D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, hwnd, D3DCREATE_HARDWARE_VERTEXPROCESSING, &pp, &dev))) {
+        printf("[!] CreateDevice falhou\n"); d3d->Release(); return 1;
+    }
+    ID3DXLine* line = nullptr; D3DXCreateLine(dev, &line);
+
+    printf("[+] overlay ativo. END para sair. RMB para aimbot.\n");
+    MSG msg{};
+    while (gRun) {
+        while (PeekMessage(&msg, NULL, 0, 0, PM_REMOVE)) { TranslateMessage(&msg); DispatchMessage(&msg); if (msg.message == WM_QUIT) gRun = false; }
+
+        dev->Clear(0, NULL, D3DCLEAR_TARGET, D3DCOLOR_ARGB(0, 0, 0, 0), 1.0f, 0);
+        dev->BeginScene();
+
+        Mat4 mat{};
+        const bool hasMatrix = ReadViewMatrix(mat);
+        if (hasMatrix) {
+            auto entities = ReadEntities();
+
+            float bestDist = 999999.0f;
+            float bestX = 0, bestY = 0;
+            bool hasTarget = false;
+
+            for (const auto& e : entities) {
+                // ZulaExt maps: screenHead uses (x, z+32, y), screenFeet uses (x, z-30, y)
+                Vec3 head = { e.root.x, e.root.z + 32.0f, e.root.y };
+                Vec3 feet = { e.root.x, e.root.z - 30.0f, e.root.y };
+                float hx, hy, fx, fy;
+                if (!WorldToScreen(head, mat, hx, hy)) continue;
+                if (!WorldToScreen(feet, mat, fx, fy)) continue;
+
+                const float h = fy - hy;
+                if (h < 4.0f || h > 900.0f) continue;
+                const float w = h / 2.4f;
+                DrawBox(line, hx - w / 2.0f, hy, w, h, D3DCOLOR_ARGB(255, 255, 70, 70));
+
+                // aimbot target (closest to crosshair, head)
+                const float cx = gWidth / 2.0f;
+                const float cy = gHeight / 2.0f;
+                const float dx = hx - cx;
+                const float dy = hy - cy;
+                const float dist = sqrtf(dx * dx + dy * dy);
+                if (dist < bestDist && dist < 120.0f) { bestDist = dist; bestX = hx; bestY = hy; hasTarget = true; }
+            }
+
+            if (hasTarget && (GetAsyncKeyState(VK_RBUTTON) & 0x8000)) {
+                AimAt(bestX, bestY, 3.0f);
+            }
+        }
+
+        dev->EndScene();
+        dev->Present(NULL, NULL, NULL, NULL);
+        Sleep(10);
+    }
+
+    if (line) line->Release();
+    if (dev) dev->Release();
+    if (d3d) d3d->Release();
+    gDrv.Cleanup();
+    return 0;
+}

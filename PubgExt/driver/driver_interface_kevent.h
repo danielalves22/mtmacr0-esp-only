@@ -43,6 +43,7 @@
 #include <cstdint>
 #include <cstring>
 #include <string>
+#include <cwchar>
 
 #include "../../SharedProto/km_ipc_proto.h"
 #include "../Mapper/km_boot_patch.h"
@@ -245,57 +246,42 @@ public:
 
     // Só o módulo PRINCIPAL — é o que o TslGame precisa. O driver de KEVENT não
     // enumera módulos, então um pedido de outro nome devolve 0 em vez de lixo.
-    uintptr_t GetModuleBase(int pid, const wchar_t* module_name)
+        uintptr_t GetModuleBase(int pid, const wchar_t* module_name)
     {
         if (!Pronto()) return 0;
-        if (module_name && _wcsicmp(module_name, L"TslGame.exe") != 0) {
-            // ainda permite: devolve a base da imagem, que é o que existe
+
+        // Main module fast path (no name): KMP_OP_GET_BASE
+        if (module_name == nullptr || module_name[0] == L'\0') {
+            LimparReq();
+            sh->Req.Count = 1;
+            sh->Req.PayloadUsed = 0;
+            sh->Req.Ops[0].Kind = KMP_OP_GET_BASE;
+            sh->Req.Ops[0].Pid = (kmp_u32)pid;
+            if (!Rodar()) return 0;
+            const kmp_u32 st = sh->Resp.Ops[0].Status;
+            const uintptr_t base = (uintptr_t)sh->Resp.Ops[0].Out0;
+            if (st != KMP_OK) return 0;
+            return base;
         }
 
+        // Named module path: KMP_OP_GET_MODULE_BASE (PEB/Ldr walk in kernel).
+        // Payload carries UTF-16LE module name (e.g. L"acknex.dll").
         LimparReq();
+        const size_t nameChars = wcslen(module_name);
+        const size_t bytes = (nameChars + 1) * sizeof(wchar_t);
+        if (bytes > (size_t)sh->Hdr.DataBytes) return 0;
+
+        memcpy(Data(), module_name, bytes);
         sh->Req.Count = 1;
-        sh->Req.PayloadUsed = 0;
-        sh->Req.Ops[0].Kind = KMP_OP_GET_BASE;
+        sh->Req.PayloadUsed = (kmp_u64)bytes;
+        sh->Req.Ops[0].Kind = KMP_OP_GET_MODULE_BASE;
         sh->Req.Ops[0].Pid = (kmp_u32)pid;
+        sh->Req.Ops[0].PayloadOff = 0;
+        sh->Req.Ops[0].Size = (kmp_u64)(nameChars * sizeof(wchar_t));
 
-        if (!Rodar()) return 0;   // Rodar ja' loga o motivo, com teto
-
-        const kmp_u32   st     = sh->Resp.Ops[0].Status;
-        const uint64_t  via    = sh->Resp.Ops[0].Out1;
-        const uintptr_t base   = (uintptr_t)sh->Resp.Ops[0].Out0;
-
-        // Um registro por (pid, motivo): 0 normal/secao, 1 op rejeitada,
-        // 2 base zero nos dois caminhos, 3 recuperada pela PEB.
-        const uint32_t motivo =
-            (st != KMP_OK) ? 1u : ((base == 0) ? 2u : (via ? 3u : 0u));
-        kmbDiag::Estado& d = kmbDiag::E();
-        int iV = -1;
-        for (int i = 0; i < 8; ++i)
-            if (d.pids[i] == (uint32_t)pid) { iV = i; break; }
-        if (iV < 0) iV = d.rot;
-        d.rot = (d.rot + 1) & 7;
-        if (!(d.pids[iV] == (uint32_t)pid && d.motivos[iV] == motivo)) {
-            d.pids[iV] = (uint32_t)pid;
-            d.motivos[iV] = motivo;
-            switch (motivo) {
-            case 1:
-                kdmLog(L"[kmb] pid=" << pid << L" GET_BASE rejeitada pelo driver (status=0x"
-                       << std::hex << st << L")\n");
-                break;
-            case 2:
-                kdmLog(L"[kmb] pid=" << pid
-                       << L" base=0 — NAO consta na secao do kernel NEM na PEB"
-                          L" (processo em estado de manutencao/zumbi?)\n");
-                break;
-            case 3:
-                kdmLog(L"[kmb] pid=" << pid << L" base=0x" << std::hex << base
-                       << L" recuperada pela PEB (a secao do kernel estava zerada)\n");
-                break;
-            default:
-                break;
-            }
-        }
-        return base;
+        if (!Rodar()) return 0;
+        if (sh->Resp.Ops[0].Status != KMP_OK) return 0;
+        return (uintptr_t)sh->Resp.Ops[0].Out0;
     }
     // ESP-only fork: MOUSE/EXPOSE/KEYREAD removidos (redução de superfície).
     bool EnviarUmPacote(int, int, bool = false) { return false; }
@@ -531,5 +517,6 @@ private:
         return true;
     }
 };
+
 
 

@@ -3,7 +3,7 @@ name: Build ESP-Only (driver + app)
 on:
   workflow_dispatch:
   push:
-    branches: [ main, master ]
+    branches: [ main, master, zula-driver ]
 
 jobs:
   build:
@@ -50,6 +50,12 @@ jobs:
           $h = Get-Item 'PubgExt\Mapper\driver_kevent_bytes.h'
           if ($h.Length -lt 1024) { throw "driver_kevent_bytes.h too small ($($h.Length) bytes)" }
 
+      - name: Build ZulaReadClient (Release|x64)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          msbuild ZulaReadClient\ZulaReadClient.vcxproj /m /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143
+
       - name: Build PubgExt.sln (Release|x64)
         shell: pwsh
         run: |
@@ -65,14 +71,15 @@ jobs:
           New-Item -ItemType Directory -Force -Path artifact | Out-Null
           Copy-Item 'SharedProto\out\km_ipc_proto.sys' artifact\ -Force
           Copy-Item 'SharedProto\out\obj\km_ipc_proto.pdb' artifact\ -Force -ErrorAction SilentlyContinue
+          Copy-Item 'PubgExt\Mapper\driver_kevent_bytes.h' artifact\ -Force -ErrorAction SilentlyContinue
           # Common output locations
-          $exe = Get-ChildItem -Recurse -File -Filter *.exe | Where-Object { $_.FullName -match '\\Release\\' -and $_.Name -match 'Hardhackyt|PubgExt' } | Select-Object -First 5
+          $exe = Get-ChildItem -Recurse -File -Filter *.exe | Where-Object { $_.FullName -match '\\Release\\' -and $_.Name -match 'Hardhackyt|PubgExt|ZulaReadClient' } | Select-Object -First 10
           foreach($e in $exe){ Copy-Item $e.FullName artifact\ -Force }
           Get-ChildItem artifact | Format-Table Name,Length
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: Hardhackyt-esp-only
+          name: ZULA-driver-build
           path: artifact/*
           if-no-files-found: error

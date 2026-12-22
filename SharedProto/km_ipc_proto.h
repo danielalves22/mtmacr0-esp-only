@@ -1,36 +1,36 @@
 #pragma once
 // ===========================================================================
-// km_ipc_proto.h — PROTOCOLO do protótipo de comunicação kernel <-> user-mode
+// km_ipc_proto.h ï¿½ PROTOCOLO do protï¿½tipo de comunicaï¿½ï¿½o kernel <-> user-mode
 //
-// Seção SEM NOME + dois eventos SEM NOME. O único ponto de encontro é uma chave
+// Seï¿½ï¿½o SEM NOME + dois eventos SEM NOME. O ï¿½nico ponto de encontro ï¿½ uma chave
 // de registro com nome derivado do seed, apagada assim que o boot termina.
 //
-// Este header é a fronteira: entra nos DOIS lados, e nada aqui depende do
-// cheat, do jogo ou do driver de produção.
+// Este header ï¿½ a fronteira: entra nos DOIS lados, e nada aqui depende do
+// cheat, do jogo ou do driver de produï¿½ï¿½o.
 //
 // ---------------------------------------------------------------------------
 // REGRAS DE OURO (cada uma existe por um erro concreto)
 //
-// 1. POD, SEM C++. É incluído por um driver em C puro. Sem `namespace`, sem
-//    `bool`, sem método. Tipos com largura explícita e checagem de tamanho em
-//    tempo de compilação.
+// 1. POD, SEM C++. ï¿½ incluï¿½do por um driver em C puro. Sem `namespace`, sem
+//    `bool`, sem mï¿½todo. Tipos com largura explï¿½cita e checagem de tamanho em
+//    tempo de compilaï¿½ï¿½o.
 //
-// 2. `volatile` NOS CAMPOS DE SINAL. `volatile` sozinho NÃO ordena memória
-//    entre núcleos: cada lado chama barreira ANTES de publicar e DEPOIS de
-//    observar. Ver RELATORIO_ARQUITETURA.md §1.
+// 2. `volatile` NOS CAMPOS DE SINAL. `volatile` sozinho Nï¿½O ordena memï¿½ria
+//    entre nï¿½cleos: cada lado chama barreira ANTES de publicar e DEPOIS de
+//    observar. Ver RELATORIO_ARQUITETURA.md ï¿½1.
 //
 // 3. O PAYLOAD TEM UM DONO POR VEZ. O user-mode escreve `Req` e a metade de
-//    entrada de `Data`; o driver escreve `Resp` e a metade de saída. Ninguém
-//    escreve na metade do outro: elimina a corrida de DADO e deixa só a de
+//    entrada de `Data`; o driver escreve `Resp` e a metade de saï¿½da. Ninguï¿½m
+//    escreve na metade do outro: elimina a corrida de DADO e deixa sï¿½ a de
 //    VISIBILIDADE, que as barreiras resolvem.
 //
-// 4. VERSÃO NO CABEÇALHO, checada ANTES de qualquer offset. Um user-mode de
-//    build diferente não pode "quase funcionar".
+// 4. VERSï¿½O NO CABEï¿½ALHO, checada ANTES de qualquer offset. Um user-mode de
+//    build diferente nï¿½o pode "quase funcionar".
 //
-// 5. NENHUM OFFSET IMPLÍCITO. Todo acesso a `Data` passa por `DataOff` /
+// 5. NENHUM OFFSET IMPLï¿½CITO. Todo acesso a `Data` passa por `DataOff` /
 //    `PayloadOff`, e o validador confere `off + size <= limite`. Foi um
 //    overflow de pool com tamanho controlado pelo chamador que derrubou a
-//    máquina 6 vezes no projeto principal.
+//    mï¿½quina 6 vezes no projeto principal.
 // ===========================================================================
 
 typedef unsigned char       kmp_u8;
@@ -46,7 +46,7 @@ typedef long long           kmp_i64;
                                     //    3 = objetos SEM NOME + rendezvous por registro
 
 // ---------------------------------------------------------------------------
-// KEYMASK — estado das teclas publicado pelo DRIVER no cabecalho.
+// KEYMASK ï¿½ estado das teclas publicado pelo DRIVER no cabecalho.
 //
 // Bit 0 (KMP_KM_ALT) e bit 2 (KMP_KM_SHIFT) espelham os INDICES do HotkeyHook
 // user-mode (KEY_LEFT_ALT = 0, KEY_SHIFT = 2): o bit `i` vale 1 quando a tecla
@@ -55,12 +55,12 @@ typedef long long           kmp_i64;
 //
 // Bit 16 (KMP_KM_KROK): o keyread de kernel ESTA INSTALADO nesta carga. O
 // user-mode confere este bit antes de confiar no mask; driver antigo (v3) nem
-// tem o campo — por isso o bump de versao vai junto.
+// tem o campo ï¿½ por isso o bump de versao vai junto.
 //
 // O callback do kbdclass pode rodar em DISPATCH_LEVEL: ele so' toca um LONG
 // interlocked dentro da imagem (nonpaged) e faz KeSetEvent. A PUBLICACAO na
 // secao acontece no work item do servidor (PASSIVE_LEVEL), que reescreve o
-// campo em todo wake — inclusive nos timeouts de 100 ms. Ou seja: a latencia
+// campo em todo wake ï¿½ inclusive nos timeouts de 100 ms. Ou seja: a latencia
 // maxima da tecla ate' aparecer aqui e' ~100 ms, e o valor NUNCA esta' "entre"
 // duas escritas (u32 alinhado, escrita atomic por construtor).
 // ---------------------------------------------------------------------------
@@ -70,29 +70,29 @@ typedef long long           kmp_i64;
 #define KMP_KM_KROK     0x00010000u
 
 // ---------------------------------------------------------------------------
-// RENDEZVOUS — como os dois lados se encontram SEM nome de objeto nenhum
+// RENDEZVOUS ï¿½ como os dois lados se encontram SEM nome de objeto nenhum
 //
-// (A v2 deste header assumia seção e eventos NOMEADOS, que aparecem em
-//  \BaseNamedObjects e \KernelObjects e são listáveis por qualquer processo.
-//  A v3 usa o desenho do RegCommState: objetos SEM NOME, e o único ponto de
-//  encontro é uma CHAVE DE REGISTRO com nome derivado do seed.)
+// (A v2 deste header assumia seï¿½ï¿½o e eventos NOMEADOS, que aparecem em
+//  \BaseNamedObjects e \KernelObjects e sï¿½o listï¿½veis por qualquer processo.
+//  A v3 usa o desenho do RegCommState: objetos SEM NOME, e o ï¿½nico ponto de
+//  encontro ï¿½ uma CHAVE DE REGISTRO com nome derivado do seed.)
 //
-// ORDEM (não há polling e não há nome de objeto):
+// ORDEM (nï¿½o hï¿½ polling e nï¿½o hï¿½ nome de objeto):
 //
-//   1. user-mode: cria a seção e os DOIS eventos SEM NOME
+//   1. user-mode: cria a seï¿½ï¿½o e os DOIS eventos SEM NOME
 //                 (CreateFileMapping(INVALID_HANDLE_VALUE) + CreateEvent(NULL,..))
 //   2. user-mode: cria a chave derivada e grava 5 valores REG_QWORD:
 //                   V0 = Signature (mix do seed)     V3 = handle do ReqEvt
 //                   V1 = Pid do processo             V4 = handle do RspEvt
-//                   V2 = handle da seção
+//                   V2 = handle da seï¿½ï¿½o
 //   3. user-mode: mapeia o driver (kdmapper, com o seed em param2)
-//   4. driver (DriverEntry, já em contexto de SISTEMA): deriva o MESMO caminho,
-//      abre a chave, lê os 5 valores, abre o processo por Pid e DUPLICA os 3
+//   4. driver (DriverEntry, jï¿½ em contexto de SISTEMA): deriva o MESMO caminho,
+//      abre a chave, lï¿½ os 5 valores, abre o processo por Pid e DUPLICA os 3
 //      handles para o kernel. Depois APAGA a chave.
 //   5. daqui pra frente existem 3 handles no kernel e 3 no processo. Nenhum
 //      nome, nenhum device, nenhum IOCTL, nenhum IRP.
 //
-// Os NOMES DOS VALORES também são derivados do seed, então o .sys não tem
+// Os NOMES DOS VALORES tambï¿½m sï¿½o derivados do seed, entï¿½o o .sys nï¿½o tem
 // nenhum literal de nome de valor para uma varredura de strings achar.
 // ---------------------------------------------------------------------------
 #define KMP_REG_ROOT        L"\\Registry\\Machine\\SOFTWARE\\Classes\\CLSID\\"
@@ -107,20 +107,20 @@ typedef long long           kmp_i64;
 #define KMP_V_RSPEVT     4
 
 // Mistura usada por AMBOS os lados. Mudar aqui muda o nome derivado nos dois
-// lugares ao mesmo tempo — que é o que se quer.
+// lugares ao mesmo tempo ï¿½ que ï¿½ o que se quer.
 #define KMP_MIX 0x9E3779B97F4A7C15ULL
 #define KMP_MIX_SIG   0x300u   // kind da assinatura
 #define KMP_MIX_KEY   0x100u   // kind do caminho da chave
 #define KMP_MIX_VAL   0x200u   // kind base dos nomes de valor
 
 // ---------------------------------------------------------------------------
-// MÁQUINA DE ESTADOS DO CICLO DE VIDA (do RegCommState)
+// Mï¿½QUINA DE ESTADOS DO CICLO DE VIDA (do RegCommState)
 //
 //   INIT -> WAITING -> BUSY -> WAITING -> ... -> STOPPING -> DONE
 //
-// Regras: só a thread do servidor escreve BUSY/WAITING; só o caminho de
-// shutdown escreve STOPPING; DONE é terminal — depois dele o servidor já saiu e
-// nenhum handle é usado, que é a pré-condição para desmapear.
+// Regras: sï¿½ a thread do servidor escreve BUSY/WAITING; sï¿½ o caminho de
+// shutdown escreve STOPPING; DONE ï¿½ terminal ï¿½ depois dele o servidor jï¿½ saiu e
+// nenhum handle ï¿½ usado, que ï¿½ a prï¿½-condiï¿½ï¿½o para desmapear.
 // ---------------------------------------------------------------------------
 #define KMP_LC_INIT      0u
 #define KMP_LC_WAITING   1u
@@ -129,10 +129,10 @@ typedef long long           kmp_i64;
 #define KMP_LC_DONE      4u
 
 // ---------------------------------------------------------------------------
-// PEDIDO DE PARADA — COMO O USER MODE DERRUBA O SERVIDOR DO KERNEL.
+// PEDIDO DE PARADA ï¿½ COMO O USER MODE DERRUBA O SERVIDOR DO KERNEL.
 //
 // O servidor vive num `KeWaitForSingleObject(ReqEvent)`. Sem um sinal
-// ESPECIFICO, a unica saida era o driver descarregar — e num mapeamento
+// ESPECIFICO, a unica saida era o driver descarregar ï¿½ e num mapeamento
 // manual nao existe unload: a thread ficaria viva para sempre, esperando num
 // evento que ninguem mais sinaliza. Uma thread de kernel por sessao.
 //
@@ -151,13 +151,13 @@ typedef long long           kmp_i64;
 #define KMP_TIMEOUT_MS_DEFAULT  2000
 
 // ---------------------------------------------------------------------------
-// TETO DE TAXA E WATCHDOG — as duas protecoes que faltavam (KEVENT §13).
+// TETO DE TAXA E WATCHDOG ï¿½ as duas protecoes que faltavam (KEVENT ï¿½13).
 //
 // TETO: contagem por segundo, TELEMETRIA (nada e' descartado). Um lote acima do
-// esperado incrementa Hdr.ThrottledBatches — quem olha o numero ve um cliente
+// esperado incrementa Hdr.ThrottledBatches ï¿½ quem olha o numero ve um cliente
 // que virou spin, em vez de descobrir depois que o kernel estava a 100%.
 //
-// WATCHDOG: antes a morte do cliente era invisivel — o servidor ficava vivo ate
+// WATCHDOG: antes a morte do cliente era invisivel ï¿½ o servidor ficava vivo ate
 // o fim da sessao sem que ninguem o derrubasse ("shutdown depende do cliente").
 // Agora: sem nenhum lote por KMP_WDOG_MS apos a primeira atividade, o servidor
 // para e o driver executa a propria limpeza (mesma ordem do shutdown classico).
@@ -168,25 +168,28 @@ typedef long long           kmp_i64;
 #define KMP_WDOG_MS            60000u
 
 // ---------------------------------------------------------------------------
-// OPERAÇÕES — só o que o protótipo precisa para medir transporte
+// OPERAï¿½ï¿½ES ï¿½ sï¿½ o que o protï¿½tipo precisa para medir transporte
 //
-// NÃO existe leitura nem escrita em memória de outro processo. O protótipo é de
-// TRANSPORTE; a operação privilegiada entra depois, se o transporte provar que
-// vale. É o que permite carregá-lo numa VM sem que ele tenha poder nenhum.
+// Nï¿½O existe leitura nem escrita em memï¿½ria de outro processo. O protï¿½tipo ï¿½ de
+// TRANSPORTE; a operaï¿½ï¿½o privilegiada entra depois, se o transporte provar que
+// vale. ï¿½ o que permite carregï¿½-lo numa VM sem que ele tenha poder nenhum.
 // ---------------------------------------------------------------------------
 // ---------------------------------------------------------------------------
 // OPERACOES - FORK ESP-ONLY READ-ONLY
 // Superficie reduzida: SOMENTE leitura e base. Sem mouse, sem keyread,
 // sem ops de diagnostico/bench, sem escrita. (Reducao de superficie != indetectavel)
 // ---------------------------------------------------------------------------
-#define KMP_OP_READ       4u   // le Size bytes de Address no processo Pid -> Data
-#define KMP_OP_GET_BASE   5u   // base do modulo principal de Pid -> Out0
+#define KMP_OP_READ            4u   // le Size bytes de Address no processo Pid -> Data
+#define KMP_OP_GET_BASE        5u   // base do modulo principal de Pid -> Out0
+#define KMP_OP_GET_MODULE_BASE 6u   // base de modulo por nome (wide string em Data[PayloadOff]) -> Out0
+
+#define KMP_MAX_MODULE_NAME    260u
 
 // ---------------------------------------------------------------------------
 // STATUS
 //
-// NTSTATUS não existe no lado user-mode sem arrastar header de kernel, então o
-// campo é um u32 com os valores que o protocolo realmente devolve.
+// NTSTATUS nï¿½o existe no lado user-mode sem arrastar header de kernel, entï¿½o o
+// campo ï¿½ um u32 com os valores que o protocolo realmente devolve.
 // ---------------------------------------------------------------------------
 #define KMP_OK                    0x00000000u
 #define KMP_ERR_BAD_VERSION       0xC0000059u   // STATUS_REVISION_MISMATCH
@@ -199,7 +202,7 @@ typedef long long           kmp_i64;
 #define KMP_ERR_BAD_SIGNATURE     0xC000BADBu
 
 // ---------------------------------------------------------------------------
-// ASSINATURA POR LOTE — a autenticacao que o protocolo nao tinha.
+// ASSINATURA POR LOTE ï¿½ a autenticacao que o protocolo nao tinha.
 //
 // Antes qualquer processo com uma view da secao podia mandar lotes: o unice
 // ponto de encontro (o slot de boot) era o nome do jogo inteiro, e o transporte
@@ -212,7 +215,7 @@ typedef long long           kmp_i64;
 // O user-mode calcula DEPOIS de escrever os campos do Req e ANTES de publicar
 // `Seq`; o driver recalcula ao acordar e qualquer byte trocado rejeita o lote
 // (GlobalStatus = KMP_ERR_BAD_SIGNATURE). E FNV por proposito: barato o bastante
-// para rodar por lote a 144 Hz, e NAO precisa ser criptografica — quem quer
+// para rodar por lote a 144 Hz, e NAO precisa ser criptografica ï¿½ quem quer
 // falsificar a assinatura tambem teria que adivinhar a Signature da carga.
 //
 // `static __inline` (nao `static inline`): compila igual em C89 do WDK e no C++
@@ -237,43 +240,43 @@ static __inline void KmpSigFold(kmp_u64* h, kmp_u64 v)
 }
 
 // PREENCHER depois que todos os campos do lote estao escritos. O driver usa a
-// MESMA funcao na checagem — divergencia nos dois lados seria bug invisivel.
+// MESMA funcao na checagem ï¿½ divergencia nos dois lados seria bug invisivel.
 // Os campos Out0/Out1 ENTRAM no hash: o MOUSE usa eles como entrada (dx/dy).
-// (definida logo depois do typedef de KMP_REQ — precisa da struct)
+// (definida logo depois do typedef de KMP_REQ ï¿½ precisa da struct)
 
 #pragma pack(push, 8)
 
 // ---------------------------------------------------------------------------
-// UMA OPERAÇÃO — 64 bytes
+// UMA OPERAï¿½ï¿½O ï¿½ 64 bytes
 // ---------------------------------------------------------------------------
 typedef struct _KMP_OP {
     kmp_u32 Kind;         // in  KMP_OP_*
     kmp_u32 Status;       // out KMP_OK / KMP_ERR_*
-    kmp_u32 Pid;          // in  reservado (0 = próprio processo de teste)
+    kmp_u32 Pid;          // in  reservado (0 = prï¿½prio processo de teste)
     kmp_u32 Flags;        // in  reservado (0)
     kmp_u64 Address;      // in  reservado (0 por enquanto)
     kmp_u64 Size;         // in  bytes
     kmp_u64 PayloadOff;   // in  offset em Data (entrada)
-    kmp_u64 DataOff;      // out offset em Data (saída)
+    kmp_u64 DataOff;      // out offset em Data (saï¿½da)
     kmp_u64 Out0;         // out resultado escalar (SUM / FILL)
     kmp_u64 Out1;         // out reservado
 } KMP_OP, *PKMP_OP;
 
 // ---------------------------------------------------------------------------
 // ---------------------------------------------------------------------------
-// SLOT DE BOOT — o rendezvous SEM REGISTRO.
+// SLOT DE BOOT ï¿½ o rendezvous SEM REGISTRO.
 //
 // ==================== POR QUE ISTO EXISTE (21/10/2026) ====================
 //
 // Ate aqui o cliente criava uma chave em
 // `HKLM\SOFTWARE\Classes\CLSID\<32 hex>` com cinco valores REG_QWORD, o driver
-// lia e apagava. Funcionava — e era uma IMPRESSAO DIGITAL:
+// lia e apagava. Funcionava ï¿½ e era uma IMPRESSAO DIGITAL:
 //
 //     qualquer driver pode registrar CmRegisterCallback e ver
 //     "Classes\CLSID\<aleatorio>: 5 REG_QWORD, apagada em ~1 ms"
 //
 // Esse padrao e' identico para TODO usuario do build. Nao identifica a pessoa:
-// identifica a FAMILIA — que e' exatamente o que da' ban em massa.
+// identifica a FAMILIA ï¿½ que e' exatamente o que da' ban em massa.
 //
 // O slot resolve sem rendezvous: o cliente tem os bytes do driver ANTES de
 // mapear, entao escreve os handles DENTRO da imagem, no campo estatico
@@ -294,26 +297,26 @@ typedef struct _KMP_BOOT_SLOT {
     kmp_u64 RspEvent;    // in  handle de resposta
 } KMP_BOOT_SLOT;          // 40 bytes, sem padding
 
-// LOTE — escrito pelo USER MODE
+// LOTE ï¿½ escrito pelo USER MODE
 //
-// `Seq` é o campo de sinal:
+// `Seq` ï¿½ o campo de sinal:
 //   user-mode: escreve tudo, barreira, DEPOIS publica `Seq` (volatile);
-//   driver   : barreira ao acordar, lê `Seq`, compara com o último processado.
-//              Igual = evento espúrio, ignora.
+//   driver   : barreira ao acordar, lï¿½ `Seq`, compara com o ï¿½ltimo processado.
+//              Igual = evento espï¿½rio, ignora.
 // ---------------------------------------------------------------------------
 typedef struct _KMP_REQ {
     kmp_u32 Magic;         // in  KMP_MAGIC
     kmp_u32 Version;       // in  KMP_VERSION
-    volatile kmp_u32 Seq;  // in  publicado por ÚLTIMO
-    kmp_u32 Count;         // in  ops válidas (<= KMP_MAX_OPS)
-    kmp_u64 Sig;           // in  KmpReqSig() — escrito ANTES do Seq
+    volatile kmp_u32 Seq;  // in  publicado por ï¿½LTIMO
+    kmp_u32 Count;         // in  ops vï¿½lidas (<= KMP_MAX_OPS)
+    kmp_u64 Sig;           // in  KmpReqSig() ï¿½ escrito ANTES do Seq
     kmp_u64 PayloadUsed;   // in  bytes usados em Data pelo user-mode
     KMP_OP  Ops[KMP_MAX_OPS];
 } KMP_REQ, *PKMP_REQ;
 
 // Assinatura FNV do lote (ver comentario anterior ao struct):
 // PREENCHER depois que todos os campos do lote estao escritos. O driver usa a
-// MESMA funcao na checagem — divergencia nos dois lados seria bug invisivel.
+// MESMA funcao na checagem ï¿½ divergencia nos dois lados seria bug invisivel.
 static __inline kmp_u64 KmpReqSig(const PKMP_REQ r, kmp_u64 key)
 {
     kmp_u64 h = KMP_FNV_OFF ^ key;
@@ -336,47 +339,47 @@ static __inline kmp_u64 KmpReqSig(const PKMP_REQ r, kmp_u64 key)
 }
 
 // ---------------------------------------------------------------------------
-// RESPOSTA — escrita pelo DRIVER
+// RESPOSTA ï¿½ escrita pelo DRIVER
 //
-// O resultado de cada op vem em `Ops[i]`, espelhando o índice do pedido. O
-// driver NÃO escreve no Req: o Req é do user-mode e fica intacto, o que deixa o
+// O resultado de cada op vem em `Ops[i]`, espelhando o ï¿½ndice do pedido. O
+// driver Nï¿½O escreve no Req: o Req ï¿½ do user-mode e fica intacto, o que deixa o
 // benchmark reenviar o mesmo pedido sem reescrever nada.
 // ---------------------------------------------------------------------------
 typedef struct _KMP_RESP {
     kmp_u32 Magic;         // out KMP_MAGIC
     kmp_u32 Version;       // out KMP_VERSION
-    volatile kmp_u32 AckSeq;   // out = Req.Seq, escrito por ÚLTIMO
+    volatile kmp_u32 AckSeq;   // out = Req.Seq, escrito por ï¿½LTIMO
     kmp_u32 Count;         // out ops processadas
     kmp_u32 GlobalStatus;  // out status do LOTE
     kmp_u32 _pad;
-    kmp_u64 DataUsed;      // out bytes válidos em Data (saída)
+    kmp_u64 DataUsed;      // out bytes vï¿½lidos em Data (saï¿½da)
     kmp_u64 OpsProcessed;  // out acumulado desde o boot do driver
     kmp_u64 OpsFailed;     // out acumulado
-    kmp_i64 CyclesLast;    // out ciclos de CPU do último lote (telemetria)
+    kmp_i64 CyclesLast;    // out ciclos de CPU do ï¿½ltimo lote (telemetria)
     KMP_OP  Ops[KMP_MAX_OPS];
 } KMP_RESP, *PKMP_RESP;
 
 // ---------------------------------------------------------------------------
-// CABEÇALHO DA SEÇÃO
+// CABEï¿½ALHO DA SEï¿½ï¿½O
 //
-// `Ready` é o handshake de boot: o user-mode espera 1 antes de mandar o primeiro
+// `Ready` ï¿½ o handshake de boot: o user-mode espera 1 antes de mandar o primeiro
 // lote. Sem isso, o primeiro `submit` pode acontecer antes de o driver mapear a
-// view — e o sintoma seria "o driver não carregou", que é o lugar errado de
+// view ï¿½ e o sintoma seria "o driver nï¿½o carregou", que ï¿½ o lugar errado de
 // procurar.
 // ---------------------------------------------------------------------------
 typedef struct _KMP_HDR {
     kmp_u32 Magic;             // out KMP_MAGIC
     kmp_u32 Version;           // out KMP_VERSION
     volatile kmp_u32 Ready;    // out 1 quando o boot terminou
-    volatile kmp_u32 Ativo;    // out 0 quando o driver está desligando
-    kmp_u64 Signature;         // out valor por carga: prova que é ESTA sessão
+    volatile kmp_u32 Ativo;    // out 0 quando o driver estï¿½ desligando
+    kmp_u64 Signature;         // out valor por carga: prova que ï¿½ ESTA sessï¿½o
     kmp_u64 TotalBytes;        // out sizeof(KMP_SHARED)
     kmp_u64 ReqOffset;         // out offset de KMP_REQ
     kmp_u64 RespOffset;        // out offset de KMP_RESP
     kmp_u64 DataOffset;        // out offset de Data
     kmp_u64 DataBytes;         // out KMP_DATA_BYTES
     // Base/tamanho da imagem mapeada. Publicados pelo driver para o MAPPER
-    // poder chamar MmFreeIndependentPages no fim da sessao — sem isso,
+    // poder chamar MmFreeIndependentPages no fim da sessao ï¿½ sem isso,
     // as paginas do driver ficam residentes para sempre numa sessao KEVENT.
     kmp_u64 ImageBase;         // out base do mapeamento (0 = nao informado)
     kmp_u64 ImageSize;         // out tamanho da imagem (SizeOfImage)
@@ -394,17 +397,17 @@ typedef struct _KMP_HDR {
 } KMP_HDR, *PKMP_HDR;
 
 // ---------------------------------------------------------------------------
-// A SEÇÃO
+// A SEï¿½ï¿½O
 //
-// Os offsets ficam no cabeçalho em vez de `offsetof` calculado nos dois lados:
-// um `pack` diferente produziria offsets diferentes e o bug seria invisível.
+// Os offsets ficam no cabeï¿½alho em vez de `offsetof` calculado nos dois lados:
+// um `pack` diferente produziria offsets diferentes e o bug seria invisï¿½vel.
 // O user-mode usa os offsets que o KERNEL publicou, e confere contra os seus.
 // ---------------------------------------------------------------------------
 typedef struct _KMP_SHARED {
     KMP_HDR  Hdr;
     KMP_REQ  Req;
     KMP_RESP Resp;
-    // Data começa em Hdr.DataOffset e tem Hdr.DataBytes bytes.
+    // Data comeï¿½a em Hdr.DataOffset e tem Hdr.DataBytes bytes.
 } KMP_SHARED, *PKMP_SHARED;
 
 #pragma pack(pop)
@@ -412,14 +415,14 @@ typedef struct _KMP_SHARED {
 #define KMP_SHARED_BYTES   (sizeof(KMP_SHARED) + KMP_DATA_BYTES)
 
 // ---------------------------------------------------------------------------
-// CHECAGEM DE LAYOUT EM TEMPO DE COMPILAÇÃO
+// CHECAGEM DE LAYOUT EM TEMPO DE COMPILAï¿½ï¿½O
 //
-// `typedef char [cond ? 1 : -1]` e não `static_assert`: `_Static_assert` é C11
-// e o `cl /TC` deste build não usa /std:c11, e `static_assert` como macro vive
-// em <assert.h>, que header de driver não inclui. A array de tamanho negativo é
-// verificada em C89, C11, C++ e no cl do WDK, sem dependência nenhuma.
+// `typedef char [cond ? 1 : -1]` e nï¿½o `static_assert`: `_Static_assert` ï¿½ C11
+// e o `cl /TC` deste build nï¿½o usa /std:c11, e `static_assert` como macro vive
+// em <assert.h>, que header de driver nï¿½o inclui. A array de tamanho negativo ï¿½
+// verificada em C89, C11, C++ e no cl do WDK, sem dependï¿½ncia nenhuma.
 //
-// (O primeiro rascunho usou `_Static_assert` e NÃO compilava em C. Só apareceu
+// (O primeiro rascunho usou `_Static_assert` e Nï¿½O compilava em C. Sï¿½ apareceu
 //  porque o header foi compilado de verdade nos dois modos.)
 // ---------------------------------------------------------------------------
 #define KMP_ASSERT_SIZE(tipo, esperado) \
