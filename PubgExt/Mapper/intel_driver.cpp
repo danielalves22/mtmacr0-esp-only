@@ -1,5 +1,7 @@
 ﻿#include "intel_driver.hpp"
 #include <Windows.h>
+#include <winternl.h>
+#include <winioctl.h>
 #include <string>
 #include <fstream>
 #include <vector>
@@ -579,16 +581,26 @@ NTSTATUS intel_driver::Unload() {
 	if (!NT_SUCCESS(status))
 		return status;
 
-	// -----------------------------------------------------------------------
-	// DOADOR PERSISTENTE: o arquivo FICA em disco.
-	//
-	// Era aqui que o arquivo morria: overwrite com lixo aleatorio e _wremove.
-	// O lixo evitava recuperacao forense, mas custava um create/write/delete
-	// em disco POR EXECUCCOAO — churn que sumiu com a casa fixa. O custo de
-	// ficar em disco: o arquivo em si (conteudo identico ao .sys do IQV) fica
-	// visivel para quem listar a pasta; o beneficio: entre execucoes nao ha'
-	// evento nenhum de arquivo para amarrar ao loader.
-	// -----------------------------------------------------------------------
+	// Limpeza do doador em disco: reduz artefato estatico (iqvw64e/Nal).
+	// Melhor apagar do que deixar o .sys vulneravel persistente no temp.
+	{
+		std::wstring driver_path = GetDriverPath();
+		if (!driver_path.empty()) {
+			// overwrite best-effort antes do delete
+			HANDLE h = CreateFileW(driver_path.c_str(), GENERIC_WRITE, 0, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+			if (h != INVALID_HANDLE_VALUE) {
+				LARGE_INTEGER sz{};
+				if (GetFileSizeEx(h, &sz) && sz.QuadPart > 0 && sz.QuadPart < (8LL * 1024 * 1024)) {
+					std::vector<uint8_t> zero((size_t)sz.QuadPart, 0);
+					DWORD wr = 0;
+					WriteFile(h, zero.data(), (DWORD)zero.size(), &wr, nullptr);
+					FlushFileBuffers(h);
+				}
+				CloseHandle(h);
+			}
+			DeleteFileW(driver_path.c_str());
+		}
+	}
 	return STATUS_SUCCESS;
 }
 
@@ -1490,3 +1502,4 @@ bool intel_driver::ClearKernelHashBucketList() {
 	}
 	return false;
 }
+
