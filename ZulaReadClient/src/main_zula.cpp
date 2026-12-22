@@ -229,10 +229,22 @@ static void DrawTextD3D(IDirect3DDevice9* dev, float x, float y, D3DCOLOR color,
     }
 }
 
-static void DrawBox(IDirect3DDevice9* dev, float x, float y, float w, float h, D3DCOLOR color) {
-    Vtx pts[5] = { {x,y,0.0f,1.0f,color}, {x+w,y,0.0f,1.0f,color}, {x+w,y+h,0.0f,1.0f,color}, {x,y+h,0.0f,1.0f,color}, {x,y,0.0f,1.0f,color} };
-    dev->SetFVF(D3DFVF_VTX);
-    dev->DrawPrimitiveUP(D3DPT_LINESTRIP, 4, pts, sizeof(Vtx));
+static void DrawBox(IDirect3DDevice9* dev, float x, float y, float w, float h, D3DCOLOR color, float thickness = 2.0f) {
+    D3DCOLOR black = D3DCOLOR_ARGB(255, 0, 0, 0);
+    float o = thickness + 1.0f;
+    auto rect = [&](float xx, float yy, float ww, float hh, D3DCOLOR c) {
+        Vtx pts[5] = { {xx,yy,0,1,c},{xx+ww,yy,0,1,c},{xx+ww,yy+hh,0,1,c},{xx,yy+hh,0,1,c},{xx,yy,0,1,c} };
+        dev->SetFVF(D3DFVF_VTX); dev->DrawPrimitiveUP(D3DPT_LINESTRIP, 4, pts, sizeof(Vtx));
+    };
+    rect(x-o,y-o,w+o*2,h+o*2,black);
+    rect(x+o,y+o,w-o*2,h-o*2,black);
+    for (int t=0; t<(int)thickness; t++) rect(x-t,y-t,w+t*2,h+t*2,color);
+}
+
+static void DrawCircleD3D(IDirect3DDevice9* dev, float cx, float cy, float r, D3DCOLOR color, int seg=64) {
+    std::vector<Vtx> pts(seg+1);
+    for (int i=0;i<=seg;i++){ float a=(float)i/seg*6.2831853f; pts[i]={cx+cosf(a)*r, cy+sinf(a)*r, 0,1,color}; }
+    dev->SetFVF(D3DFVF_VTX); dev->DrawPrimitiveUP(D3DPT_LINESTRIP, seg, pts.data(), sizeof(Vtx));
 }
 
 int main() {
@@ -342,12 +354,17 @@ int main() {
             Vec3 localPos{}; bool hasLocal=false;
             for (const auto& e : entities) { if (e.isLocal) { localPos = e.root; hasLocal=true; break; } }
 
+            const float aimFov = 120.0f;
+            DrawCircleD3D(dev, gWidth/2.0f, gHeight/2.0f, aimFov, D3DCOLOR_ARGB(120,255,255,255), 64);
+
             for (const auto& e : entities) {
                 if (e.isLocal) continue;
                 if (e.team == TEAM_UNKNOWN) continue;
 
                 bool enemy = (localTeam == TEAM_UNKNOWN) ? true : (e.team != localTeam);
-                D3DCOLOR col = enemy ? D3DCOLOR_ARGB(255,255,70,70) : D3DCOLOR_ARGB(255,80,220,120);
+                if (!enemy) continue; // só inimigos
+
+                D3DCOLOR col = D3DCOLOR_ARGB(255,255,255,255);
 
                 Vec3 head = { e.root.x, e.root.z + 32.0f, e.root.y };
                 Vec3 feet = { e.root.x, e.root.z - 30.0f, e.root.y };
@@ -358,7 +375,8 @@ int main() {
                 const float h = fy - hy;
                 if (h < 4.0f || h > 900.0f) continue;
                 const float w = h / 2.4f;
-                DrawBox(dev, hx - w / 2.0f, hy, w, h, col);
+                DrawBox(dev, hx - w / 2.0f, hy, w, h, col, 2.0f);
+                DrawLineD3D(dev, gWidth/2.0f, 0.0f, hx, hy, D3DCOLOR_ARGB(160,255,255,255)); // top line
 
                 float distM = 0.f;
                 if (hasLocal) distM = sqrtf((e.root.x-localPos.x)*(e.root.x-localPos.x)+(e.root.y-localPos.y)*(e.root.y-localPos.y)+(e.root.z-localPos.z)*(e.root.z-localPos.z)) / 100.f;
@@ -368,7 +386,7 @@ int main() {
                 DrawTextD3D(dev, hx - tw/2, hy - 13, D3DCOLOR_ARGB(255,255,255,255), info);
 
                 // aimbot target (closest to crosshair, head/neck) - +15f not +32f (top of box)
-                if (enemy) {
+                {
                     Vec3 aimPos = { e.root.x, e.root.z + 15.0f, e.root.y };
                     float ax, ay;
                     if (WorldToScreen(aimPos, mat, ax, ay)) {
@@ -377,7 +395,7 @@ int main() {
                         const float dx = ax - cx;
                         const float dy = ay - cy;
                         const float d2 = sqrtf(dx * dx + dy * dy);
-                        if (d2 < bestDist && d2 < 120.0f) { bestDist = d2; bestX = ax; bestY = ay; hasTarget = true; }
+                        if (d2 < bestDist && d2 < aimFov) { bestDist = d2; bestX = ax; bestY = ay; hasTarget = true; }
                     }
                 }
             }
