@@ -310,7 +310,7 @@ int main() {
     if (FAILED(d3d->CreateDevice(D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, hwnd, D3DCREATE_HARDWARE_VERTEXPROCESSING, &pp, &dev))) {
         printf("[!] CreateDevice falhou\n"); d3d->Release(); return 1;
     }
-    printf("[+] overlay ativo. END para sair. RMB para aimbot.\n");
+    printf("[+] overlay ativo. END para sair. LMB para aimbot (head).\n");
     MSG msg{};
     DWORD lastResolve = 0;
     Mat4 cachedMat{}; bool hasCachedMat = false;
@@ -385,9 +385,9 @@ int main() {
                 DrawFilledRect(dev, hx - tw/2 - 2, hy - 14, tw + 4, 10, D3DCOLOR_ARGB(140, 0, 0, 0));
                 DrawTextD3D(dev, hx - tw/2, hy - 13, D3DCOLOR_ARGB(255,255,255,255), info);
 
-                // aimbot target (closest to crosshair, head/neck) - +15f not +32f (top of box)
+                // aimbot target: head only
                 {
-                    Vec3 aimPos = { e.root.x, e.root.z + 15.0f, e.root.y };
+                    Vec3 aimPos = { e.root.x, e.root.z + 26.0f, e.root.y }; // head
                     float ax, ay;
                     if (WorldToScreen(aimPos, mat, ax, ay)) {
                         const float cx = gWidth / 2.0f;
@@ -400,8 +400,8 @@ int main() {
                 }
             }
 
-            if (hasTarget && (GetAsyncKeyState(VK_RBUTTON) & 0x8000)) {
-                AimAt(bestX, bestY, 3.0f);
+            if (hasTarget && (GetAsyncKeyState(VK_LBUTTON) & 0x8000)) {
+                AimAt(bestX, bestY, 4.0f);
             }
         }
 
