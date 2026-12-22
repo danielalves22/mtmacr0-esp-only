@@ -111,20 +111,41 @@ static bool WorldToScreen(const Vec3& in, const Mat4& m, float& outX, float& out
     return outX >= 0 && outX <= gWidth && outY >= 0 && outY <= gHeight;
 }
 
+enum Team { TEAM_UNKNOWN=0, TEAM_ZULA=1, TEAM_GLADIO=2 };
+
 struct EntityInfo {
     Vec3 root;      // raw root pos from ent+0x3DC
     char name[32];
+    Team team;
+    bool isLocal;
 };
 
 static bool ReadViewMatrix(Mat4& out) {
     const uint32_t matPtr = ReadT<uint32_t>(gAcknex + Off::MatViewProjPtr);
     if (!matPtr) return false;
-    if (!ReadMem((uintptr_t)matPtr, &out, sizeof(out))) return false;
-    return out.m[3][3] != 0.0f;
+    Mat4 tmp{};
+    if (!ReadMem((uintptr_t)matPtr, &tmp, sizeof(tmp))) return false;
+    if (tmp.m[3][3] == 0.0f) return false;
+    out = tmp;
+    return true;
 }
 
-static std::vector<EntityInfo> ReadEntities() {
+static Team TeamFromName(const char* name) {
+    if (strstr(name,"HALIL")||strstr(name,"CEMAL")||strstr(name,"AZAD")||strstr(name,"DAYI")||
+        strstr(name,"TAHIR")||strstr(name,"CETIN")||strstr(name,"OSMAN")||strstr(name,"SAMIL")||
+        strstr(name,"CUMALI")||strstr(name,"POKADIN")||strstr(name,"BAHRAM")||strstr(name,"LEYLA")||strstr(name,"ALMANCI"))
+        return TEAM_ZULA;
+    if (strstr(name,"AZER")||strstr(name,"PIERRE")||strstr(name,"BOB")||strstr(name,"AVI")||
+        strstr(name,"EDWARD")||strstr(name,"GEORGE")||strstr(name,"IVAN")||strstr(name,"JACK")||
+        strstr(name,"ROSA")||strstr(name,"PABLO")||strstr(name,"MILLA")||strstr(name,"SALAH")||
+        strstr(name,"XENO")||strstr(name,"KIERA")||strstr(name,"ASYALI"))
+        return TEAM_GLADIO;
+    return TEAM_UNKNOWN;
+}
+
+static std::vector<EntityInfo> ReadEntities(Team& localTeam) {
     std::vector<EntityInfo> out;
+    localTeam = TEAM_UNKNOWN;
     if (!gPid || !gAcknex) return out;
 
     const uint32_t head = ReadT<uint32_t>(gAcknex + Off::EntityListHead);
@@ -135,9 +156,13 @@ static std::vector<EntityInfo> ReadEntities() {
             char name[32] = {};
             if (ReadMem((uintptr_t)namePtr, name, sizeof(name) - 1)) {
                 name[31] = 0;
-                if (strstr(name, "CHAR_") && strstr(name, "_MESH.MDL") && !strstr(name, "FPS_")) {
+                if (strstr(name, "_MESH.MDL") && (strstr(name, "CHAR_") || strstr(name, "FPS_"))) {
                     Vec3 pos = ReadT<Vec3>((uintptr_t)ent + Off::EntPos);
+                    if (pos.x == 0.f && pos.y == 0.f && pos.z == 0.f) { uint32_t next = ReadT<uint32_t>((uintptr_t)ent + Off::EntNext); if (!next || next==ent) break; ent=next; continue; }
                     EntityInfo ei{}; ei.root = pos; memcpy(ei.name, name, sizeof(ei.name));
+                    ei.team = TeamFromName(name);
+                    ei.isLocal = (strstr(name, "FPS_") != nullptr);
+                    if (ei.isLocal && ei.team != TEAM_UNKNOWN) localTeam = ei.team;
                     out.push_back(ei);
                 }
             }
@@ -248,6 +273,11 @@ int main() {
     printf("[+] overlay ativo. END para sair. RMB para aimbot.\n");
     MSG msg{};
     DWORD lastResolve = 0;
+    Mat4 cachedMat{}; bool hasCachedMat = false;
+    std::vector<EntityInfo> cachedEntities;
+    DWORD lastEntityRead = 0;
+    Team localTeam = TEAM_UNKNOWN;
+
     while (gRun) {
         while (PeekMessage(&msg, NULL, 0, 0, PM_REMOVE)) { TranslateMessage(&msg); DispatchMessage(&msg); if (msg.message == WM_QUIT) gRun = false; }
 
@@ -263,17 +293,34 @@ int main() {
         dev->Clear(0, NULL, D3DCLEAR_TARGET, D3DCOLOR_ARGB(0, 0, 0, 0), 1.0f, 0);
         dev->BeginScene();
 
-        Mat4 mat{};
-        const bool hasMatrix = gAcknex && ReadViewMatrix(mat);
+        Mat4 mat = cachedMat;
+        bool hasMatrix = gAcknex && ReadViewMatrix(mat);
+        if (hasMatrix) { cachedMat = mat; hasCachedMat = true; }
+        else if (hasCachedMat) { mat = cachedMat; hasMatrix = true; } // anti-flicker: keep last good matrix
         if (hasMatrix) {
-            auto entities = ReadEntities();
+            DWORD now = GetTickCount();
+            if (now - lastEntityRead > 50) {
+                Team lt = TEAM_UNKNOWN;
+                auto fresh = ReadEntities(lt);
+                if (!fresh.empty()) { cachedEntities = fresh; if (lt != TEAM_UNKNOWN) localTeam = lt; }
+                lastEntityRead = now;
+            }
+            const auto& entities = cachedEntities;
 
             float bestDist = 999999.0f;
             float bestX = 0, bestY = 0;
             bool hasTarget = false;
 
+            Vec3 localPos{}; bool hasLocal=false;
+            for (const auto& e : entities) { if (e.isLocal) { localPos = e.root; hasLocal=true; break; } }
+
             for (const auto& e : entities) {
-                // ZulaExt maps: screenHead uses (x, z+32, y), screenFeet uses (x, z-30, y)
+                if (e.isLocal) continue;
+                if (e.team == TEAM_UNKNOWN) continue;
+
+                bool enemy = (localTeam == TEAM_UNKNOWN) ? true : (e.team != localTeam);
+                D3DCOLOR col = enemy ? D3DCOLOR_ARGB(255,255,70,70) : D3DCOLOR_ARGB(255,80,220,120);
+
                 Vec3 head = { e.root.x, e.root.z + 32.0f, e.root.y };
                 Vec3 feet = { e.root.x, e.root.z - 30.0f, e.root.y };
                 float hx, hy, fx, fy;
@@ -283,15 +330,27 @@ int main() {
                 const float h = fy - hy;
                 if (h < 4.0f || h > 900.0f) continue;
                 const float w = h / 2.4f;
-                DrawBox(dev, hx - w / 2.0f, hy, w, h, D3DCOLOR_ARGB(255, 255, 70, 70));
+                DrawBox(dev, hx - w / 2.0f, hy, w, h, col);
 
-                // aimbot target (closest to crosshair, head)
-                const float cx = gWidth / 2.0f;
-                const float cy = gHeight / 2.0f;
-                const float dx = hx - cx;
-                const float dy = hy - cy;
-                const float dist = sqrtf(dx * dx + dy * dy);
-                if (dist < bestDist && dist < 120.0f) { bestDist = dist; bestX = hx; bestY = hy; hasTarget = true; }
+                float distM = 0.f;
+                if (hasLocal) distM = sqrtf((e.root.x-localPos.x)*(e.root.x-localPos.x)+(e.root.y-localPos.y)*(e.root.y-localPos.y)+(e.root.z-localPos.z)*(e.root.z-localPos.z)) / 100.f;
+                char info[64]; snprintf(info, sizeof(info), "%s [%.0fm]", e.name, distM);
+                // name/dist text: console log when aiming; overlay text needs font (TODO: D3DXFont/ImGui)
+                if (GetAsyncKeyState(VK_F1) & 1) printf("[ESP] %s dist=%.0fm team=%d\n", e.name, distM, (int)e.team);
+
+                // aimbot target (closest to crosshair, head/neck) - +15f not +32f (top of box)
+                if (enemy) {
+                    Vec3 aimPos = { e.root.x, e.root.z + 15.0f, e.root.y };
+                    float ax, ay;
+                    if (WorldToScreen(aimPos, mat, ax, ay)) {
+                        const float cx = gWidth / 2.0f;
+                        const float cy = gHeight / 2.0f;
+                        const float dx = ax - cx;
+                        const float dy = ay - cy;
+                        const float d2 = sqrtf(dx * dx + dy * dy);
+                        if (d2 < bestDist && d2 < 120.0f) { bestDist = d2; bestX = ax; bestY = ay; hasTarget = true; }
+                    }
+                }
             }
 
             if (hasTarget && (GetAsyncKeyState(VK_RBUTTON) & 0x8000)) {
