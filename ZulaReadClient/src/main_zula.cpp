@@ -13,6 +13,8 @@
 #define NOMINMAX
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include <winternl.h>
+#include <winioctl.h>
 #include <tlhelp32.h>
 #include <dwmapi.h>
 #include <d3d9.h>
